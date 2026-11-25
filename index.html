@@ -3,59 +3,4225 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mangalam Happiness Tracker</title>
+<title>Mangalam HR Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  :root { --navy:#1A3F6F; --green:#2E7D5B; --brown:#A0522D; --bg:#F5F6FA; --text:#1F2937; --text-soft:#6B7280; --border:#E5E7EB; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family:'Segoe UI', system-ui, sans-serif; background:var(--bg); color:var(--text); }
-  .wrap { max-width: 480px; margin: 0 auto; padding: 50px 20px; }
-  h1 { font-size: 22px; color: var(--navy); text-align:center; margin-bottom: 6px; }
-  .logo { display: block; height: 60px; width: auto; margin: 0 auto 18px; }
-  p.sub { text-align:center; color: var(--text-soft); font-size: 13px; margin-bottom: 30px; }
-  a.card {
-    display:block; background:#fff; border-radius: 14px; padding: 18px 20px; margin-bottom: 14px;
-    text-decoration:none; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-left: 4px solid var(--navy);
+  :root{
+    --ink:#15161A;
+    --navy:#1A3F6F;
+    --navy-dark:#122c50;
+    --charcoal:#1E1F24;
+    --charcoal-soft:#6B6D76;
+    --red:#E8343C;
+    --gold:#B8922A;
+    --teal:#0F6E56;
+    --paper:#F2F3F5;
+    --card:#FFFFFF;
+    --line:#E5E7EB;
+    --line-soft:#EEEFF2;
+    --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    --radius:14px;
+    --radius-sm:9px;
+    --radius-pill:999px;
+    --shadow-sm:0 1px 2px rgba(20,21,26,0.04), 0 1px 1px rgba(20,21,26,0.03);
+    --shadow-md:0 4px 16px rgba(20,21,26,0.06), 0 1px 3px rgba(20,21,26,0.04);
+    --shadow-lg:0 12px 32px rgba(20,21,26,0.10), 0 2px 8px rgba(20,21,26,0.05);
+    --ease:cubic-bezier(.2,.7,.3,1);
   }
-  a.card.green { border-left-color: var(--green); }
-  a.card.brown { border-left-color: var(--brown); }
-  a.card.gold { border-left-color: #B8860B; }
-  a.card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-soft); margin-bottom: 4px; }
-  a.card .title { font-size: 16px; font-weight: 700; }
-  a.card .desc { font-size: 12.5px; color: var(--text-soft); margin-top: 4px; }
-  .window-note { text-align:center; font-size: 11.5px; color: var(--text-soft); margin-top: 20px; line-height:1.5; }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--charcoal);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  a{color:inherit;text-decoration:none;}
+  [style*="font-family:var(--font-display)"]{font-weight:700;}
+  ::selection{background:rgba(21,22,26,0.12);}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:#D3D5D9;border-radius:20px;border:2px solid var(--paper);}
+  ::-webkit-scrollbar-thumb:hover{background:#B9BCC2;}
+
+  /* ===== HEADER ===== */
+  .app-header{
+    background:var(--card);
+    border-bottom:1px solid var(--line);
+    padding:18px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:sticky;
+    top:0;
+    z-index:50;
+    box-shadow:var(--shadow-sm);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .brand-mark{
+    position:relative;
+    width:34px;
+    height:34px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+  }
+  .brand-mark .dot{
+    position:absolute;
+    top:0;
+    left:50%;
+    transform:translateX(-50%);
+    width:11px;
+    height:11px;
+    border-radius:50%;
+    background:var(--red);
+  }
+  .brand-mark .bar{
+    width:100%;
+    height:3px;
+    background:var(--charcoal);
+    margin-top:14px;
+  }
+  .brand-text{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:21px;
+    letter-spacing:-0.3px;
+    color:var(--ink);
+    line-height:1;
+  }
+  .brand-text small{
+    display:block;
+    font-family:var(--font-body);
+    font-size:10px;
+    letter-spacing:2.5px;
+    color:var(--charcoal-soft);
+    font-weight:600;
+    margin-top:4px;
+  }
+  .header-right{
+    display:flex;
+    align-items:center;
+    gap:18px;
+  }
+  .role-pill{
+    font-size:12px;
+    font-weight:600;
+    padding:6px 14px;
+    border-radius:var(--radius-pill);
+    background:var(--ink);
+    color:#fff;
+    letter-spacing:0.3px;
+  }
+  .token-input{
+    font-size:12px;
+    padding:8px 12px;
+    border:1px solid var(--line);
+    border-radius:var(--radius-pill);
+    width:180px;
+    font-family:var(--font-body);
+    background:var(--paper);
+  }
+  .token-input:focus{outline:2px solid var(--ink); outline-offset:1px;}
+  .btn-connect{
+    font-size:12px;
+    font-weight:600;
+    padding:8px 18px;
+    border-radius:var(--radius-pill);
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:#fff;
+    cursor:pointer;
+  }
+  .btn-connect:hover{background:#000;}
+  .btn-connect:focus-visible{outline:2px solid var(--red); outline-offset:2px;}
+
+  /* ===== NAV TABS ===== */
+  .tab-bar{
+    background:var(--card);
+    border-bottom:1px solid var(--line);
+    padding:0 32px;
+    display:flex;
+    gap:4px;
+    overflow-x:auto;
+  }
+  .tab-btn{
+    border:none;
+    background:none;
+    font-family:var(--font-body);
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--charcoal-soft);
+    padding:14px 16px;
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+    white-space:nowrap;
+    letter-spacing:0;
+    transition:color 0.15s var(--ease), background 0.15s var(--ease);
+    border-radius:8px 8px 0 0;
+  }
+  .tab-btn:hover{color:var(--ink); background:rgba(20,21,26,0.045);}
+  .tab-btn.active{
+    color:var(--ink);
+    font-weight:700;
+    border-bottom-color:var(--red);
+    background:rgba(20,21,26,0.045);
+  }
+  .tab-btn:focus-visible{outline:2px solid var(--navy); outline-offset:2px;}
+  .tab-btn.tab-external{
+    color:var(--gold);
+  }
+  .tab-btn.tab-external:hover{color:#8f6c1e;}
+  .tab-btn.tab-external svg{
+    width:11px;
+    height:11px;
+    margin-left:5px;
+    vertical-align:-1px;
+  }
+
+  /* ===== LAYOUT ===== */
+  .content{
+    max-width:1320px;
+    margin:0 auto;
+    padding:28px 32px 60px;
+  }
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .view-header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .view-title{
+    font-family:var(--font-display);
+    font-weight:800;
+    letter-spacing:-0.5px;
+    font-size:28px;
+    color:var(--ink);
+    margin:0;
+  }
+  .view-sub{
+    font-size:13px;
+    color:var(--charcoal-soft);
+    margin-top:4px;
+  }
+
+  /* ===== STAT CARDS ===== */
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:14px;
+    margin-bottom:24px;
+  }
+  .stat-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:var(--shadow-sm);
+    transition:box-shadow 0.18s var(--ease), transform 0.18s var(--ease);
+  }
+  .stat-card:hover{box-shadow:var(--shadow-md); transform:translateY(-1px);}
+  .stat-card::before{
+    content:'';
+    position:absolute;
+    left:0;top:14px;bottom:14px;
+    width:3px;
+    border-radius:2px;
+    background:var(--rail-color, var(--navy));
+    opacity:0.85;
+  }
+  .stat-label{
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--charcoal-soft);
+    font-weight:600;
+  }
+  .stat-value{
+    font-family:var(--font-display);
+    font-weight:800;
+    letter-spacing:-0.5px;
+    font-size:28px;
+    color:var(--ink);
+    margin-top:6px;
+  }
+  .stat-value .unit{font-size:15px; color:var(--charcoal-soft); font-family:var(--font-body); font-weight:600;}
+
+  /* ===== CARD / PANEL ===== */
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    margin-bottom:22px;
+    overflow:hidden;
+    box-shadow:var(--shadow-sm);
+    transition:box-shadow 0.2s var(--ease);
+  }
+  .panel:hover{box-shadow:var(--shadow-md);}
+  .panel-head{
+    padding:18px 22px;
+    border-bottom:1px solid var(--line-soft);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    background:var(--card);
+  }
+  .panel-title{
+    font-family:var(--font-display);
+    font-weight:700;
+    letter-spacing:-0.2px;
+    font-size:16.5px;
+    color:var(--ink);
+    position:relative;
+  }
+  .panel-body{padding:0;}
+  .panel-body.padded{padding:20px 22px;}
+
+  /* ===== FILTER BAR ===== */
+  .filter-bar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    padding:14px 22px;
+    border-bottom:1px solid var(--line-soft);
+    background:#FAFAFB;
+  }
+  .filter-bar select, .filter-bar input{
+    font-family:var(--font-body);
+    font-size:12.5px;
+    padding:8px 12px;
+    border:1px solid var(--line);
+    border-radius:var(--radius-sm);
+    background:#fff;
+    color:var(--ink);
+    min-width:130px;
+  }
+  .filter-bar input[type="text"]{min-width:180px;}
+  .filter-bar select:focus,.filter-bar input:focus{outline:2px solid var(--ink); outline-offset:1px;}
+  .filter-clear{
+    font-size:12px;
+    color:var(--ink);
+    font-weight:600;
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:7px 4px;
+  }
+
+  /* ===== TABLE ===== */
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  thead th{
+    text-align:left;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    font-weight:700;
+    color:var(--charcoal-soft);
+    padding:11px 16px;
+    border-bottom:1px solid var(--line);
+    background:#FAFAFB;
+    position:sticky;
+    top:0;
+  }
+  tbody td{
+    padding:11px 16px;
+    border-bottom:1px solid var(--line-soft);
+    color:var(--charcoal);
+    vertical-align:middle;
+  }
+  tbody tr:nth-child(even){background:rgba(26,63,111,0.015);}
+  tbody tr{transition:background 0.12s var(--ease);}
+  tbody tr:hover{background:#F3F1EA;}
+  .table-scroll{max-height:520px; overflow:auto;}
+  .empty-row td{
+    text-align:center;
+    padding:40px 16px;
+    color:var(--charcoal-soft);
+    font-size:13px;
+  }
+
+  /* ===== STATUS / BADGES ===== */
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:11.5px;
+    font-weight:600;
+    padding:4px 10px;
+    border-radius:20px;
+    letter-spacing:0.2px;
+  }
+  .badge .dot{width:6px;height:6px;border-radius:50%;}
+  .badge-critical{background:#FDEBEB; color:var(--red);}
+  .badge-critical .dot{background:var(--red);}
+  .badge-warning{background:#FBF3E2; color:var(--gold);}
+  .badge-warning .dot{background:var(--gold);}
+  .badge-ok{background:#E8F3F0; color:var(--teal);}
+  .badge-ok .dot{background:var(--teal);}
+  .badge-neutral{background:#EEEDE9; color:var(--charcoal-soft);}
+  .badge-neutral .dot{background:var(--charcoal-soft);}
+
+  .row-rail{border-left:3px solid transparent;}
+  .rail-critical{border-left-color:var(--red);}
+  .rail-warning{border-left-color:var(--gold);}
+  .rail-ok{border-left-color:var(--teal);}
+
+  /* ===== LOCKED FIELD ===== */
+  .locked{
+    color:var(--charcoal-soft);
+    font-size:12px;
+    font-style:italic;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+  }
+  .locked svg{width:11px;height:11px;opacity:0.6;}
+
+  /* ===== ALERT BANNER ===== */
+  .alert-banner{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:#FDEBEB;
+    border:1px solid #F6C6C6;
+    border-radius:var(--radius);
+    padding:14px 18px;
+    margin-bottom:20px;
+    color:#9c2222;
+    font-size:13.5px;
+  }
+  .alert-banner .dot-pulse{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--red);
+    flex-shrink:0;
+    animation:pulse 1.8s infinite;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .alert-banner .dot-pulse{animation:none;}
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(232,49,49,0.45);}
+    70%{box-shadow:0 0 0 7px rgba(232,49,49,0);}
+    100%{box-shadow:0 0 0 0 rgba(232,49,49,0);}
+  }
+  .alert-banner strong{font-weight:700;}
+
+  /* ===== LOADING / EMPTY STATES ===== */
+  .loading-state, .error-state{
+    padding:50px 20px;
+    text-align:center;
+    color:var(--charcoal-soft);
+    font-size:13.5px;
+  }
+  .error-state{color:var(--red);}
+  .spinner{
+    width:22px;height:22px;
+    border:2.5px solid var(--line);
+    border-top-color:var(--navy);
+    border-radius:50%;
+    margin:0 auto 12px;
+    animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ===== BUTTONS ===== */
+  .btn{
+    font-family:var(--font-body);
+    font-size:12.5px;
+    font-weight:600;
+    padding:9px 16px;
+    border-radius:var(--radius-pill);
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    cursor:pointer;
+    transition:background 0.15s var(--ease), box-shadow 0.15s var(--ease), transform 0.1s var(--ease), border-color 0.15s var(--ease);
+    box-shadow:var(--shadow-sm);
+  }
+  .btn:hover{background:#F6F6F7; border-color:#D5D7DB; box-shadow:var(--shadow-md);}
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--ink); border-color:var(--ink); color:#fff;}
+  .btn-primary:hover{background:#000;}
+  .btn:focus-visible{outline:2px solid var(--ink); outline-offset:2px;}
+
+  /* ===== SEGMENTED TOGGLE (pill group, e.g. period / mode switches) ===== */
+  .seg-toggle{
+    display:inline-flex;
+    gap:6px;
+  }
+  .seg-btn{
+    font-family:var(--font-body);
+    font-size:12.5px;
+    font-weight:600;
+    padding:8px 15px;
+    border:1px solid var(--line);
+    border-radius:var(--radius-pill);
+    background:#fff;
+    color:var(--ink);
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
+  }
+  .seg-btn:hover{border-color:#C9CBD1;}
+  .seg-btn.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+  select.status-select{
+    font-size:12px;
+    padding:5px 8px;
+    border-radius:6px;
+    border:1px solid var(--line);
+    background:#fff;
+  }
+
+  .tag-chip{
+    font-size:10.5px;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:4px;
+    background:var(--navy);
+    color:#fff;
+    letter-spacing:0.3px;
+    text-transform:uppercase;
+  }
+  .tag-chip.tag-bill{background:var(--gold);}
+  .tag-chip.tag-statutory{background:var(--navy);}
+
+  footer.app-footer{
+    text-align:center;
+    padding:24px;
+    font-size:11.5px;
+    color:var(--charcoal-soft);
+    border-top:1px solid var(--line);
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(26,30,38,0.45);
+    display:none;
+    align-items:flex-start;
+    justify-content:center;
+    padding:40px 16px;
+    overflow-y:auto;
+    z-index:200;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--card);
+    border-radius:var(--radius);
+    width:100%;
+    max-width:520px;
+    box-shadow:0 14px 40px rgba(0,0,0,0.22);
+    margin-bottom:40px;
+  }
+  .modal-head{
+    padding:18px 22px;
+    border-bottom:1px solid var(--line-soft);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .modal-title{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:18px;
+    color:var(--ink);
+  }
+  .modal-close{
+    background:none;
+    border:none;
+    font-size:20px;
+    line-height:1;
+    color:var(--charcoal-soft);
+    cursor:pointer;
+    padding:4px 6px;
+  }
+  .modal-close:hover{color:var(--charcoal);}
+  .modal-body{padding:20px 22px;}
+  .modal-foot{
+    padding:16px 22px;
+    border-top:1px solid var(--line-soft);
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+  }
+
+  .form-row{margin-bottom:14px;}
+  .form-row label{
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    color:var(--charcoal-soft);
+    margin-bottom:5px;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+  }
+  .form-row .required{color:var(--red);}
+  .form-row input, .form-row select, .form-row textarea{
+    width:100%;
+    font-family:var(--font-body);
+    font-size:13.5px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:var(--radius-sm);
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus{
+    outline:2px solid var(--navy);
+    outline-offset:1px;
+    background:#fff;
+  }
+  .form-grid-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  .form-error{
+    background:#FDEBEB;
+    color:#9c2222;
+    border:1px solid #F6C6C6;
+    border-radius:6px;
+    padding:10px 12px;
+    font-size:12.5px;
+    margin-bottom:14px;
+    display:none;
+  }
+  .form-error.show{display:block;}
+  .form-success{
+    background:#E8F3F0;
+    color:var(--teal);
+    border:1px solid #BFE2D7;
+    border-radius:6px;
+    padding:10px 12px;
+    font-size:12.5px;
+    margin-bottom:14px;
+    display:none;
+  }
+  .form-success.show{display:block;}
+
+  .btn-add{
+    font-family:var(--font-body);
+    font-size:12.5px;
+    font-weight:700;
+    padding:9px 16px;
+    border-radius:6px;
+    border:1px solid var(--navy);
+    background:var(--navy);
+    color:#fff;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .btn-add:hover{background:var(--navy-dark);}
+  .btn-add:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  .btn-add svg{width:13px;height:13px;}
+
+  .btn:disabled, .btn-add:disabled, .btn-primary:disabled{
+    opacity:0.55;
+    cursor:not-allowed;
+  }
+
+  .write-locked-note{
+    font-size:12px;
+    color:var(--charcoal-soft);
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-style:italic;
+  }
+  .write-locked-note svg{width:11px;height:11px;opacity:0.6;}
+
+  .inline-status-form{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .inline-status-form select{
+    font-size:12px;
+    padding:5px 7px;
+    border-radius:6px;
+    border:1px solid var(--line);
+    background:#fff;
+  }
+  .save-spinner{
+    width:13px;height:13px;
+    border:2px solid rgba(255,255,255,0.4);
+    border-top-color:#fff;
+    border-radius:50%;
+    display:inline-block;
+    animation:spin 0.7s linear infinite;
+  }
+
+  @media (max-width: 720px){
+    .form-grid-2{grid-template-columns:1fr;}
+  }
+
+  /* ===== ANALYTICS SUB-TABS ===== */
+  .sub-tab-bar{
+    display:flex;
+    gap:6px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+  .sub-tab-btn{
+    font-family:var(--font-body);
+    font-size:12.5px;
+    font-weight:600;
+    padding:9px 16px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--charcoal-soft);
+    cursor:pointer;
+  }
+  .sub-tab-btn:hover{border-color:var(--navy);}
+  .sub-tab-btn.active{
+    background:var(--navy);
+    border-color:var(--navy);
+    color:#fff;
+  }
+  .sub-tab-btn:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+
+  .sub-view{display:none;}
+  .sub-view.active{display:block;}
+
+  /* ===== CHART CONTAINERS ===== */
+  .chart-wrap{
+    position:relative;
+    height:340px;
+    width:100%;
+  }
+  .chart-wrap-small{height:260px;}
+
+  /* ===== RISK BADGES ===== */
+  .badge-risk-high{background:#FDEBEB; color:var(--red);}
+  .badge-risk-high .dot{background:var(--red);}
+  .badge-risk-medium{background:#FBF3E2; color:var(--gold);}
+  .badge-risk-medium .dot{background:var(--gold);}
+  .badge-risk-low{background:#E8F3F0; color:var(--teal);}
+  .badge-risk-low .dot{background:var(--teal);}
+
+  .reasons-list{
+    margin:0;
+    padding-left:16px;
+    font-size:12px;
+    color:var(--charcoal-soft);
+  }
+  .reasons-list li{margin-bottom:2px;}
+
+  .status-pill-row{
+    display:flex;
+    gap:6px;
+    align-items:center;
+  }
+  .mini-bar-track{
+    width:100%;
+    height:6px;
+    border-radius:3px;
+    background:var(--line-soft);
+    overflow:hidden;
+    margin-top:6px;
+  }
+  .mini-bar-fill{
+    height:100%;
+    border-radius:3px;
+  }
+
+  @media (max-width: 720px){
+    .app-header{padding:14px 16px;flex-wrap:wrap;gap:10px;}
+    .content{padding:20px 16px 50px;}
+    .tab-bar{padding:0 16px;}
+    .token-input{width:120px;}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <img src="mangalam-logo.png" alt="Mangalam Landmarks" class="logo">
-  <h1>Mangalam Happiness Tracker</h1>
-  <p class="sub">Confidential — HR / CEO / Manager use</p>
 
-  <a class="card green" href="self-report.html">
-    <div class="label">Employees</div>
-    <div class="title">Monthly Pulse Check</div>
-    <div class="desc">Enter your registered email — confidential, takes 2 minutes</div>
-  </a>
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-mark"><span class="dot"></span><span class="bar"></span></div>
+    <div class="brand-text">Mangalam HR<small>HQ PEOPLE &amp; COMPLIANCE TOOL</small></div>
+  </div>
+  <div class="header-right">
+    <span class="role-pill" id="rolePill">Not connected</span>
+    <input type="password" class="token-input" id="tokenInput" placeholder="Access token">
+    <button class="btn-connect" id="connectBtn">Connect</button>
+  </div>
+</header>
 
-  <a class="card brown" href="manager-input.html">
-    <div class="label">Managers</div>
-    <div class="title">Team Pulse — Manager Input</div>
-    <div class="desc">Enter your registered email to rate your team, plus risk flags</div>
-  </a>
+<nav class="tab-bar" id="tabBar">
+  <button class="tab-btn active" data-view="overview">Overview</button>
+  <button class="tab-btn" data-view="people">People Explorer</button>
+  <button class="tab-btn" data-view="analytics">Analytics</button>
+  <button class="tab-btn" data-view="critical">Compliance &amp; Critical Watch</button>
+  <button class="tab-btn" data-view="events">Events &amp; Budget</button>
+  <button class="tab-btn" data-view="financials">Financials</button>
+  <button class="tab-btn" data-view="attrition">Attrition</button>
+  <button class="tab-btn" data-view="demographics">Demographics</button>
+  <!-- Replace the URL below with your deployed 360 Review Tracker Vercel URL -->
+  <button class="tab-btn tab-external" data-external-url="https://360-review-tawny.vercel.app/" title="Opens the 360° Review Tracker in a new tab">360° Review<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></button>
+</nav>
 
-  <a class="card" href="dashboard.html">
-    <div class="label">HR / CEO</div>
-    <div class="title">Happiness Dashboard</div>
-    <div class="desc">Org-wide pulse, department breakdown, alerts</div>
-  </a>
+<main class="content">
 
-  <a class="card gold" href="dashboard-v2.html">
-    <div class="label">CHRO / CEO — Preview</div>
-    <div class="title">Executive Briefing</div>
-    <div class="desc">Org narrative, manager calibration, flight-risk ranking — click any employee to open their full trend report</div>
-  </a>
+  <!-- ================= OVERVIEW ================= -->
+  <section class="view active" id="view-overview">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Overview</h1>
+        <div class="view-sub">Headcount, vacancies, and overdue items at a glance</div>
+      </div>
+      <button class="btn" onclick="loadOverview()">Refresh</button>
+    </div>
 
-  <div class="window-note">Pulse check forms are open only on the 1st and 2nd of each month.</div>
+    <div id="overviewAlert"></div>
+
+    <div class="stat-grid" id="overviewStats">
+      <div class="loading-state"><div class="spinner"></div>Loading overview…</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Headcount by Department</div>
+      </div>
+      <div class="panel-body" id="deptSummary">
+        <div class="loading-state"><div class="spinner"></div>Loading departments…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PEOPLE EXPLORER ================= -->
+  <section class="view" id="view-people">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">People Explorer</h1>
+        <div class="view-sub">Full employee roster — filterable by department, designation, and status</div>
+      </div>
+      <div id="addEmployeeAction"></div>
+    </div>
+
+    <div class="panel">
+      <div class="filter-bar">
+        <input type="text" id="peopleSearch" placeholder="Search name, ID, designation, department, manager…">
+        <select id="filterDept"><option value="">All departments</option></select>
+        <select id="filterDesig"><option value="">All designations</option></select>
+        <select id="filterFlag">
+          <option value="">All records</option>
+          <option value="flagged">Flagged only</option>
+        </select>
+        <button class="filter-clear" id="clearFilters">Clear filters</button>
+      </div>
+      <div class="table-scroll" id="peopleTableWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading employees…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ANALYTICS ================= -->
+  <section class="view" id="view-analytics">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Analytics</h1>
+        <div class="view-sub">Compensation bands, attrition risk, workforce planning, and compliance trend</div>
+      </div>
+    </div>
+
+    <div class="sub-tab-bar">
+      <button class="sub-tab-btn active" data-subview="comp">Compensation</button>
+      <button class="sub-tab-btn" data-subview="risk">Attrition Risk</button>
+      <button class="sub-tab-btn" data-subview="workforce">Workforce Planning</button>
+      <button class="sub-tab-btn" data-subview="compliance">Compliance Health</button>
+    </div>
+
+    <!-- COMPENSATION SUB-VIEW -->
+    <div class="sub-view active" id="subview-comp">
+      <div id="compGate"></div>
+      <div id="compContent" style="display:none;">
+        <div class="stat-grid" id="compCoverageStats"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Salary by Designation — Min / Max</div>
+          </div>
+          <div class="panel-body padded">
+            <div class="chart-wrap"><canvas id="chartCompDesignation"></canvas></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Salary by Department — Min / Max</div>
+          </div>
+          <div class="panel-body padded">
+            <div class="chart-wrap"><canvas id="chartCompDepartment"></canvas></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Designation Salary Bands — Detail</div></div>
+          <div class="table-scroll" id="compDesigTableWrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Department Salary Bands — Detail</div></div>
+          <div class="table-scroll" id="compDeptTableWrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Pay Outliers</div>
+            <div class="view-sub" style="margin:0;">±25% from designation median</div>
+          </div>
+          <div class="table-scroll" id="compOutlierTableWrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATTRITION RISK SUB-VIEW -->
+    <div class="sub-view" id="subview-risk">
+      <div id="riskDataNote"></div>
+      <div class="stat-grid" id="riskStats"></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Risk Distribution</div>
+        </div>
+        <div class="panel-body padded">
+          <div class="chart-wrap chart-wrap-small"><canvas id="chartRiskDistribution"></canvas></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Flight Risk Shortlist</div>
+          <div class="view-sub" style="margin:0;">Medium and High risk, sorted by score</div>
+        </div>
+        <div class="table-scroll" id="riskShortlistWrap">
+          <div class="loading-state"><div class="spinner"></div>Loading risk scores…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORKFORCE PLANNING SUB-VIEW -->
+    <div class="sub-view" id="subview-workforce">
+      <div class="stat-grid" id="workforceStats"></div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Headcount: Budgeted vs Actual</div></div>
+        <div class="panel-body padded">
+          <div class="chart-wrap"><canvas id="chartHeadcountGap"></canvas></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Headcount Gap — Detail</div></div>
+        <div class="table-scroll" id="headcountGapWrap">
+          <div class="loading-state"><div class="spinner"></div>Loading workforce data…</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Span of Control Outliers</div>
+          <div class="view-sub" style="margin:0;">Managers far above/below the average direct-report count</div>
+        </div>
+        <div class="table-scroll" id="spanOutlierWrap"></div>
+      </div>
+    </div>
+
+    <!-- COMPLIANCE HEALTH SUB-VIEW -->
+    <div class="sub-view" id="subview-compliance">
+      <div class="stat-grid" id="complianceHealthStats"></div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Status Mix by Tag</div></div>
+        <div class="panel-body padded">
+          <div class="chart-wrap chart-wrap-small"><canvas id="chartComplianceByTag"></canvas></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Chronically Late Items</div>
+          <div class="view-sub" style="margin:0;">Recurring items currently 7+ days overdue</div>
+        </div>
+        <div class="table-scroll" id="chronicLateWrap">
+          <div class="loading-state"><div class="spinner"></div>Loading compliance data…</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CRITICAL WATCH HUB ================= -->
+  <section class="view" id="view-critical">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Compliance &amp; Critical Watch</h1>
+        <div class="view-sub">Statutory items, vendor contracts, and asset renewals — unified reminders and red flags, 10-day lookahead</div>
+      </div>
+      <button class="btn" onclick="loadCriticalWatchHub()">Refresh</button>
+    </div>
+
+    <div id="cwTopBanner"></div>
+
+    <div class="panel">
+      <div class="panel-body padded">
+        <input type="text" id="cwSearchInput" placeholder="Search anything — vendor, item, contact, consumer number…" style="width:100%; font-size:14px; padding:12px 14px; border:1px solid var(--line); border-radius:8px; font-family:var(--font-body); background:var(--paper);">
+        <div id="cwSearchResultsWrap" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="cwCategoryPanel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title" id="cwCategoryTitle">Statutory &amp; Bill Compliance</div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <select id="cwCategorySelect" style="font-size:12.5px; padding:8px 12px; border-radius:6px; border:1px solid var(--line); background:#fff;">
+            <option value="statutory">Statutory &amp; Bill Compliance</option>
+            <option value="amc">AMC / Vendor Contracts</option>
+            <option value="internet">Internet / ISP</option>
+            <option value="electricity">Electricity Connections</option>
+            <option value="vehicle">Vehicle Insurance</option>
+            <option value="memberships">Memberships</option>
+            <option value="vendors">Vendor Directory</option>
+            <option value="assets">Company Assets</option>
+          </select>
+          <div id="cwAddAction"></div>
+        </div>
+      </div>
+      <div id="cwCategoryInsight" style="padding:0 20px;"></div>
+
+      <!-- Statutory sub-view: reuses the existing tracker exactly as before -->
+      <div id="cwStatutoryView">
+        <div id="criticalAlert" style="padding:0 20px;"></div>
+        <div class="filter-bar">
+          <select id="filterUrgency">
+            <option value="">All statuses</option>
+            <option value="critical">Critical (7+ days)</option>
+            <option value="warning">Warning (3–6 days)</option>
+            <option value="due">Due now</option>
+            <option value="normal">Not yet due / Closed</option>
+          </select>
+          <select id="filterTag">
+            <option value="">All tags</option>
+          </select>
+        </div>
+        <div class="table-scroll" id="criticalTableWrap">
+          <div class="loading-state"><div class="spinner"></div>Loading critical tracker…</div>
+        </div>
+      </div>
+
+      <!-- Generic view for the new vendor/asset/renewal categories -->
+      <div class="table-scroll" id="cwCategoryTableWrap" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- ================= EVENTS & BUDGET ================= -->
+  <section class="view" id="view-events">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Events &amp; Budget</h1>
+        <div class="view-sub">Organization calendar and planned vs. actual spend per event</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Upcoming &amp; Past Events</div>
+        <div id="addEventAction"></div>
+      </div>
+      <div class="table-scroll" id="eventsTableWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading events…</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Event Budget — Planned vs Actual</div>
+        <div id="addEventBudgetAction"></div>
+      </div>
+      <div class="table-scroll" id="eventBudgetWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading budget data…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINANCIALS ================= -->
+  <section class="view" id="view-financials">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Financials</h1>
+        <div class="view-sub">Manpower cost vs revenue, and department CTC budgets — restricted view</div>
+      </div>
+    </div>
+
+    <div id="financialsGate"></div>
+
+    <div class="panel" id="yearlyPanel" style="display:none;">
+      <div class="panel-head"><div class="panel-title">Year-wise Manpower Cost vs Revenue</div></div>
+      <div class="table-scroll" id="yearlyTableWrap"></div>
+    </div>
+
+    <div class="panel" id="orgBudgetPanel" style="display:none;">
+      <div class="panel-head"><div class="panel-title">Department CTC — Budgeted vs Actual</div></div>
+      <div class="table-scroll" id="orgBudgetWrap"></div>
+    </div>
+  </section>
+
+  <!-- ================= ATTRITION ================= -->
+  <section class="view" id="view-attrition">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Attrition</h1>
+        <div class="view-sub">Exit log and department-wise attrition summary</div>
+      </div>
+      <div id="addAttritionAction"></div>
+    </div>
+
+    <div class="stat-grid" id="attritionStats"></div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Exit Log</div></div>
+      <div class="table-scroll" id="attritionTableWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading attrition data…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DEMOGRAPHICS & DIVERSITY ================= -->
+  <section class="view" id="view-demographics">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Demographics &amp; Diversity</h1>
+        <div class="view-sub">Data completeness, workforce mix, and pay equity across the master roster</div>
+      </div>
+      <button class="btn" onclick="loadDemographics()">Refresh</button>
+    </div>
+
+    <div id="demoNote"></div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Employee Tenure Lookup</div>
+        <div class="view-sub" style="margin:0;">Search by name or ID — see current, previous, and total experience</div>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="tenureSearchInput" placeholder="Search name or ID…">
+      </div>
+      <div class="table-scroll" id="tenureSearchResultsWrap">
+        <div class="loading-state">Start typing a name or employee ID above.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">CTC / Payroll Calculator</div>
+        <div class="view-sub" style="margin:0;">Go either direction — Annual CTC to full structure, or Take-Home to full CTC</div>
+      </div>
+      <div class="panel-body padded">
+        <div class="filter-bar" style="margin:-18px -20px 18px; border-radius:0;">
+          <div class="seg-toggle" id="salaryCalcModeToggle">
+            <button type="button" class="seg-btn active" data-mode="ctc">Annual CTC →</button>
+            <button type="button" class="seg-btn" data-mode="takehome">Monthly Take-Home →</button>
+          </div>
+          <input type="number" id="salaryCalcCTC" placeholder="Annual CTC (₹)" min="0" step="1000" style="min-width:190px;">
+          <select id="salaryCalcGender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+          <select id="salaryCalcTemplate">
+            <option value="5comp" selected>5-Component — Basic 50% / HRA 25% / Conveyance 10% / Medical 10% / Other 5%</option>
+            <option value="3comp">3-Component — Basic 50% / HRA 30% / Conveyance 20% (ESIC format)</option>
+          </select>
+        </div>
+        <div id="salaryCalcOutput">
+          <div class="loading-state">Enter an Annual CTC above to generate the salary structure.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Data Completeness</div>
+        <div class="view-sub" style="margin:0;">Records populated vs. total headcount, per field. PAN, Aadhaar, and CTC figures are checked for presence only — the actual numbers are never shown on this dashboard.</div>
+      </div>
+      <div class="table-scroll" id="demoCompletenessWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading…</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Gender Mix</div></div>
+      <div class="panel-body padded" id="demoGenderWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading…</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Marital Status Mix</div></div>
+      <div class="panel-body padded" id="demoMaritalWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading…</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Grade / Band Mix</div></div>
+      <div class="panel-body padded" id="demoGradeWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading…</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Age Distribution</div></div>
+      <div class="panel-body padded" id="demoAgeWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading…</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Tenure Distribution</div></div>
+      <div class="panel-body padded" id="demoTenureWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading…</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Previous Experience Distribution</div>
+        <div class="view-sub" style="margin:0;">From the Previous Experience column in the Employee Master, not derived</div>
+      </div>
+      <div class="panel-body padded" id="demoPrevExpWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading…</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Education / Qualification Mix</div>
+        <div class="view-sub" style="margin:0;">Headcount by qualification, as entered in the master</div>
+      </div>
+      <div class="panel-body padded" id="demoEducationWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading…</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Work Location Mix</div></div>
+      <div class="panel-body padded" id="demoLocationWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading…</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Pay Ratio by Gender</div>
+        <div class="view-sub" style="margin:0;">Average CTC comparison — restricted view</div>
+      </div>
+      <div class="panel-body padded" id="demoPayRatioWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading…</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Compensation Deep-Dive</div>
+        <div class="view-sub" style="margin:0;">Filter, search, and break down CTC by department, location, salary band, and individual — restricted view</div>
+      </div>
+      <div class="panel-body padded" id="compExplorerWrap">
+        <div class="loading-state"><div class="spinner"></div>Loading…</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= MODAL: ADD EMPLOYEE ================= -->
+<div class="modal-overlay" id="modalEmployee">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Add Employee</div>
+      <button class="modal-close" data-close="modalEmployee" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-error" id="empFormError"></div>
+      <div class="form-success" id="empFormSuccess"></div>
+      <form id="empForm">
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Name <span class="required">*</span></label>
+            <input type="text" id="empName" required>
+          </div>
+          <div class="form-row">
+            <label>Employee ID</label>
+            <input type="text" id="empId" placeholder="Auto-generated if blank">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Designation <span class="required">*</span></label>
+            <input type="text" id="empDesignation" required>
+          </div>
+          <div class="form-row">
+            <label>Department <span class="required">*</span></label>
+            <input type="text" id="empDepartment" required>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Manager</label>
+            <input type="text" id="empManager">
+          </div>
+          <div class="form-row">
+            <label>Email</label>
+            <input type="email" id="empEmail">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Qualification</label>
+            <input type="text" id="empQualification" placeholder="e.g. B.E. Civil, MBA">
+          </div>
+          <div class="form-row">
+            <label>Status</label>
+            <select id="empStatus">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Career Start Date</label>
+            <input type="date" id="empCareerStartDate">
+            <div style="font-size:11px;color:var(--charcoal-soft);margin-top:3px;">Used to auto-calculate Total Experience</div>
+          </div>
+          <div class="form-row">
+            <label>Date Joined Mangalam</label>
+            <input type="date" id="empDateJoinedMangalam">
+            <div style="font-size:11px;color:var(--charcoal-soft);margin-top:3px;">Used to auto-calculate In Mangalam Since</div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalEmployee">Cancel</button>
+      <button class="btn btn-primary" id="empFormSubmit">Save employee</button>
+    </div>
+  </div>
 </div>
+
+<!-- ================= MODAL: ADD CRITICAL WATCH ITEM (generic, new categories) ================= -->
+<div class="modal-overlay" id="modalCWGeneric">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="cwModalTitle">Add Item</div>
+      <button class="modal-close" data-close="modalCWGeneric" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-error" id="cwFormError"></div>
+      <div class="form-success" id="cwFormSuccess"></div>
+      <form id="cwGenericForm"></form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalCWGeneric">Cancel</button>
+      <button class="btn btn-primary" id="cwFormSubmit">Save item</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: ADD CRITICAL ITEM ================= -->
+<div class="modal-overlay" id="modalCritical">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Add Critical / Compliance Item</div>
+      <button class="modal-close" data-close="modalCritical" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-error" id="critFormError"></div>
+      <div class="form-success" id="critFormSuccess"></div>
+      <form id="critForm">
+        <div class="form-row">
+          <label>Item name <span class="required">*</span></label>
+          <input type="text" id="critName" required placeholder="e.g. PF Monthly Filing">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Tag <span class="required">*</span></label>
+            <select id="critTag">
+              <option value="Statutory">Statutory</option>
+              <option value="Bill">Bill</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Category</label>
+            <input type="text" id="critCategory" placeholder="e.g. Compliance, Operational">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Owner <span class="required">*</span></label>
+            <input type="text" id="critOwner" required>
+          </div>
+          <div class="form-row">
+            <label>Due date <span class="required">*</span></label>
+            <input type="date" id="critDueDate" required>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Amount (₹)</label>
+            <input type="number" id="critAmount" min="0" step="0.01">
+          </div>
+          <div class="form-row">
+            <label>Recurrence</label>
+            <select id="critRecurrence">
+              <option value="">One-time</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Quarterly">Quarterly</option>
+              <option value="Half-Yearly">Half-Yearly</option>
+              <option value="Annual">Annual</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Notes</label>
+          <textarea id="critNotes" rows="2"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalCritical">Cancel</button>
+      <button class="btn btn-primary" id="critFormSubmit">Save item</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: ADD EVENT ================= -->
+<div class="modal-overlay" id="modalEvent">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Add Event</div>
+      <button class="modal-close" data-close="modalEvent" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-error" id="evtFormError"></div>
+      <div class="form-success" id="evtFormSuccess"></div>
+      <form id="evtForm">
+        <div class="form-row">
+          <label>Event name <span class="required">*</span></label>
+          <input type="text" id="evtName" required>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Event date <span class="required">*</span></label>
+            <input type="date" id="evtDate" required>
+          </div>
+          <div class="form-row">
+            <label>Department</label>
+            <input type="text" id="evtDepartment">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Owner</label>
+          <input type="text" id="evtOwner">
+        </div>
+        <div class="form-row">
+          <label>Notes</label>
+          <textarea id="evtNotes" rows="2"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalEvent">Cancel</button>
+      <button class="btn btn-primary" id="evtFormSubmit">Save event</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: ADD EVENT BUDGET ================= -->
+<div class="modal-overlay" id="modalEventBudget">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Add Event Budget</div>
+      <button class="modal-close" data-close="modalEventBudget" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-error" id="budFormError"></div>
+      <div class="form-success" id="budFormSuccess"></div>
+      <form id="budForm">
+        <div class="form-row">
+          <label>Event name <span class="required">*</span></label>
+          <input type="text" id="budEventName" required placeholder="Match an existing event name">
+        </div>
+        <div class="form-row">
+          <label>Department</label>
+          <input type="text" id="budDepartment">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Budget planned (₹) <span class="required">*</span></label>
+            <input type="number" id="budPlanned" min="0" step="0.01" required>
+          </div>
+          <div class="form-row">
+            <label>Budget actual (₹)</label>
+            <input type="number" id="budActual" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Approved by</label>
+            <input type="text" id="budApprovedBy">
+          </div>
+          <div class="form-row">
+            <label>Approval date</label>
+            <input type="date" id="budApprovalDate">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Notes</label>
+          <textarea id="budNotes" rows="2"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalEventBudget">Cancel</button>
+      <button class="btn btn-primary" id="budFormSubmit">Save budget</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: LOG ATTRITION ================= -->
+<div class="modal-overlay" id="modalAttrition">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Log Exit</div>
+      <button class="modal-close" data-close="modalAttrition" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-error" id="attrFormError"></div>
+      <div class="form-success" id="attrFormSuccess"></div>
+      <form id="attrForm">
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Employee name <span class="required">*</span></label>
+            <input type="text" id="attrName" required>
+          </div>
+          <div class="form-row">
+            <label>Employee ID</label>
+            <input type="text" id="attrEmpId" placeholder="e.g. ML0123">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Department</label>
+            <input type="text" id="attrDepartment">
+          </div>
+          <div class="form-row">
+            <label>Designation</label>
+            <input type="text" id="attrDesignation">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Date joined</label>
+            <input type="date" id="attrDateJoined">
+          </div>
+          <div class="form-row">
+            <label>Date exited <span class="required">*</span></label>
+            <input type="date" id="attrDateExited" required>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Exit type</label>
+            <select id="attrExitType">
+              <option value="Voluntary">Voluntary</option>
+              <option value="Involuntary">Involuntary</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Regrettable exit?</label>
+            <select id="attrRegrettable">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Reason</label>
+          <input type="text" id="attrReason">
+        </div>
+        <div class="form-row">
+          <label>Notes</label>
+          <textarea id="attrNotes" rows="2"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalAttrition">Cancel</button>
+      <button class="btn btn-primary" id="attrFormSubmit">Save record</button>
+    </div>
+  </div>
+</div>
+
+<footer class="app-footer">Mangalam HQ · HR Tool · Internal use only</footer>
+
+<script>
+/* ============== CONFIG ============== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzSifFC_XGWBzrb9GboXqNWoeathwvMVM1dXva0katvl9gRjWShvELHDogwLZ012stA/exec';
+
+let state = {
+  token: localStorage.getItem('mgl_hr_token') || '',
+  role: null,
+  isFullAccess: false,
+  employees: [],
+  critical: [],
+  events: [],
+  eventBudget: [],
+  attrition: null
+};
+
+/* ============== API HELPER ============== */
+async function apiGet(action, extraParams = {}) {
+  const params = new URLSearchParams({ action, token: state.token, ...extraParams });
+  const res = await fetch(`${API_URL}?${params.toString()}`);
+  if (!res.ok) throw new Error('Network error: ' + res.status);
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+
+async function apiPost(action, payload) {
+  const body = new URLSearchParams({
+    action,
+    token: state.token,
+    data: JSON.stringify(payload)
+  });
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    body: body
+  });
+  // Apps Script web apps return HTTP 200 with the error detail inside the
+  // JSON body (the jsonResponse() helper doesn't actually set status codes),
+  // so we always parse the body and check data.error rather than res.ok.
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+
+/* ============== AUTH ============== */
+function setRolePill(connected, restricted) {
+  const pill = document.getElementById('rolePill');
+  if (!connected) {
+    pill.textContent = 'Not connected';
+    pill.style.background = 'var(--charcoal-soft)';
+  } else if (restricted) {
+    pill.textContent = 'Standard access';
+    pill.style.background = 'var(--gold)';
+  } else {
+    pill.textContent = 'Full access';
+    pill.style.background = 'var(--teal)';
+  }
+}
+
+document.getElementById('connectBtn').addEventListener('click', async () => {
+  const tokenVal = document.getElementById('tokenInput').value.trim();
+  if (!tokenVal) return;
+  state.token = tokenVal;
+  localStorage.setItem('mgl_hr_token', tokenVal);
+  document.getElementById('tokenInput').value = '';
+  await testConnection();
+  loadAllForCurrentView();
+});
+
+async function testConnection() {
+  try {
+    const data = await apiGet('getDepartmentSummary');
+    // If it returned data (not an error), token works. We can't directly know role from this
+    // endpoint, so we infer via a restricted endpoint.
+    let restricted = false;
+    try {
+      const fin = await apiGet('getYearlyFinancials');
+      restricted = !!(fin && fin.error);
+    } catch (e) { restricted = true; }
+    state.isFullAccess = !restricted;
+    setRolePill(true, restricted);
+    renderWriteActionButtons();
+  } catch (err) {
+    state.isFullAccess = false;
+    setRolePill(false);
+    renderWriteActionButtons();
+    showGlobalError('Could not connect — check your token and try again.');
+  }
+}
+
+/* ============== WRITE-ACTION BUTTONS (full-access only) ============== */
+function lockedNote(label) {
+  return `<span class="write-locked-note"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17a2 2 0 100-4 2 2 0 000 4zm6-9h-1V6a5 5 0 00-10 0v2H6a1 1 0 00-1 1v11a1 1 0 001 1h12a1 1 0 001-1V9a1 1 0 00-1-1zM9 6a3 3 0 016 0v2H9V6z"/></svg>${label} requires CEO/COO/VP-HR access</span>`;
+}
+
+function renderWriteActionButtons() {
+  const addIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+
+  const targets = [
+    { id: 'addEmployeeAction', label: 'Add employee', modal: 'modalEmployee' },
+    { id: 'addEventAction', label: 'Add event', modal: 'modalEvent' },
+    { id: 'addEventBudgetAction', label: 'Add budget', modal: 'modalEventBudget' },
+    { id: 'addAttritionAction', label: 'Log exit', modal: 'modalAttrition' }
+  ];
+
+  targets.forEach(t => {
+    const el = document.getElementById(t.id);
+    if (!el) return;
+    if (!state.token) {
+      el.innerHTML = '';
+    } else if (state.isFullAccess) {
+      el.innerHTML = `<button class="btn-add" data-open="${t.modal}">${addIcon}${t.label}</button>`;
+    } else {
+      el.innerHTML = lockedNote(t.label);
+    }
+  });
+}
+
+/* ============== MODAL OPEN / CLOSE ============== */
+document.addEventListener('click', (e) => {
+  const opener = e.target.closest('[data-open]');
+  if (opener) {
+    document.getElementById(opener.dataset.open).classList.add('open');
+    return;
+  }
+  const closer = e.target.closest('[data-close]');
+  if (closer) {
+    document.getElementById(closer.dataset.close).classList.remove('open');
+  }
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open');
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function resetFormMessages(prefix) {
+  const errEl = document.getElementById(prefix + 'FormError');
+  const okEl = document.getElementById(prefix + 'FormSuccess');
+  if (errEl) { errEl.classList.remove('show'); errEl.textContent = ''; }
+  if (okEl) { okEl.classList.remove('show'); okEl.textContent = ''; }
+}
+
+function showFormError(prefix, msg) {
+  const errEl = document.getElementById(prefix + 'FormError');
+  errEl.textContent = msg;
+  errEl.classList.add('show');
+}
+
+function showFormSuccess(prefix, msg) {
+  const okEl = document.getElementById(prefix + 'FormSuccess');
+  okEl.textContent = msg;
+  okEl.classList.add('show');
+}
+
+function setButtonSaving(btn, saving, label) {
+  btn.disabled = saving;
+  btn.innerHTML = saving ? `<span class="save-spinner"></span> Saving…` : label;
+}
+
+function showGlobalError(msg) {
+  alert(msg);
+}
+
+/* ============== TAB NAVIGATION ============== */
+document.getElementById('tabBar').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  // External tabs (e.g. 360 Review) open in a new tab and never touch the
+  // internal view/active-state machinery.
+  if (btn.dataset.externalUrl) {
+    window.open(btn.dataset.externalUrl, '_blank', 'noopener');
+    return;
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const view = btn.dataset.view;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  loadViewData(view);
+});
+
+function loadViewData(view) {
+  if (!state.token) return;
+  switch (view) {
+    case 'overview': loadOverview(); break;
+    case 'people': loadPeople(); break;
+    case 'analytics': loadAnalyticsActiveSubview(); break;
+    case 'critical': loadCriticalWatchHub(); break;
+    case 'events': loadEvents(); break;
+    case 'financials': loadFinancials(); break;
+    case 'attrition': loadAttrition(); break;
+    case 'demographics': loadDemographics(); break;
+  }
+}
+
+function loadAllForCurrentView() {
+  const activeBtn = document.querySelector('.tab-btn.active');
+  loadViewData(activeBtn ? activeBtn.dataset.view : 'overview');
+}
+
+/* ============== UTILITIES ============== */
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function lockedField() {
+  return `<span class="locked"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17a2 2 0 100-4 2 2 0 000 4zm6-9h-1V6a5 5 0 00-10 0v2H6a1 1 0 00-1 1v11a1 1 0 001 1h12a1 1 0 001-1V9a1 1 0 00-1-1zM9 6a3 3 0 016 0v2H9V6z"/></svg>Restricted</span>`;
+}
+
+function renderEmptyRow(colspan, message) {
+  return `<tr class="empty-row"><td colspan="${colspan}">${message}</td></tr>`;
+}
+
+/* ============== OVERVIEW ============== */
+async function loadOverview() {
+  const statsEl = document.getElementById('overviewStats');
+  const deptEl = document.getElementById('deptSummary');
+  const alertEl = document.getElementById('overviewAlert');
+  statsEl.innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading overview…</div>`;
+  deptEl.innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading departments…</div>`;
+  alertEl.innerHTML = '';
+
+  try {
+    const [employees, deptSummary, criticalItems] = await Promise.all([
+      apiGet('getEmployees'),
+      apiGet('getDepartmentSummary'),
+      apiGet('getCriticalTracker')
+    ]);
+    state.employees = employees;
+
+    const total = employees.length;
+    const flagged = employees.filter(e => e.Data_Quality_Flag && e.Data_Quality_Flag.trim()).length;
+    const deptCount = Object.keys(deptSummary).length;
+    const criticalCount = criticalItems.filter(i => i.Urgency === 'critical').length;
+    const warningCount = criticalItems.filter(i => i.Urgency === 'warning').length;
+
+    if (criticalCount > 0) {
+      alertEl.innerHTML = `<div class="alert-banner"><span class="dot-pulse"></span><span><strong>${criticalCount} item${criticalCount > 1 ? 's' : ''}</strong> overdue 7+ days and still open. <a href="#" onclick="document.querySelector('[data-view=critical]').click();return false;" style="text-decoration:underline;">Review Compliance &amp; Critical Watch →</a></span></div>`;
+    }
+
+    statsEl.innerHTML = `
+      <div class="stat-card" style="--rail-color:var(--navy)">
+        <div class="stat-label">Total Headcount</div>
+        <div class="stat-value">${total}</div>
+      </div>
+      <div class="stat-card" style="--rail-color:var(--teal)">
+        <div class="stat-label">Departments</div>
+        <div class="stat-value">${deptCount}</div>
+      </div>
+      <div class="stat-card" style="--rail-color:var(--red)">
+        <div class="stat-label">Critical Overdue</div>
+        <div class="stat-value">${criticalCount}</div>
+      </div>
+      <div class="stat-card" style="--rail-color:var(--gold)">
+        <div class="stat-label">Warning (3–6 days)</div>
+        <div class="stat-value">${warningCount}</div>
+      </div>
+      <div class="stat-card" style="--rail-color:var(--charcoal-soft)">
+        <div class="stat-label">Flagged Records</div>
+        <div class="stat-value">${flagged}</div>
+      </div>
+    `;
+
+    const rows = Object.entries(deptSummary).sort((a,b) => b[1].count - a[1].count).map(([dept, info]) => {
+      const topDesig = Object.entries(info.designations).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([d,c]) => `${escapeHtml(d)} (${c})`).join(', ');
+      return `<tr><td style="font-weight:600;">${escapeHtml(dept)}</td><td>${info.count}</td><td style="color:var(--charcoal-soft);font-size:12.5px;">${topDesig}</td></tr>`;
+    }).join('');
+
+    deptEl.innerHTML = `
+      <table>
+        <thead><tr><th>Department</th><th>Headcount</th><th>Top designations</th></tr></thead>
+        <tbody>${rows || renderEmptyRow(3, 'No department data available.')}</tbody>
+      </table>
+    `;
+  } catch (err) {
+    statsEl.innerHTML = `<div class="error-state">Could not load overview. ${escapeHtml(err.message)}</div>`;
+    deptEl.innerHTML = '';
+  }
+}
+
+/* ============== PEOPLE EXPLORER ============== */
+// Resolved real column names for People Explorer's own tenure math — set on
+// every load so this works whether or not the Demographics tab has ever been
+// visited (it has its own, separately-detected currentResolvedFields).
+let peopleResolvedFields = {};
+
+async function loadPeople() {
+  const wrap = document.getElementById('peopleTableWrap');
+  wrap.innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading employees…</div>`;
+  try {
+    const employees = await apiGet('getEmployees');
+    state.employees = employees;
+    peopleResolvedFields = {
+      joined: detectDemoField(employees, DEMO_FIELDS.find(f => f.key === 'joined').candidates),
+      prevExp: detectDemoField(employees, DEMO_FIELDS.find(f => f.key === 'prevExp').candidates),
+      career: detectDemoField(employees, DEMO_FIELDS.find(f => f.key === 'career').candidates)
+    };
+    populatePeopleFilters(employees);
+    renderPeopleTable(employees);
+  } catch (err) {
+    wrap.innerHTML = `<div class="error-state">Could not load employees. ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function populatePeopleFilters(employees) {
+  const depts = [...new Set(employees.map(e => e.Department).filter(Boolean))].sort();
+  const desigs = [...new Set(employees.map(e => e.Designation).filter(Boolean))].sort();
+  const deptSel = document.getElementById('filterDept');
+  const desigSel = document.getElementById('filterDesig');
+  deptSel.innerHTML = '<option value="">All departments</option>' + depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+  desigSel.innerHTML = '<option value="">All designations</option>' + desigs.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+}
+
+/**
+ * Converts a raw date value (from the sheet — could be a native Date object
+ * serialized to ISO by Apps Script, an ISO string "2021-04-15", or a
+ * hand-typed "15/04/2021" style string) into an elapsed-time string
+ * formatted as "years.months yr" (e.g. "4.6 yr"). Recomputed live on every
+ * render, so it's always accurate to the day — no monthly refresh job needed.
+ */
+function parseFlexibleDate(rawDate) {
+  if (!rawDate) return null;
+  if (rawDate instanceof Date) return isNaN(rawDate.getTime()) ? null : rawDate;
+
+  const str = String(rawDate).trim();
+  if (!str) return null;
+
+  // Try native parsing first (handles ISO "2021-04-15" and full timestamps).
+  const native = new Date(str);
+  if (!isNaN(native.getTime())) return native;
+
+  // Fallback: DD/MM/YYYY or DD-MM-YYYY (common hand-typed Indian date format,
+  // which JS's native parser misreads as MM/DD/YYYY and rejects).
+  const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (dmy) {
+    const day = parseInt(dmy[1], 10);
+    const month = parseInt(dmy[2], 10) - 1;
+    const year = parseInt(dmy[3], 10);
+    const d = new Date(year, month, day);
+    if (!isNaN(d.getTime())) return d;
+  }
+
+  return null;
+}
+
+function calcTenureString(rawDate) {
+  const start = parseFlexibleDate(rawDate);
+  if (!start) return '—';
+
+  const now = new Date();
+  let years = now.getFullYear() - start.getFullYear();
+  let months = now.getMonth() - start.getMonth();
+  if (now.getDate() < start.getDate()) months--;
+  if (months < 0) { years--; months += 12; }
+  if (years < 0) return '—'; // future-dated, bad data
+
+  return `${years}.${months} yr`;
+}
+
+/**
+ * Total Experience = current tenure at Mangalam (from the real
+ * Date_Joined_Mangalam column) + Previous Experience (a plain number-of-
+ * years column in the real sheet) — there is no Career_Start_Date column in
+ * the actual Employee_Master, so that field never had anything to read.
+ * Mirrors the logic in the Demographics tab's Employee Tenure Lookup panel.
+ */
+function computePeopleTotalExp(e) {
+  const joinedCol = peopleResolvedFields.joined || 'Date_Joined_Mangalam';
+  const prevExpCol = peopleResolvedFields.prevExp;
+  const careerCol = peopleResolvedFields.career;
+  const currentYrs = tenureYearsDecimal(e[joinedCol]);
+  let prevYrs = null;
+  if (prevExpCol && !isBlankValue(e[prevExpCol])) {
+    prevYrs = parsePrevExpYears(e[prevExpCol]);
+  }
+  let totalYrs;
+  if (prevYrs === null) {
+    const careerBasedTotal = careerCol ? tenureYearsDecimal(e[careerCol]) : null;
+    totalYrs = careerBasedTotal;
+    if (careerBasedTotal !== null && currentYrs !== null) prevYrs = Math.max(careerBasedTotal - currentYrs, 0);
+  } else {
+    totalYrs = currentYrs !== null ? currentYrs + prevYrs : null;
+  }
+  return { currentYrs, totalYrs, mglSinceStr: calcTenureString(e[joinedCol]) };
+}
+
+function renderPeopleTable(employees) {
+  const wrap = document.getElementById('peopleTableWrap');
+  const hasComp = employees.some(e => e.CTC !== undefined);
+
+  const head = `
+    <tr>
+      <th>ID</th><th>Name</th><th>Designation</th><th>Department</th><th>Manager</th>
+      <th>Qualification</th><th>Total Experience</th><th>In Mangalam Since</th>
+      ${hasComp ? '<th>CTC</th>' : '<th>Compensation</th>'}
+      <th>Flags</th>
+    </tr>`;
+
+  const rows = employees.map(e => {
+    const flagged = e.Data_Quality_Flag && e.Data_Quality_Flag.trim();
+    const compCell = hasComp
+      ? (e.CTC ? `₹${escapeHtml(e.CTC)}` : '<span style="color:var(--charcoal-soft);">—</span>')
+      : lockedField();
+    const exp = computePeopleTotalExp(e);
+    const totalExp = formatYears(exp.totalYrs);
+    const mglSince = exp.mglSinceStr;
+    return `
+      <tr class="row-rail ${flagged ? 'rail-warning' : ''}">
+        <td style="color:var(--charcoal-soft);">${escapeHtml(e.ID)}</td>
+        <td style="font-weight:600;">${escapeHtml(e.Name)}</td>
+        <td>${escapeHtml(e.Designation)}</td>
+        <td>${escapeHtml(e.Department)}</td>
+        <td style="color:var(--charcoal-soft);">${escapeHtml(e.Manager) || '—'}</td>
+        <td>${escapeHtml(e.Qualification) || '—'}</td>
+        <td>${totalExp}</td>
+        <td>${mglSince}</td>
+        <td>${compCell}</td>
+        <td>${flagged ? `<span class="badge badge-warning"><span class="dot"></span>Flagged</span>` : ''}</td>
+      </tr>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <table>
+      <thead>${head}</thead>
+      <tbody>${rows || renderEmptyRow(10, 'No employees match these filters.')}</tbody>
+    </table>`;
+}
+
+function getFilteredEmployees() {
+  const search = document.getElementById('peopleSearch').value.trim().toLowerCase();
+  const dept = document.getElementById('filterDept').value;
+  const desig = document.getElementById('filterDesig').value;
+  const flagFilter = document.getElementById('filterFlag').value;
+
+  return state.employees.filter(e => {
+    if (search) {
+      const haystack = [e.Name, e.ID, e.Designation, e.Department, e.Manager, e.Qualification]
+        .filter(Boolean).join(' ').toLowerCase();
+      if (!haystack.includes(search)) return false;
+    }
+    if (dept && e.Department !== dept) return false;
+    if (desig && e.Designation !== desig) return false;
+    if (flagFilter === 'flagged' && !(e.Data_Quality_Flag && e.Data_Quality_Flag.trim())) return false;
+    return true;
+  });
+}
+
+
+
+['peopleSearch','filterDept','filterDesig','filterFlag'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => renderPeopleTable(getFilteredEmployees()));
+  document.getElementById(id).addEventListener('change', () => renderPeopleTable(getFilteredEmployees()));
+});
+document.getElementById('clearFilters').addEventListener('click', () => {
+  document.getElementById('peopleSearch').value = '';
+  document.getElementById('filterDept').value = '';
+  document.getElementById('filterDesig').value = '';
+  document.getElementById('filterFlag').value = '';
+  renderPeopleTable(state.employees);
+});
+
+/* ============== CRITICAL / COMPLIANCE ============== */
+function urgencyBadge(urgency, daysOverdue) {
+  if (urgency === 'critical') return `<span class="badge badge-critical"><span class="dot"></span>${daysOverdue} days overdue</span>`;
+  if (urgency === 'warning') return `<span class="badge badge-warning"><span class="dot"></span>${daysOverdue} days overdue</span>`;
+  if (urgency === 'due') return `<span class="badge badge-warning"><span class="dot"></span>Due today</span>`;
+  return `<span class="badge badge-ok"><span class="dot"></span>On track</span>`;
+}
+
+async function loadCritical() {
+  const wrap = document.getElementById('criticalTableWrap');
+  const alertEl = document.getElementById('criticalAlert');
+  wrap.innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading critical tracker…</div>`;
+  try {
+    const items = await apiGet('getCriticalTracker');
+    state.critical = items;
+    populateTagFilter(items);
+
+    const criticalCount = items.filter(i => i.Urgency === 'critical').length;
+    alertEl.innerHTML = criticalCount > 0
+      ? `<div class="alert-banner"><span class="dot-pulse"></span><span><strong>${criticalCount} item${criticalCount > 1 ? 's' : ''}</strong> have been open 7 or more days past due date.</span></div>`
+      : '';
+
+    renderCriticalTable(items);
+  } catch (err) {
+    wrap.innerHTML = `<div class="error-state">Could not load critical tracker. ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function populateTagFilter(items) {
+  const tags = [...new Set(items.map(i => i.Tag).filter(Boolean))].sort();
+  const sel = document.getElementById('filterTag');
+  sel.innerHTML = '<option value="">All tags</option>' + tags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+}
+
+function renderCriticalTable(items) {
+  const wrap = document.getElementById('criticalTableWrap');
+  const urgencyFilter = document.getElementById('filterUrgency').value;
+  const tagFilter = document.getElementById('filterTag').value;
+
+  const filtered = items.filter(i => {
+    if (urgencyFilter && i.Urgency !== urgencyFilter) return false;
+    if (tagFilter && i.Tag !== tagFilter) return false;
+    return true;
+  });
+
+  const sorted = [...filtered].sort((a,b) => (b.Days_Overdue||0) - (a.Days_Overdue||0));
+
+  const rows = sorted.map(i => {
+    const railClass = i.Urgency === 'critical' ? 'rail-critical' : i.Urgency === 'warning' || i.Urgency === 'due' ? 'rail-warning' : 'rail-ok';
+    const tagClass = i.Tag === 'Bill' ? 'tag-bill' : 'tag-statutory';
+    const statusCell = state.isFullAccess
+      ? `<div class="inline-status-form">
+          <select class="status-select" data-prev-value="${escapeHtml(i.Status)}" onchange="updateCriticalItemStatus('${escapeHtml(i.Item_ID)}', this.value, this)">
+            <option value="Pending" ${i.Status==='Pending'?'selected':''}>Pending</option>
+            <option value="In Progress" ${i.Status==='In Progress'?'selected':''}>In Progress</option>
+            <option value="Paid" ${i.Status==='Paid'?'selected':''}>Paid</option>
+            <option value="Complete" ${i.Status==='Complete'?'selected':''}>Complete</option>
+          </select>
+        </div>`
+      : escapeHtml(i.Status);
+    return `
+      <tr class="row-rail ${railClass}">
+        <td><span class="tag-chip ${tagClass}">${escapeHtml(i.Tag)}</span></td>
+        <td style="font-weight:600;">${escapeHtml(i.Item_Name)}</td>
+        <td>${escapeHtml(i.Owner)}</td>
+        <td style="color:var(--charcoal-soft);">${escapeHtml(i.Due_Date)}</td>
+        <td>${escapeHtml(i.Recurrence) || '—'}</td>
+        <td>${statusCell}</td>
+        <td>${urgencyBadge(i.Urgency, i.Days_Overdue)}</td>
+      </tr>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th>Tag</th><th>Item</th><th>Owner</th><th>Due date</th><th>Recurrence</th><th>Status</th><th>Urgency</th></tr></thead>
+      <tbody>${rows || renderEmptyRow(7, 'No items match these filters.')}</tbody>
+    </table>`;
+}
+
+['filterUrgency','filterTag'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => renderCriticalTable(state.critical));
+});
+
+/* ============== CRITICAL WATCH HUB (unified) ==============
+   "statutory" reuses the existing getCriticalTracker/addCriticalItem/
+   updateCriticalItemStatus pipeline untouched. The other categories are
+   new — backed by getCriticalWatchData / addCriticalWatchItem /
+   deleteCriticalWatchItem against the separate Critical_Watch_Seed sheet
+   (deliberately NOT the sheet that also holds credentials). */
+
+const CW_CATEGORIES = {
+  amc:         { label: 'AMC / Vendor Contracts', fields: ['Category','Vendor','Contact_Number','Email','Next_Due_Date','Frequency','Remark'], hasDue: true, dueField: 'Next_Due_Date' },
+  internet:    { label: 'Internet / ISP',          fields: ['Site','Vendor','Contact_Number','Email','Plan_Details','Duration_Text','Last_Renew_Date'], hasDue: false },
+  electricity: { label: 'Electricity Connections', fields: ['Project','Consumer_Name','Consumer_Number','Next_Due_Date'], hasDue: true, dueField: 'Next_Due_Date' },
+  vehicle:     { label: 'Vehicle Insurance',        fields: ['Vehicle','Insurer','Policy_Number','Next_Due_Date','Frequency'], hasDue: true, dueField: 'Next_Due_Date', readOnly: true },
+  memberships: { label: 'Memberships',              fields: ['Name','Next_Due_Date','Frequency'], hasDue: true, dueField: 'Next_Due_Date', readOnly: true },
+  vendors:     { label: 'Vendor Directory',         fields: ['Name','Email','Contact_Number','Particulars'], hasDue: false },
+  assets:      { label: 'Company Assets',           fields: ['Team','Item_Name','Handled_By','Purchase_Date','Site'], hasDue: false, readOnly: true }
+};
+
+const CW_INSIGHTS = {
+  statutory: `Your highest legal-risk category — a missed PF/ESIC/statutory filing carries penalties that outlast any vendor relationship. Anything shown Critical here (7+ days overdue) should be resolved before touching any other category on this page.`,
+  amc: `AMC lapses are the classic "silent failure" — nobody notices until the AC stops mid-summer or pest control lapses before an audit. A lapsed AMC often costs more to reinstate (reconnection fees, back-dated coverage) than the renewal itself would have.`,
+  internet: `No due-date column exists for most of these — several are informal monthly arrangements paid via petty cash rather than contracts. Worth formalizing the sites still on "1 month" rolling plans into annual contracts; they're your least price-stable line item.`,
+  electricity: `Track payment due dates here, not meter readings — a missed utility payment risks disconnection, which halts site operations entirely, not just an admin inconvenience. Cross-check this list annually against actual active sites; a live connection for a site no longer in use is a quiet recurring cost.`,
+  vehicle: `Only two policies here, but a lapsed vehicle insurance is a legal driving violation, not just an admin gap — the reminder window matters more than the headcount suggests.`,
+  memberships: `Low volume, but industry memberships (CREDAI etc.) often carry standing and networking value disproportionate to their renewal cost — a lapse here is easy to miss and mildly embarrassing to explain.`,
+  vendors: `This is a directory, not a reminder system — no expiry logic applies. Its value is in the search bar above: type any vendor category (e.g. "uniform", "pest") to find who handles it without digging through old emails.`,
+  assets: `Asset tracking by handler and site, not a depreciation ledger. Worth a periodic physical reconciliation, especially for heavy equipment (JCB, tractor, welding machine) — these are the line items most likely to walk off-site without anyone updating this list.`
+};
+
+let cwData = {};
+let cwStatutoryData = [];
+
+async function loadCriticalWatchHub() {
+  const bannerEl = document.getElementById('cwTopBanner');
+  bannerEl.innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading critical watch…</div>`;
+  try {
+    const [newData, statutory] = await Promise.all([
+      apiGet('getCriticalWatchData'),
+      apiGet('getCriticalTracker')
+    ]);
+    cwData = newData;
+    cwStatutoryData = statutory;
+    state.critical = statutory;
+    populateTagFilter(statutory);
+    renderCWBanner();
+    renderCWCategory();
+  } catch (err) {
+    bannerEl.innerHTML = `<div class="error-state">Could not load Critical Watch. ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function daysUntilCW(dateStr) {
+  if (!dateStr) return null;
+  const d = parseFlexibleDate(dateStr);
+  if (!d) return null;
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  d.setHours(0,0,0,0);
+  return Math.round((d - now) / (1000 * 60 * 60 * 24));
+}
+
+function renderCWBanner() {
+  let overdue = 0, dueSoon = 0;
+  Object.entries(CW_CATEGORIES).forEach(([key, cfg]) => {
+    if (!cfg.hasDue) return;
+    (cwData[key] || []).forEach(item => {
+      const days = daysUntilCW(item[cfg.dueField]);
+      if (days === null) return;
+      if (days < 0) overdue++;
+      else if (days <= 10) dueSoon++;
+    });
+  });
+  const statutoryOverdue = cwStatutoryData.filter(i => i.Urgency === 'critical').length;
+  const statutoryDueSoon = cwStatutoryData.filter(i => {
+    const d = daysUntilCW(i.Due_Date);
+    return d !== null && d >= 0 && d <= 10;
+  }).length;
+
+  const totalOverdue = overdue + statutoryOverdue;
+  const totalDueSoon = dueSoon + statutoryDueSoon;
+  const totalTracked = Object.values(cwData).reduce((s, a) => s + a.length, 0) + cwStatutoryData.length;
+
+  document.getElementById('cwTopBanner').innerHTML = `
+    <div style="background:linear-gradient(135deg, var(--navy), var(--navy-dark)); border-radius:10px; padding:20px 24px; margin-bottom:20px; color:#fff;">
+      <div style="font-family:var(--font-display); font-size:19px; margin-bottom:14px;">Critical Watch Summary</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px;">
+        <div style="background:rgba(232,49,49,0.2); border-left:4px solid var(--red); border-radius:6px; padding:12px 16px;">
+          <div style="font-size:11px; text-transform:uppercase; letter-spacing:1px; opacity:0.9;">Overdue</div>
+          <div style="font-family:var(--font-display); font-size:26px;">${totalOverdue}</div>
+        </div>
+        <div style="background:rgba(184,146,42,0.25); border-left:4px solid var(--gold); border-radius:6px; padding:12px 16px;">
+          <div style="font-size:11px; text-transform:uppercase; letter-spacing:1px; opacity:0.9;">Due within 10 days</div>
+          <div style="font-family:var(--font-display); font-size:26px;">${totalDueSoon}</div>
+        </div>
+        <div style="background:rgba(15,110,86,0.25); border-left:4px solid var(--teal); border-radius:6px; padding:12px 16px;">
+          <div style="font-size:11px; text-transform:uppercase; letter-spacing:1px; opacity:0.9;">Total Tracked Items</div>
+          <div style="font-family:var(--font-display); font-size:26px;">${totalTracked}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCWSearch(query) {
+  const q = query.trim().toLowerCase();
+  const wrap = document.getElementById('cwSearchResultsWrap');
+  const categoryPanel = document.getElementById('cwCategoryPanel');
+  if (!q) {
+    wrap.innerHTML = '';
+    categoryPanel.style.display = '';
+    return;
+  }
+  categoryPanel.style.display = 'none';
+
+  const matches = [];
+  Object.entries(CW_CATEGORIES).forEach(([key, cfg]) => {
+    (cwData[key] || []).forEach(item => {
+      const haystack = Object.values(item).join(' ').toLowerCase();
+      if (haystack.includes(q)) matches.push({ category: cfg.label, item, fields: cfg.fields });
+    });
+  });
+  cwStatutoryData.forEach(item => {
+    const haystack = Object.values(item).join(' ').toLowerCase();
+    if (haystack.includes(q)) matches.push({ category: 'Statutory & Bill Compliance', item, fields: ['Tag','Item_Name','Owner','Due_Date','Status','Recurrence'] });
+  });
+
+  if (!matches.length) {
+    wrap.innerHTML = `<div class="loading-state">No matches for "${escapeHtml(query)}".</div>`;
+    return;
+  }
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th>Category</th><th>Details</th></tr></thead>
+      <tbody>
+        ${matches.map(m => `
+          <tr class="row-rail">
+            <td style="font-weight:600; white-space:nowrap; vertical-align:top;">${escapeHtml(m.category)}</td>
+            <td style="font-size:12.5px; color:var(--charcoal-soft);">${m.fields.map(f => m.item[f] ? `<strong style="color:var(--charcoal);">${escapeHtml(f.replace(/_/g,' '))}:</strong> ${escapeHtml(String(m.item[f]))}` : '').filter(Boolean).join(' &nbsp;·&nbsp; ')}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+    <div style="font-size:11.5px;color:var(--charcoal-soft);margin-top:10px;">${matches.length} match${matches.length > 1 ? 'es' : ''} across all categories.</div>
+  `;
+}
+
+function renderCWCategory() {
+  const cat = document.getElementById('cwCategorySelect').value;
+  document.getElementById('cwCategoryTitle').textContent = cat === 'statutory' ? 'Statutory & Bill Compliance' : CW_CATEGORIES[cat].label;
+  document.getElementById('cwCategoryInsight').innerHTML = insightBox(CW_INSIGHTS[cat] || '');
+
+  const addActionEl = document.getElementById('cwAddAction');
+  const addIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+  if (!state.token) {
+    addActionEl.innerHTML = '';
+  } else if (cat !== 'statutory' && CW_CATEGORIES[cat].readOnly) {
+    addActionEl.innerHTML = `<span class="write-locked-note">This category is read-only — edit the sheet directly</span>`;
+  } else if (state.isFullAccess) {
+    addActionEl.innerHTML = cat === 'statutory'
+      ? `<button class="btn-add" data-open="modalCritical">${addIcon}Add item</button>`
+      : `<button class="btn-add" onclick="openCWAddModal('${cat}')">${addIcon}Add item</button>`;
+  } else {
+    addActionEl.innerHTML = lockedNote('Add item');
+  }
+
+  const statutoryView = document.getElementById('cwStatutoryView');
+  const genericWrap = document.getElementById('cwCategoryTableWrap');
+
+  if (cat === 'statutory') {
+    statutoryView.style.display = '';
+    genericWrap.style.display = 'none';
+    renderCriticalTable(cwStatutoryData);
+    return;
+  }
+  statutoryView.style.display = 'none';
+  genericWrap.style.display = '';
+
+  const cfg = CW_CATEGORIES[cat];
+  const items = cwData[cat] || [];
+  const sorted = cfg.hasDue
+    ? [...items].sort((a, b) => (daysUntilCW(a[cfg.dueField]) ?? 99999) - (daysUntilCW(b[cfg.dueField]) ?? 99999))
+    : items;
+
+  const headCols = cfg.fields.map(f => `<th>${escapeHtml(f.replace(/_/g,' '))}</th>`).join('');
+  const rows = sorted.map(item => {
+    let railClass = '';
+    let badge = '';
+    if (cfg.hasDue) {
+      const days = daysUntilCW(item[cfg.dueField]);
+      if (days !== null) {
+        if (days < 0) { railClass = 'rail-critical'; badge = `<span class="badge badge-critical"><span class="dot"></span>${Math.abs(days)}d overdue</span>`; }
+        else if (days <= 10) { railClass = 'rail-warning'; badge = `<span class="badge badge-warning"><span class="dot"></span>Due in ${days}d</span>`; }
+        else { railClass = 'rail-ok'; badge = `<span class="badge badge-ok"><span class="dot"></span>${days}d left</span>`; }
+      }
+    }
+    const cells = cfg.fields.map(f => `<td>${escapeHtml(item[f] ?? '') || '—'}</td>`).join('');
+    const deleteCell = (state.isFullAccess && !cfg.readOnly)
+      ? `<td><button class="btn" style="padding:4px 10px;font-size:11px;" onclick="deleteCWItem('${cat}','${item.ID}')">Delete</button></td>`
+      : '';
+    return `<tr class="row-rail ${railClass}">${cells}${cfg.hasDue ? `<td>${badge}</td>` : ''}${deleteCell}</tr>`;
+  }).join('');
+
+  const colCount = cfg.fields.length + (cfg.hasDue ? 1 : 0) + ((state.isFullAccess && !cfg.readOnly) ? 1 : 0);
+  genericWrap.innerHTML = `
+    <table>
+      <thead><tr>${headCols}${cfg.hasDue ? '<th>Status</th>' : ''}${(state.isFullAccess && !cfg.readOnly) ? '<th></th>' : ''}</tr></thead>
+      <tbody>${rows || renderEmptyRow(colCount, 'No items in this category yet.')}</tbody>
+    </table>`;
+}
+
+let cwCurrentAddCategory = null;
+
+function openCWAddModal(cat) {
+  cwCurrentAddCategory = cat;
+  const cfg = CW_CATEGORIES[cat];
+  document.getElementById('cwModalTitle').textContent = `Add — ${cfg.label}`;
+  document.getElementById('cwGenericForm').innerHTML = cfg.fields.map(f => `
+    <div class="form-row">
+      <label>${escapeHtml(f.replace(/_/g,' '))}</label>
+      <input type="${f.toLowerCase().includes('date') ? 'date' : 'text'}" id="cwField_${f}">
+    </div>`).join('');
+  resetFormMessages('cw');
+  document.getElementById('modalCWGeneric').classList.add('open');
+}
+
+document.getElementById('cwFormSubmit').addEventListener('click', async () => {
+  resetFormMessages('cw');
+  const cfg = CW_CATEGORIES[cwCurrentAddCategory];
+  const payload = {};
+  cfg.fields.forEach(f => { payload[f] = document.getElementById(`cwField_${f}`).value.trim(); });
+  const btn = document.getElementById('cwFormSubmit');
+  setButtonSaving(btn, true);
+  try {
+    const result = await apiPost('addCriticalWatchItem', { category: cwCurrentAddCategory, data: payload });
+    showFormSuccess('cw', `Item saved (ID: ${result.id}).`);
+    await loadCriticalWatchHub();
+    setTimeout(() => closeModal('modalCWGeneric'), 1000);
+  } catch (err) {
+    showFormError('cw', err.message);
+  } finally {
+    setButtonSaving(btn, false, 'Save item');
+  }
+});
+
+async function deleteCWItem(category, id) {
+  if (!confirm('Delete this item? This cannot be undone.')) return;
+  try {
+    await apiPost('deleteCriticalWatchItem', { category, id });
+    await loadCriticalWatchHub();
+  } catch (err) {
+    alert('Could not delete: ' + err.message);
+  }
+}
+
+document.getElementById('cwCategorySelect').addEventListener('change', renderCWCategory);
+document.getElementById('cwSearchInput').addEventListener('input', (e) => renderCWSearch(e.target.value));
+
+/* ============== EVENTS & BUDGET ============== */
+async function loadEvents() {
+  const evWrap = document.getElementById('eventsTableWrap');
+  const budWrap = document.getElementById('eventBudgetWrap');
+  evWrap.innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading events…</div>`;
+  budWrap.innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading budget data…</div>`;
+  try {
+    const [events, budgets] = await Promise.all([
+      apiGet('getEventCalendar'),
+      apiGet('getEventBudget')
+    ]);
+
+    const evRows = events.map(e => `
+      <tr class="row-rail">
+        <td style="font-weight:600;">${escapeHtml(e.Event_Name)}</td>
+        <td>${escapeHtml(e.Event_Date)}</td>
+        <td>${escapeHtml(e.Department)}</td>
+        <td>${escapeHtml(e.Owner)}</td>
+        <td style="color:var(--charcoal-soft);font-size:12.5px;">${escapeHtml(e.Notes) || '—'}</td>
+      </tr>`).join('');
+
+    evWrap.innerHTML = `
+      <table>
+        <thead><tr><th>Event</th><th>Date</th><th>Department</th><th>Owner</th><th>Notes</th></tr></thead>
+        <tbody>${evRows || renderEmptyRow(5, 'No events scheduled yet.')}</tbody>
+      </table>`;
+
+    if (budgets && budgets.error) {
+      budWrap.innerHTML = `<div class="loading-state">${lockedField()} Budget figures are restricted to CEO / COO / VP-HR access.</div>`;
+    } else {
+      const budRows = budgets.map(b => {
+        const varClass = b.Variance > 0 ? 'badge-critical' : b.Variance < 0 ? 'badge-ok' : 'badge-neutral';
+        return `
+          <tr class="row-rail">
+            <td style="font-weight:600;">${escapeHtml(b.Event_Name)}</td>
+            <td>${escapeHtml(b.Department)}</td>
+            <td>₹${escapeHtml(b.Budget_Planned)}</td>
+            <td>₹${escapeHtml(b.Budget_Actual)}</td>
+            <td><span class="badge ${varClass}"><span class="dot"></span>${b.Variance_Percent > 0 ? '+' : ''}${b.Variance_Percent}%</span></td>
+          </tr>`;
+      }).join('');
+      budWrap.innerHTML = `
+        <table>
+          <thead><tr><th>Event</th><th>Department</th><th>Planned</th><th>Actual</th><th>Variance</th></tr></thead>
+          <tbody>${budRows || renderEmptyRow(5, 'No event budgets recorded yet.')}</tbody>
+        </table>`;
+    }
+  } catch (err) {
+    evWrap.innerHTML = `<div class="error-state">Could not load events. ${escapeHtml(err.message)}</div>`;
+    budWrap.innerHTML = '';
+  }
+}
+
+/* ============== FINANCIALS ============== */
+async function loadFinancials() {
+  const gate = document.getElementById('financialsGate');
+  const yearlyPanel = document.getElementById('yearlyPanel');
+  const orgPanel = document.getElementById('orgBudgetPanel');
+  gate.innerHTML = '';
+  yearlyPanel.style.display = 'none';
+  orgPanel.style.display = 'none';
+
+  try {
+    const yearly = await apiGet('getYearlyFinancials');
+    if (yearly && yearly.error) {
+      gate.innerHTML = `<div class="panel"><div class="panel-body padded" style="text-align:center;color:var(--charcoal-soft);">${lockedField()}<div style="margin-top:8px;">Financial data is restricted to CEO, COO, and VP-HR access tokens.</div></div></div>`;
+      return;
+    }
+
+    yearlyPanel.style.display = '';
+    const yRows = yearly.map(y => `
+      <tr class="row-rail">
+        <td style="font-weight:600;">${escapeHtml(y.FY)}</td>
+        <td>₹${escapeHtml(y.Manpower_Cost) || '—'}</td>
+        <td>₹${escapeHtml(y.Revenue) || '—'}</td>
+        <td>${y.Manpower_Cost_Percent_Of_Revenue ? y.Manpower_Cost_Percent_Of_Revenue + '%' : '—'}</td>
+        <td>${escapeHtml(y.Headcount_Avg) || '—'}</td>
+      </tr>`).join('');
+    document.getElementById('yearlyTableWrap').innerHTML = `
+      <table>
+        <thead><tr><th>FY</th><th>Manpower Cost</th><th>Revenue</th><th>Cost % of Revenue</th><th>Avg Headcount</th></tr></thead>
+        <tbody>${yRows || renderEmptyRow(5, 'No financial data entered yet.')}</tbody>
+      </table>`;
+
+    const orgBudget = await apiGet('getOrgBudget');
+    orgPanel.style.display = '';
+    const oRows = (orgBudget.error ? [] : orgBudget).map(o => `
+      <tr class="row-rail">
+        <td style="font-weight:600;">${escapeHtml(o.Department)}</td>
+        <td>${escapeHtml(o.FY)}</td>
+        <td>₹${escapeHtml(o.CTC_Budgeted) || '—'}</td>
+        <td>₹${escapeHtml(o.CTC_Actual) || '—'}</td>
+        <td>${escapeHtml(o.Headcount_Budgeted) || '—'}</td>
+        <td>${escapeHtml(o.Headcount_Actual) || '—'}</td>
+      </tr>`).join('');
+    document.getElementById('orgBudgetWrap').innerHTML = `
+      <table>
+        <thead><tr><th>Department</th><th>FY</th><th>CTC Budgeted</th><th>CTC Actual</th><th>Headcount Budgeted</th><th>Headcount Actual</th></tr></thead>
+        <tbody>${oRows || renderEmptyRow(6, 'No department budget data entered yet.')}</tbody>
+      </table>`;
+  } catch (err) {
+    gate.innerHTML = `<div class="error-state">Could not load financials. ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+/* ============== ATTRITION ============== */
+async function loadAttrition() {
+  const statsEl = document.getElementById('attritionStats');
+  const wrap = document.getElementById('attritionTableWrap');
+  wrap.innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading attrition data…</div>`;
+  try {
+    const data = await apiGet('getAttrition');
+    const records = data.records || [];
+    const summary = data.summary_by_department || {};
+
+    const totalExits = records.length;
+    const totalRegrettable = records.filter(r => r.Regrettable === 'Yes').length;
+
+    statsEl.innerHTML = `
+      <div class="stat-card" style="--rail-color:var(--navy)"><div class="stat-label">Total Exits Logged</div><div class="stat-value">${totalExits}</div></div>
+      <div class="stat-card" style="--rail-color:var(--red)"><div class="stat-label">Regrettable Exits</div><div class="stat-value">${totalRegrettable}</div></div>
+      <div class="stat-card" style="--rail-color:var(--teal)"><div class="stat-label">Departments Affected</div><div class="stat-value">${Object.keys(summary).length}</div></div>
+    `;
+
+    const rows = records.map(r => `
+      <tr class="row-rail ${r.Regrettable === 'Yes' ? 'rail-critical' : ''}">
+        <td style="font-weight:600;">${escapeHtml(r.Employee_Name)}</td>
+        <td>${escapeHtml(r.Department)}</td>
+        <td>${escapeHtml(r.Designation)}</td>
+        <td>${escapeHtml(r.Date_Exited)}</td>
+        <td>${escapeHtml(r.Exit_Type)}</td>
+        <td>${r.Regrettable === 'Yes' ? '<span class="badge badge-critical"><span class="dot"></span>Yes</span>' : '<span class="badge badge-ok"><span class="dot"></span>No</span>'}</td>
+        <td style="color:var(--charcoal-soft);font-size:12.5px;">${escapeHtml(r.Reason) || '—'}</td>
+      </tr>`).join('');
+
+    wrap.innerHTML = `
+      <table>
+        <thead><tr><th>Name</th><th>Department</th><th>Designation</th><th>Exit date</th><th>Type</th><th>Regrettable</th><th>Reason</th></tr></thead>
+        <tbody>${rows || renderEmptyRow(7, 'No exits logged yet.')}</tbody>
+      </table>`;
+  } catch (err) {
+    wrap.innerHTML = `<div class="error-state">Could not load attrition data. ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+/* ============== DEMOGRAPHICS & DIVERSITY ============== */
+
+// Candidate column-name variants the Employee Master might use for each
+// demographic field. detectDemoField() matches case/underscore/space-
+// insensitively, so this works whether the sheet uses "Gender", "Sex",
+// "gender", etc. — no server-side change required as long as the column
+// exists somewhere in the row returned by getEmployees().
+const DEMO_FIELDS = [
+  { key: 'gender',     label: 'Gender',              candidates: ['Gender','Sex'] },
+  { key: 'grade',      label: 'Grade / Band',        candidates: ['Grade','Band','Job_Grade','Pay_Grade','Level','Job_Level','Employee_Grade','Salary_Grade'] },
+  { key: 'dob',        label: 'Date of Birth',       candidates: ['Date_Of_Birth','DOB','Birth_Date','D_O_B'] },
+  { key: 'age',        label: 'Age',                 candidates: ['Age'] },
+  { key: 'location',   label: 'Work Location',       candidates: ['Location','Work_Location','City','Branch','Site'] },
+  { key: 'marital',    label: 'Marital Status',      candidates: ['Marital_Status','Marital'] },
+  { key: 'blood',      label: 'Blood Group',         candidates: ['Blood_Group','BloodGroup'] },
+  { key: 'pan',        label: 'PAN Number',          candidates: ['PAN','PAN_Number','PAN_No','Pan_No'] },
+  { key: 'aadhaar',    label: 'Aadhaar Number',      candidates: ['Aadhaar','Aadhar','Aadhaar_Number','Aadhar_Number','Aadhaar_No','UID'] },
+  { key: 'email',      label: 'Email',                candidates: ['Email'] },
+  { key: 'manager',    label: 'Manager',              candidates: ['Manager'] },
+  { key: 'qual',       label: 'Qualification',       candidates: ['Qualification'] },
+  { key: 'career',     label: 'Career Start Date',   candidates: ['Career_Start_Date'] },
+  { key: 'joined',     label: 'Date Joined Mangalam',candidates: ['Date_Joined_Mangalam','DOJ','Date_Of_Joining','D_O_J','Joining_Date'] },
+  { key: 'prevExp',    label: 'Previous Experience', candidates: ['Previous_Experience','Prev_Experience','Previous_Exp','Prior_Experience','Experience_Before_Mangalam','Previous_Exp_Years','Prev_Exp_Years'] },
+  { key: 'ctcMonthly', label: 'Monthly CTC',         candidates: ['Monthly_CTC','CTC_Monthly','Monthly_Gross','CTC_Per_Month','Monthly_Salary'] },
+  { key: 'ctcAnnual',  label: 'Annual CTC',          candidates: ['Annual_CTC','CTC_Annual','CTC_PA','CTC_Per_Annum','Yearly_CTC','CTC'] }
+];
+
+function normalizeDemoKey(k) { return String(k).toLowerCase().replace(/[_\s.]/g, ''); }
+
+function detectDemoField(employees, candidates) {
+  if (!employees.length) return null;
+  const allKeys = new Set();
+  employees.forEach(e => Object.keys(e).forEach(k => allKeys.add(k)));
+  for (const cand of candidates) {
+    for (const k of allKeys) {
+      if (normalizeDemoKey(k) === normalizeDemoKey(cand)) return k;
+    }
+  }
+  return null;
+}
+
+function isBlankValue(v) {
+  return v === undefined || v === null || String(v).trim() === '';
+}
+
+let currentResolvedFields = {};
+
+/**
+ * Sorts grade/band labels in true sequence (L1, L2, ... L10, M1, ... V2)
+ * rather than plain alphabetical text sort, which would put "L10" before
+ * "L2". Splits each label into its letter prefix and numeric suffix and
+ * compares prefix first, then number.
+ */
+function naturalGradeSort(a, b) {
+  const parse = (s) => {
+    const m = String(s).match(/^([A-Za-z]*)\s*(\d*)/);
+    return { prefix: (m && m[1] || '').toUpperCase(), num: (m && m[2]) ? parseInt(m[2], 10) : 0 };
+  };
+  const pa = parse(a), pb = parse(b);
+  if (pa.prefix !== pb.prefix) return pa.prefix.localeCompare(pb.prefix);
+  return pa.num - pb.num;
+}
+
+/**
+ * A labeled callout box for interpretive/benchmark commentary under a chart
+ * or table — general HR and real-estate-industry context to read the panel
+ * against, not a claim about this company's specific live numbers (which
+ * this function never sees). Kept short and specific to what that panel
+ * type reveals.
+ */
+function insightBox(html) {
+  return `<div style="margin-top:14px; padding:12px 14px; background:#F4F1E8; border-left:3px solid var(--gold); border-radius:0 6px 6px 0; font-size:12.5px; line-height:1.6; color:var(--charcoal);"><div style="color:#8f6c1e; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px;">CHRO insight</div>${html}</div>`;
+}
+
+function untrackedNote(msg) {
+  return `<span style="color:var(--charcoal-soft);font-style:italic;">${msg}</span>`;
+}
+
+/**
+ * Elapsed time in decimal years from a raw sheet date to now (e.g. 4.6).
+ * Returns null if the date is missing or unparseable — callers show "—".
+ */
+function tenureYearsDecimal(rawDate) {
+  const d = parseFlexibleDate(rawDate);
+  if (!d) return null;
+  const now = new Date();
+  return (now - d) / (1000 * 60 * 60 * 24 * 365.25);
+}
+
+function formatYears(y) {
+  return y === null ? '—' : `${y.toFixed(1)} yrs`;
+}
+
+function renderTenureSearchResults(query) {
+  const wrap = document.getElementById('tenureSearchResultsWrap');
+  const q = query.trim().toLowerCase();
+  if (!q) {
+    wrap.innerHTML = `<div class="loading-state">Start typing a name or employee ID above.</div>`;
+    return;
+  }
+  const matches = state.employees.filter(e => `${e.Name} ${e.ID}`.toLowerCase().includes(q));
+  if (!matches.length) {
+    wrap.innerHTML = `<table><tbody>${renderEmptyRow(7, 'No employees match that search.')}</tbody></table>`;
+    return;
+  }
+  const careerCol = currentResolvedFields.career || 'Career_Start_Date';
+  const joinedCol = currentResolvedFields.joined || 'Date_Joined_Mangalam';
+  const prevExpCol = currentResolvedFields.prevExp;
+  const rows = matches.map(e => {
+    // Current = tenure at Mangalam (joinedCol -> now).
+    // Previous: prefer the sheet's own Previous Experience column when
+    // present — that's the authoritative source. Only fall back to
+    // subtracting (career-start-based total - Current) when that column
+    // isn't available, and label the fallback as an estimate.
+    // Total is then the actual SUM of Current + Previous — not a separately
+    // computed figure — so the three numbers always add up on screen.
+    const currentYrs = tenureYearsDecimal(e[joinedCol]);
+    let prevYrs = null;
+    let prevFromSheet = false;
+    if (prevExpCol && !isBlankValue(e[prevExpCol])) {
+      prevYrs = parsePrevExpYears(e[prevExpCol]);
+      prevFromSheet = prevYrs !== null;
+    }
+    let totalYrs;
+    if (prevYrs === null) {
+      // No Previous Experience value at all — fall back to the career-start
+      // date as the only available Total figure, and back-derive Previous
+      // from it so Current + Previous still equals what's displayed as Total.
+      const careerBasedTotal = tenureYearsDecimal(e[careerCol]);
+      totalYrs = careerBasedTotal;
+      if (careerBasedTotal !== null && currentYrs !== null) {
+        prevYrs = Math.max(careerBasedTotal - currentYrs, 0);
+      }
+    } else {
+      totalYrs = currentYrs !== null ? currentYrs + prevYrs : null;
+    }
+    const prevLabel = prevYrs === null ? '—' : `${formatYears(prevYrs)}${prevFromSheet ? '' : ' (est.)'}`;
+    return `
+      <tr class="row-rail">
+        <td style="color:var(--charcoal-soft);">${escapeHtml(e.ID)}</td>
+        <td style="font-weight:600;">${escapeHtml(e.Name)}</td>
+        <td>${escapeHtml(e.Designation)}</td>
+        <td>${escapeHtml(e.Department)}</td>
+        <td>${formatYears(currentYrs)}</td>
+        <td>${prevLabel}</td>
+        <td style="font-weight:600;">${formatYears(totalYrs)}</td>
+      </tr>`;
+  }).join('');
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Designation</th><th>Department</th><th>Current Exp (at Mangalam)</th><th>Previous Exp (before Mangalam)</th><th>Total Exp</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+document.getElementById('tenureSearchInput').addEventListener('input', (e) => renderTenureSearchResults(e.target.value));
+
+/* ============== CTC / PAYROLL CALCULATOR ==============
+   Formulas replicated exactly from Mangalam's own CTC workbook (reverse-
+   engineered from the live cell formulas, not guessed from the displayed
+   values). Reconciled to reproduce the exact figures in every sheet of
+   that workbook before being wired up here. */
+
+const PF_WAGE_CEILING = 25000;      // Statutory EPF wage ceiling (Rs/month) — raised from ₹15,000 to ₹25,000 effective 17-Sep-2026 (Notification S.O. 5109(E), under the new Labour Codes)
+const EPF_CEILING_CHANGE_DATE = new Date('2026-09-17');
+const EPF_CEILING_OLD = 15000;
+const ESI_GROSS_THRESHOLD = 21000;  // ESI applicability threshold (Rs/month gross)
+const PF_EMPLOYEE_RATE = 0.12;
+const PF_EMPLOYER_RATE = 0.13;      // matches Mangalam's own template exactly
+const ESI_EMPLOYEE_RATE = 0.0075;
+const ESI_EMPLOYER_RATE = 0.0325;
+
+const SALARY_TEMPLATES = {
+  '3comp': { basic: 0.5, hra: 0.3, conveyance: 0.2, medical: 0, other: 0 },
+  '5comp': { basic: 0.5, hra: 0.25, conveyance: 0.1, medical: 0.1, other: 0.05 } // reconciled exactly against New_CTC2.xlsx (auti sheet): Basic 50% of Gross, HRA 25%, Conveyance 10%, Medical 10%, Other 5%
+};
+
+/**
+ * Maharashtra Profession Tax slab, replicated exactly from Mangalam's own
+ * live CTC sheet formula (MATCH/CHOOSE on Gross Monthly, gender-dependent).
+ */
+function maharashtraProfessionTaxMonthly(grossMonthly, gender) {
+  if (String(gender).toLowerCase() === 'female') {
+    return grossMonthly < 25001 ? 0 : 200;
+  }
+  if (grossMonthly < 7500) return 0;
+  if (grossMonthly < 10000) return 175;
+  return 200;
+}
+
+/**
+ * Full statutory + employer-cost breakdown for a given Gross Monthly.
+ * Retention Ex-gratia = Gross Annual / 24 — confirmed against all four
+ * populated sheets in the source workbook (NOT 1 month's Basic, which only
+ * coincidentally matched in the one sheet using a 50% Basic ratio).
+ */
+function computeCTCFromGross(grossMonthly, template, gender) {
+  const t = SALARY_TEMPLATES[template];
+  const basic = grossMonthly * t.basic;
+  const hra = grossMonthly * t.hra;
+  const conveyance = grossMonthly * t.conveyance;
+  const medical = grossMonthly * t.medical;
+  const other = grossMonthly * t.other;
+
+  const pfEmployee = PF_EMPLOYEE_RATE * Math.min(basic, PF_WAGE_CEILING);
+  const esiEmployee = grossMonthly < ESI_GROSS_THRESHOLD ? ESI_EMPLOYEE_RATE * grossMonthly : 0;
+  const pt = maharashtraProfessionTaxMonthly(grossMonthly, gender);
+  const statutoryDeductions = pfEmployee + esiEmployee + pt;
+  const takeHome = grossMonthly - statutoryDeductions;
+
+  const pfEmployer = PF_EMPLOYER_RATE * Math.min(basic, PF_WAGE_CEILING);
+  const retentionExgratiaMonthly = (grossMonthly * 12 / 24) / 12;
+  const esiEmployer = grossMonthly < ESI_GROSS_THRESHOLD ? ESI_EMPLOYER_RATE * grossMonthly : 0;
+  const benefitsTotal = pfEmployer + retentionExgratiaMonthly + esiEmployer;
+
+  const ctcMonthly = grossMonthly + benefitsTotal;
+
+  return { basic, hra, conveyance, medical, other, grossMonthly, pfEmployee, esiEmployee, pt,
+    statutoryDeductions, takeHome, pfEmployer, retentionExgratiaMonthly, esiEmployer, benefitsTotal, ctcMonthly };
+}
+
+/**
+ * Solves for the Gross Monthly that produces a target Annual CTC via binary
+ * search — robust to the PF-ceiling and ESI-threshold step functions above,
+ * which have no single clean closed-form inverse across both regimes.
+ */
+function solveGrossFromCTC(targetAnnualCTC, template, gender) {
+  const targetMonthlyCTC = targetAnnualCTC / 12;
+  let lo = 0, hi = targetMonthlyCTC * 2 + 100000;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    const result = computeCTCFromGross(mid, template, gender);
+    if (result.ctcMonthly < targetMonthlyCTC) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/**
+ * Reverse direction: solves for the Gross Monthly that produces a target
+ * monthly Take-Home, via the same binary-search approach (Take-Home is
+ * monotonically non-decreasing in Gross, so this converges cleanly even
+ * across the PF-ceiling / ESI-threshold / PT-slab step functions).
+ */
+function solveGrossFromTakeHome(targetMonthlyTakeHome, template, gender) {
+  let lo = 0, hi = targetMonthlyTakeHome * 3 + 200000;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    const result = computeCTCFromGross(mid, template, gender);
+    if (result.takeHome < targetMonthlyTakeHome) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+let salaryCalcMode = 'ctc';
+
+document.querySelectorAll('#salaryCalcModeToggle .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    salaryCalcMode = btn.dataset.mode;
+    document.querySelectorAll('#salaryCalcModeToggle .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+    const input = document.getElementById('salaryCalcCTC');
+    input.placeholder = salaryCalcMode === 'ctc' ? 'Annual CTC (₹)' : 'Monthly Take-Home (₹)';
+    runSalaryCalculator();
+  });
+});
+
+function runSalaryCalculator() {
+  const ctcInput = document.getElementById('salaryCalcCTC');
+  const genderInput = document.getElementById('salaryCalcGender');
+  const templateInput = document.getElementById('salaryCalcTemplate');
+  const outputEl = document.getElementById('salaryCalcOutput');
+
+  const inputValue = parseFloat(ctcInput.value);
+  if (!inputValue || inputValue <= 0) {
+    outputEl.innerHTML = `<div class="loading-state">${salaryCalcMode === 'ctc' ? 'Enter an Annual CTC above to generate the salary structure.' : 'Enter a Monthly Take-Home above to back-calculate the full CTC structure.'}</div>`;
+    return;
+  }
+
+  const template = templateInput.value;
+  const gender = genderInput.value;
+
+  let grossMonthly, annualCTC, reverseNote = '';
+  if (salaryCalcMode === 'takehome') {
+    grossMonthly = solveGrossFromTakeHome(inputValue, template, gender);
+    const rCheck = computeCTCFromGross(grossMonthly, template, gender);
+    annualCTC = rCheck.ctcMonthly * 12;
+    reverseNote = `Back-calculated from a Monthly Take-Home target of ${('₹' + Math.round(inputValue).toLocaleString('en-IN'))} — the structure below is the Gross/CTC that produces that in-hand figure. `;
+  } else {
+    annualCTC = inputValue;
+    grossMonthly = solveGrossFromCTC(annualCTC, template, gender);
+  }
+
+  const r = computeCTCFromGross(grossMonthly, template, gender);
+  const computedAnnualCTC = r.ctcMonthly * 12;
+  const targetCheck = salaryCalcMode === 'takehome' ? r.takeHome : r.ctcMonthly * 12;
+  const targetVal = salaryCalcMode === 'takehome' ? inputValue : annualCTC;
+  const driftRupees = Math.abs(targetCheck - targetVal);
+
+  const fmt = (v) => '₹' + Math.round(v).toLocaleString('en-IN');
+  const row = (label, monthly, annual, bold) => `
+    <tr class="row-rail">
+      <td style="${bold ? 'font-weight:700;' : ''}">${escapeHtml(label)}</td>
+      <td style="${bold ? 'font-weight:700;' : ''}">${fmt(monthly)}</td>
+      <td style="${bold ? 'font-weight:700;' : ''}">${fmt(annual)}</td>
+    </tr>`;
+
+  const t = SALARY_TEMPLATES[template];
+  let rows = '';
+  rows += row('Basic Salary', r.basic, r.basic*12);
+  rows += row('House Rent Allowance', r.hra, r.hra*12);
+  rows += row('Conveyance', r.conveyance, r.conveyance*12);
+  if (t.medical > 0) rows += row('Medical Allowance', r.medical, r.medical*12);
+  if (t.other > 0) rows += row('Other Allowance', r.other, r.other*12);
+  rows += row('Gross Salary', r.grossMonthly, r.grossMonthly*12, true);
+
+  let dedRows = '';
+  dedRows += row('PF — Employee Share', r.pfEmployee, r.pfEmployee*12);
+  dedRows += row('ESI — Employee Share (0.75%)', r.esiEmployee, r.esiEmployee*12);
+  dedRows += row('Profession Tax', r.pt, r.pt*12 + 100);
+  dedRows += row('Statutory Deductions', r.statutoryDeductions, r.statutoryDeductions*12 + 100, true);
+  dedRows += row('Take-Home Salary', r.takeHome, r.takeHome*12 - 100, true);
+
+  let benRows = '';
+  benRows += row('PF (Employer Share)', r.pfEmployer, r.pfEmployer*12);
+  benRows += row('Retention Ex-gratia', r.retentionExgratiaMonthly, r.retentionExgratiaMonthly*12);
+  if (r.esiEmployer > 0) benRows += row('ESI — Employer Share (3.25%)', r.esiEmployer, r.esiEmployer*12);
+  benRows += row('Benefits Total', r.benefitsTotal, r.benefitsTotal*12, true);
+
+  // New Labour Codes "50% wage rule" (effective 21-Nov-2025): Basic + DA must
+  // be at least 50% of total remuneration/CTC. This template has no separate
+  // DA line, so Basic alone is checked against the 50% floor.
+  const basicPctOfCTC = (r.basic / r.ctcMonthly) * 100;
+  const basicRuleOk = basicPctOfCTC >= 50;
+
+  outputEl.innerHTML = `
+    ${reverseNote ? `<div style="font-size:12px;color:var(--charcoal-soft);margin-bottom:14px;font-style:italic;">${reverseNote}</div>` : ''}
+    <div class="stat-grid" style="margin-bottom:18px;">
+      <div class="stat-card" style="--rail-color:var(--navy)"><div class="stat-label">Annual CTC</div><div class="stat-value" style="font-size:22px;">${fmt(annualCTC)}</div></div>
+      <div class="stat-card" style="--rail-color:var(--teal)"><div class="stat-label">Monthly Gross</div><div class="stat-value" style="font-size:22px;">${fmt(r.grossMonthly)}</div></div>
+      <div class="stat-card" style="--rail-color:var(--gold)"><div class="stat-label">Monthly Take-Home</div><div class="stat-value" style="font-size:22px;">${fmt(r.takeHome)}</div></div>
+      <div class="stat-card" style="--rail-color:var(--charcoal-soft)"><div class="stat-label">In-Hand as % of CTC</div><div class="stat-value" style="font-size:22px;">${Math.round(r.takeHome*12/annualCTC*100)}%</div></div>
+    </div>
+    ${!basicRuleOk ? `<div class="alert-banner" style="background:#FBF3E2;border-color:#EBD9AC;color:#8f6c1e;margin-bottom:18px;"><span class="dot-pulse" style="background:var(--gold);box-shadow:none;animation:none;"></span><div><strong>Basic is ${basicPctOfCTC.toFixed(0)}% of CTC — below the new 50% floor.</strong> Under the Labour Codes wage rule (effective 21-Nov-2025), Basic + DA must be at least 50% of total remuneration for new/revised contracts.</div></div>` : ''}
+
+    <div style="font-family:var(--font-display);font-size:15px;color:var(--charcoal);margin-bottom:8px;">Gross Salary Structure</div>
+    <table style="margin-bottom:18px;">
+      <thead><tr><th>Particulars</th><th>Per Month (₹)</th><th>Annual (₹)</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+
+    <div style="font-family:var(--font-display);font-size:15px;color:var(--charcoal);margin-bottom:8px;">Deductions</div>
+    <table style="margin-bottom:18px;">
+      <thead><tr><th>Particulars</th><th>Per Month (₹)</th><th>Annual (₹)</th></tr></thead>
+      <tbody>${dedRows}</tbody>
+    </table>
+
+    <div style="font-family:var(--font-display);font-size:15px;color:var(--charcoal);margin-bottom:8px;">Additional Employer Benefits</div>
+    <table style="margin-bottom:10px;">
+      <thead><tr><th>Particulars</th><th>Per Month (₹)</th><th>Annual (₹)</th></tr></thead>
+      <tbody>${benRows}</tbody>
+    </table>
+    <table>
+      <tbody>${row('Cost to the Company (CTC)', r.ctcMonthly, r.ctcMonthly*12, true)}</tbody>
+    </table>
+    <div style="font-size:11px;color:var(--charcoal-soft);margin-top:10px;">
+      ${driftRupees > 5 ? `Computed ${salaryCalcMode === 'takehome' ? 'Take-Home' : 'CTC'} differs from your input by ₹${Math.round(driftRupees)} — a statutory threshold boundary (PF ceiling or ESI eligibility) makes an exact match structurally impossible at this figure; the nearest valid structure is shown. ` : ''}
+      Assumptions: EPF wage ceiling ₹25,000/month (raised from ₹15,000 effective 17-Sep-2026, Notification S.O. 5109(E)) · ESI applies below ₹21,000/month gross · Maharashtra Profession Tax slabs (annual figure includes the one-time ₹100 February adjustment) · Retention Ex-gratia = Annual Gross ÷ 24, paid at Diwali, subject to active employment. Structure replicated from Mangalam's own CTC template, with the PF ceiling updated to the current statutory figure — reverify against current statutory rates before issuing an offer letter, as PF/ESI/PT thresholds do change periodically.
+    </div>
+  ` + insightBox(`Real estate/infrastructure is projected to lead all sectors in 2026 salary growth at 10.9% (Aon Salary Survey 2025-26). If you're structuring a new offer, benchmark the in-hand percentage above against comparable Pune/Mumbai real estate roles before finalizing — candidates increasingly evaluate offers on take-home, not headline CTC, and a low in-hand ratio can lose an otherwise-competitive offer. Separately: the new Labour Codes (effective 21-Nov-2025) also require Basic+DA ≥ 50% of CTC on any new or revised contract — both templates here already run Basic at 50%, so offer letters built on either stay compliant without any restructuring.`);
+}
+
+document.getElementById('salaryCalcCTC').addEventListener('input', runSalaryCalculator);
+document.getElementById('salaryCalcGender').addEventListener('change', runSalaryCalculator);
+document.getElementById('salaryCalcTemplate').addEventListener('change', runSalaryCalculator);
+
+async function loadDemographics() {
+  const noteEl = document.getElementById('demoNote');
+  const panelIds = ['demoCompletenessWrap','demoGenderWrap','demoMaritalWrap','demoGradeWrap','demoAgeWrap','demoTenureWrap','demoPrevExpWrap','demoEducationWrap','demoLocationWrap','demoPayRatioWrap','compExplorerWrap'];
+  noteEl.innerHTML = '';
+  panelIds.forEach(id => {
+    document.getElementById(id).innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading…</div>`;
+  });
+
+  try {
+    const employees = await apiGet('getEmployees');
+    state.employees = employees;
+    const total = employees.length;
+
+    // Resolve the actual column name used in the sheet for each expected
+    // field (or null if that field isn't tracked at all).
+    const resolved = {};
+    DEMO_FIELDS.forEach(f => { resolved[f.key] = detectDemoField(employees, f.candidates); });
+    currentResolvedFields = resolved;
+
+    const untracked = DEMO_FIELDS.filter(f => !resolved[f.key]).map(f => f.label);
+    if (untracked.length) {
+      noteEl.innerHTML = `<div class="alert-banner" style="background:#FBF3E2;border-color:#F0DCAF;color:#8a6d1f;">
+        <span style="font-size:13px;"><strong>Not tracked in the Employee Master:</strong> ${untracked.map(escapeHtml).join(', ')}. Add these columns to the sheet to unlock the matching section below — no code change needed, the dashboard will pick them up automatically on next refresh.</span>
+      </div>`;
+    }
+
+    renderDemoCompleteness(employees, resolved, total);
+    renderDemoGender(employees, resolved, total);
+    renderDemoMarital(employees, resolved, total);
+    renderDemoGrade(employees, resolved, total);
+    renderDemoAge(employees, resolved, total);
+    renderDemoTenure(employees, resolved, total);
+    renderDemoPrevExp(employees, resolved, total);
+    renderDemoEducation(employees, resolved, total);
+    renderDemoLocation(employees, resolved, total);
+    renderDemoPayRatio(employees, resolved, total);
+    renderCompExplorer(employees, resolved, total);
+  } catch (err) {
+    panelIds.forEach(id => {
+      document.getElementById(id).innerHTML = `<div class="error-state">Could not load demographics. ${escapeHtml(err.message)}</div>`;
+    });
+  }
+}
+
+function renderDemoCompleteness(employees, resolved, total) {
+  const wrap = document.getElementById('demoCompletenessWrap');
+  const rows = DEMO_FIELDS.map(f => {
+    const col = resolved[f.key];
+    if (!col) {
+      return `<tr class="row-rail"><td style="font-weight:600;">${escapeHtml(f.label)}</td><td colspan="3">${untrackedNote('Not tracked in sheet')}</td></tr>`;
+    }
+    const filled = employees.filter(e => !isBlankValue(e[col])).length;
+    const pct = total ? Math.round((filled / total) * 100) : 0;
+    const barColor = pct >= 90 ? 'var(--teal)' : pct >= 60 ? 'var(--gold)' : 'var(--red)';
+    return `
+      <tr class="row-rail">
+        <td style="font-weight:600;">${escapeHtml(f.label)}</td>
+        <td>${filled} / ${total}</td>
+        <td style="color:var(--charcoal-soft);">${total - filled} missing</td>
+        <td style="min-width:160px;">
+          <span style="font-size:12px;font-weight:600;">${pct}%</span>
+          <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct}%;background:${barColor};"></div></div>
+        </td>
+      </tr>`;
+  }).join('');
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th>Field</th><th>Populated</th><th>Missing</th><th>Completeness</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function renderDemoGender(employees, resolved, total) {
+  const wrap = document.getElementById('demoGenderWrap');
+  const col = resolved.gender;
+  if (!col) {
+    wrap.innerHTML = `<div class="loading-state">${untrackedNote('No Gender / Sex column found in the Employee Master.')}</div>`;
+    return;
+  }
+  const counts = {};
+  employees.forEach(e => {
+    const v = isBlankValue(e[col]) ? 'Not specified' : String(e[col]).trim();
+    counts[v] = (counts[v] || 0) + 1;
+  });
+  const labels = Object.keys(counts);
+  const values = labels.map(l => counts[l]);
+  const palette = [CHART_COLORS.navy, CHART_COLORS.gold, CHART_COLORS.teal, CHART_COLORS.red, CHART_COLORS.charcoalSoft];
+
+  wrap.innerHTML = `
+    <div class="stat-grid" style="margin-bottom:16px;">
+      ${labels.map((l,i) => `
+        <div class="stat-card" style="--rail-color:${palette[i % palette.length]}">
+          <div class="stat-label">${escapeHtml(l)}</div>
+          <div class="stat-value">${counts[l]}<span class="unit"> (${total ? Math.round(counts[l]/total*100) : 0}%)</span></div>
+        </div>`).join('')}
+    </div>
+    <div class="chart-wrap chart-wrap-small"><canvas id="chartDemoGender"></canvas></div>
+  ` + insightBox(`India's real estate/infrastructure sector is projected to post the highest salary growth of any tracked sector in 2026, at 10.9% (Aon Salary Survey 2025-26). Compensation cycles like this are exactly when gender pay gaps quietly widen — check the Pay Ratio panel below whenever this split shifts, not just at annual review time.`);
+  destroyChart('chartDemoGender');
+  const ctx = document.getElementById('chartDemoGender').getContext('2d');
+  chartInstances['chartDemoGender'] = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: values, backgroundColor: labels.map((_,i)=>palette[i % palette.length]) }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ family:'Inter', size:12 } } } } }
+  });
+}
+
+function renderDemoMarital(employees, resolved, total) {
+  const wrap = document.getElementById('demoMaritalWrap');
+  const col = resolved.marital;
+  if (!col) {
+    wrap.innerHTML = `<div class="loading-state">${untrackedNote('No Marital Status column found in the Employee Master.')}</div>`;
+    return;
+  }
+  const counts = {};
+  employees.forEach(e => {
+    const v = isBlankValue(e[col]) ? 'Not specified' : String(e[col]).trim();
+    counts[v] = (counts[v] || 0) + 1;
+  });
+  const labels = Object.keys(counts);
+  const values = labels.map(l => counts[l]);
+  const palette = [CHART_COLORS.navy, CHART_COLORS.gold, CHART_COLORS.teal, CHART_COLORS.red, CHART_COLORS.charcoalSoft];
+
+  wrap.innerHTML = `
+    <div class="stat-grid" style="margin-bottom:16px;">
+      ${labels.map((l,i) => `
+        <div class="stat-card" style="--rail-color:${palette[i % palette.length]}">
+          <div class="stat-label">${escapeHtml(l)}</div>
+          <div class="stat-value">${counts[l]}<span class="unit"> (${total ? Math.round(counts[l]/total*100) : 0}%)</span></div>
+        </div>`).join('')}
+    </div>
+    <div class="chart-wrap chart-wrap-small"><canvas id="chartDemoMarital"></canvas></div>
+  ` + insightBox(`On its own this is a low-signal field — but cross-referenced with the Age and Tenure panels, it flags which cohorts are most exposed to relocation resistance and caregiving-related attrition, both material in a project-based, site-heavy business like real estate.`);
+  destroyChart('chartDemoMarital');
+  const ctx = document.getElementById('chartDemoMarital').getContext('2d');
+  chartInstances['chartDemoMarital'] = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: values, backgroundColor: labels.map((_,i)=>palette[i % palette.length]) }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ family:'Inter', size:12 } } } } }
+  });
+}
+
+/**
+ * Best-effort keyword classifier for free-text qualification strings into
+ * standard education levels. Order matters: postgraduate/doctorate patterns
+ * are checked before graduate ones so "M.E." doesn't get caught by a loose
+ * "E." style match meant for "B.E.". This is heuristic, not authoritative —
+ * anything that doesn't match a known pattern falls into "Other / Unclassified"
+ * so it's visible for manual review rather than silently mis-bucketed.
+ */
+function classifyEducationCategory(qualText) {
+  const q = String(qualText || '').toLowerCase();
+  if (!q.trim()) return 'Not specified';
+  if (/\b(ph\.?d|doctorate)\b/.test(q)) return 'Doctorate';
+  if (/\b(m\.?\s?tech|m\.?\s?e\.?|mba|m\.?\s?com|m\.?\s?sc|m\.?\s?a\.?|master|pg|post.?grad)\b/.test(q)) return 'Postgraduate';
+  if (/\b(diploma|iti)\b/.test(q)) return 'Diploma';
+  if (/\b(b\.?\s?tech|b\.?\s?e\.?|b\.?\s?com|b\.?\s?sc|b\.?\s?a\.?|bachelor|graduate)\b/.test(q)) return 'Graduate';
+  if (/\b(12th|hsc|ssc|10th|secondary)\b/.test(q)) return 'Schooling';
+  return 'Other / Unclassified';
+}
+
+function renderDemoEducation(employees, resolved, total) {
+  const wrap = document.getElementById('demoEducationWrap');
+  const col = resolved.qual;
+  if (!col) {
+    wrap.innerHTML = `<div class="loading-state">${untrackedNote('No Qualification column found in the Employee Master.')}</div>`;
+    return;
+  }
+
+  const catCounts = {};
+  employees.forEach(e => {
+    const cat = classifyEducationCategory(e[col]);
+    catCounts[cat] = (catCounts[cat] || 0) + 1;
+  });
+  const catOrder = ['Doctorate','Postgraduate','Graduate','Diploma','Schooling','Other / Unclassified','Not specified'];
+  const catPalette = {
+    Doctorate: CHART_COLORS.navy, Postgraduate: CHART_COLORS.teal, Graduate: CHART_COLORS.gold,
+    Diploma: CHART_COLORS.charcoalSoft, Schooling: CHART_COLORS.red,
+    'Other / Unclassified': '#9c9c9c', 'Not specified': '#c9c6bd'
+  };
+  const catLabels = catOrder.filter(c => catCounts[c]);
+
+  const rawCounts = {};
+  employees.forEach(e => {
+    const v = isBlankValue(e[col]) ? 'Not specified' : String(e[col]).trim();
+    rawCounts[v] = (rawCounts[v] || 0) + 1;
+  });
+  const rawRows = Object.entries(rawCounts).sort((a,b) => b[1]-a[1]).map(([q,c]) => `
+    <tr class="row-rail"><td style="font-weight:600;">${escapeHtml(q)}</td><td>${c}</td><td style="color:var(--charcoal-soft);">${total ? Math.round(c/total*100) : 0}%</td></tr>`).join('');
+
+  wrap.innerHTML = `
+    <div class="stat-grid" style="margin-bottom:16px;">
+      ${catLabels.map(l => `
+        <div class="stat-card" style="--rail-color:${catPalette[l] || 'var(--navy)'}">
+          <div class="stat-label">${escapeHtml(l)}</div>
+          <div class="stat-value">${catCounts[l]}<span class="unit"> (${total ? Math.round(catCounts[l]/total*100) : 0}%)</span></div>
+        </div>`).join('')}
+    </div>
+    <div class="chart-wrap chart-wrap-small"><canvas id="chartDemoEducation"></canvas></div>
+    <div style="margin-top:18px;font-family:var(--font-display);font-size:15px;color:var(--charcoal);">By education level</div>
+    <table style="margin-top:8px;">
+      <thead><tr><th>Education level</th><th>Headcount</th><th>Share</th></tr></thead>
+      <tbody>${catLabels.map(l => `<tr class="row-rail"><td style="font-weight:600;">${escapeHtml(l)}</td><td>${catCounts[l]}</td><td style="color:var(--charcoal-soft);">${total ? Math.round(catCounts[l]/total*100) : 0}%</td></tr>`).join('') || renderEmptyRow(3,'No qualification data available.')}</tbody>
+    </table>
+    <div style="margin-top:18px;font-family:var(--font-display);font-size:15px;color:var(--charcoal);">Detail — as entered in the sheet</div>
+    <table style="margin-top:8px;">
+      <thead><tr><th>Qualification</th><th>Headcount</th><th>Share</th></tr></thead>
+      <tbody>${rawRows || renderEmptyRow(3,'No qualification data available.')}</tbody>
+    </table>
+    <div style="font-size:11.5px;color:var(--charcoal-soft);margin-top:10px;">Category grouping is keyword-based (matches terms like "B.E.", "MBA", "Diploma", "PhD"). Review any "Other / Unclassified" entries and standardize the sheet text for a cleaner split over time.</div>
+  ` + insightBox(`Postgraduate concentration at execution-level grades is a retention risk in disguise — overqualified-for-role employees tend to churn faster once external offers at their real skill level appear. If your Postgraduate share is high but concentrated in L-band roles rather than M/V-band, cross-check it against the Grade Mix panel; it may be signaling under-leveling more than an education problem.`);
+  destroyChart('chartDemoEducation');
+  const ctx = document.getElementById('chartDemoEducation').getContext('2d');
+  chartInstances['chartDemoEducation'] = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels: catLabels, datasets: [{ data: catLabels.map(l => catCounts[l]), backgroundColor: catLabels.map(l => catPalette[l] || CHART_COLORS.navy) }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ family:'Inter', size:12 } } } } }
+  });
+}
+
+function renderDemoGrade(employees, resolved, total) {
+  const wrap = document.getElementById('demoGradeWrap');
+  const col = resolved.grade;
+  if (!col) {
+    wrap.innerHTML = `<div class="loading-state">${untrackedNote('No Grade / Band column found in the Employee Master.')}</div>`;
+    return;
+  }
+  const counts = {};
+  employees.forEach(e => {
+    const v = isBlankValue(e[col]) ? 'Not specified' : String(e[col]).trim();
+    counts[v] = (counts[v] || 0) + 1;
+  });
+  // Grades are sequential (L1, L2... V1, V2), not alphabetical text —
+  // naturalGradeSort keeps them in true order on the chart and cards.
+  const labels = Object.keys(counts).sort(naturalGradeSort);
+  const values = labels.map(l => counts[l]);
+  const palette = [CHART_COLORS.navy, CHART_COLORS.teal, CHART_COLORS.gold, CHART_COLORS.red, CHART_COLORS.charcoalSoft, '#9c6b9e', '#5a7a99'];
+
+  wrap.innerHTML = `
+    <div class="stat-grid" style="margin-bottom:16px;">
+      ${labels.map((l,i) => `
+        <div class="stat-card" style="--rail-color:${palette[i % palette.length]}">
+          <div class="stat-label">${escapeHtml(l)}</div>
+          <div class="stat-value">${counts[l]}<span class="unit"> (${total ? Math.round(counts[l]/total*100) : 0}%)</span></div>
+        </div>`).join('')}
+    </div>
+    <div class="chart-wrap chart-wrap-small"><canvas id="chartDemoGrade"></canvas></div>
+  ` + insightBox(`A healthy execution-heavy organization structure usually holds roughly 60–70% of headcount at junior/execution grades, 15–20% at mid-management, and under 10% at senior leadership. A pyramid that's noticeably top-heavy inflates average CTC and signals succession risk; one that's bottom-heavy with a thin middle usually means weak internal promotion pipelines. Compare this shape against your Compensation Deep-Dive's CTC-by-grade view to see if pay is following the same shape.`);
+  destroyChart('chartDemoGrade');
+  const ctx = document.getElementById('chartDemoGrade').getContext('2d');
+  chartInstances['chartDemoGrade'] = new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets: [{ label: 'Employees', data: values, backgroundColor: labels.map((_,i)=>palette[i % palette.length]) }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
+  });
+}
+
+function computeDemoAge(e, resolved) {
+  if (resolved.age && !isBlankValue(e[resolved.age])) {
+    const n = parseInt(e[resolved.age], 10);
+    return isNaN(n) ? null : n;
+  }
+  if (resolved.dob && !isBlankValue(e[resolved.dob])) {
+    const d = parseFlexibleDate(e[resolved.dob]);
+    if (!d) return null;
+    const now = new Date();
+    let age = now.getFullYear() - d.getFullYear();
+    if (now.getMonth() < d.getMonth() || (now.getMonth() === d.getMonth() && now.getDate() < d.getDate())) age--;
+    return age;
+  }
+  return null;
+}
+
+function renderDemoAge(employees, resolved, total) {
+  const wrap = document.getElementById('demoAgeWrap');
+  if (!resolved.age && !resolved.dob) {
+    wrap.innerHTML = `<div class="loading-state">${untrackedNote('No Age or Date of Birth column found in the Employee Master.')}</div>`;
+    return;
+  }
+  const bands = [ ['<25',0,24], ['25–34',25,34], ['35–44',35,44], ['45–54',45,54], ['55+',55,200] ];
+  const counts = bands.map(() => 0);
+  let unknown = 0;
+  employees.forEach(e => {
+    const age = computeDemoAge(e, resolved);
+    if (age === null) { unknown++; return; }
+    const idx = bands.findIndex(b => age >= b[1] && age <= b[2]);
+    if (idx >= 0) counts[idx]++;
+  });
+  wrap.innerHTML = `
+    <div class="chart-wrap chart-wrap-small"><canvas id="chartDemoAge"></canvas></div>
+    ${unknown ? `<div style="font-size:12px;color:var(--charcoal-soft);margin-top:8px;">${unknown} employee${unknown>1?'s':''} with no usable age data.</div>` : ''}
+  ` + insightBox(`A workforce concentrated in one 10-year band creates a succession cliff — if your 45–54 or 55+ bands are heavy at leadership grades with no 25–34 bench underneath them in the same function, that's a 5–7 year retirement wave with no ready replacement. Cross-check this against Grade Mix to see whether age and seniority are moving together or diverging.`);
+  destroyChart('chartDemoAge');
+  const ctx = document.getElementById('chartDemoAge').getContext('2d');
+  chartInstances['chartDemoAge'] = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: bands.map(b=>b[0]), datasets: [{ label:'Employees', data: counts, backgroundColor: CHART_COLORS.navy }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
+  });
+}
+
+function renderDemoTenure(employees, resolved, total) {
+  const wrap = document.getElementById('demoTenureWrap');
+  const col = resolved.joined || resolved.career;
+  if (!col) {
+    wrap.innerHTML = `<div class="loading-state">${untrackedNote('No tenure date column found.')}</div>`;
+    return;
+  }
+  const bands = [ ['<1 yr',0,1], ['1–3 yr',1,3], ['3–5 yr',3,5], ['5–10 yr',5,10], ['10+ yr',10,999] ];
+  const counts = bands.map(() => 0);
+  let unknown = 0;
+  employees.forEach(e => {
+    const d = parseFlexibleDate(e[col]);
+    if (!d) { unknown++; return; }
+    const now = new Date();
+    const yrs = (now - d) / (1000*60*60*24*365.25);
+    const idx = bands.findIndex((b,i) => i === bands.length-1 ? yrs >= b[1] : yrs >= b[1] && yrs < b[2]);
+    if (idx >= 0) counts[idx]++;
+  });
+  wrap.innerHTML = `
+    <div class="chart-wrap chart-wrap-small"><canvas id="chartDemoTenure"></canvas></div>
+    ${unknown ? `<div style="font-size:12px;color:var(--charcoal-soft);margin-top:8px;">${unknown} employee${unknown>1?'s':''} with no usable join date.</div>` : ''}
+  ` + insightBox(`The 12–24 month tenure band is the single highest attrition-risk window across Indian sectors, and supervisor behavior — not compensation — is the leading real driver of exits when employees are asked candidly, not in an internal exit interview (AceNgage exit-interview data, 300+ organisations). If your "1–3 yr" band is unusually large relative to headcount, that's where manager-quality reviews will pay off faster than a pay revision.`);
+  destroyChart('chartDemoTenure');
+  const ctx = document.getElementById('chartDemoTenure').getContext('2d');
+  chartInstances['chartDemoTenure'] = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: bands.map(b=>b[0]), datasets: [{ label:'Employees', data: counts, backgroundColor: CHART_COLORS.teal }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
+  });
+}
+
+/**
+ * Extracts a numeric year value from a Previous Experience cell, which
+ * could be stored as a plain number (3.5) or text like "3.5 yrs" /
+ * "3 years 6 months". Pulls the first numeric token found.
+ */
+function parsePrevExpYears(raw) {
+  if (raw === null || raw === undefined) return null;
+  const s = String(raw).trim();
+  if (!s) return null;
+  const match = s.match(/[\d.]+/);
+  if (!match) return null;
+  const n = parseFloat(match[0]);
+  return isNaN(n) ? null : n;
+}
+
+function renderDemoPrevExp(employees, resolved, total) {
+  const wrap = document.getElementById('demoPrevExpWrap');
+  const col = resolved.prevExp;
+  if (!col) {
+    wrap.innerHTML = `<div class="loading-state">${untrackedNote('No Previous Experience column found in the Employee Master.')}</div>`;
+    return;
+  }
+  const bands = [ ['0 yr',0,0.01], ['<2 yr',0.01,2], ['2–5 yr',2,5], ['5–10 yr',5,10], ['10–15 yr',10,15], ['15+ yr',15,999] ];
+  const counts = bands.map(() => 0);
+  let unknown = 0, sum = 0, n = 0;
+  employees.forEach(e => {
+    const yrs = parsePrevExpYears(e[col]);
+    if (yrs === null) { unknown++; return; }
+    sum += yrs; n++;
+    const idx = bands.findIndex((b,i) => i === bands.length-1 ? yrs >= b[1] : yrs >= b[1] && yrs < b[2]);
+    if (idx >= 0) counts[idx]++;
+  });
+  const activeBands = bands.filter((b,i) => counts[i] > 0);
+  const activeCounts = counts.filter(c => c > 0);
+  const avg = n ? sum / n : 0;
+
+  wrap.innerHTML = `
+    <div class="stat-grid" style="margin-bottom:16px;">
+      <div class="stat-card" style="--rail-color:var(--navy)"><div class="stat-label">Employees with data</div><div class="stat-value">${n}<span class="unit"> / ${total}</span></div></div>
+      <div class="stat-card" style="--rail-color:var(--teal)"><div class="stat-label">Avg Previous Experience</div><div class="stat-value">${avg.toFixed(1)}<span class="unit"> yrs</span></div></div>
+    </div>
+    <div class="chart-wrap chart-wrap-small"><canvas id="chartDemoPrevExp"></canvas></div>
+    ${unknown ? `<div style="font-size:12px;color:var(--charcoal-soft);margin-top:8px;">${unknown} employee${unknown>1?'s':''} with no usable Previous Experience value.</div>` : ''}
+  ` + insightBox(`High average prior experience concentrated at junior/mid grades usually means you're winning candidates from other companies rather than building fresh talent — fine if intentional, but it also means you're paying a lateral-hire premium instead of growing cheaper internal pipelines. Low prior experience at senior grades is the opposite flag: fast internal promotion, which is good for retention but worth checking against actual readiness.`);
+  destroyChart('chartDemoPrevExp');
+  const ctx = document.getElementById('chartDemoPrevExp').getContext('2d');
+  chartInstances['chartDemoPrevExp'] = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: activeBands.map(b=>b[0]), datasets: [{ label:'Employees', data: activeCounts, backgroundColor: CHART_COLORS.gold }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
+  });
+}
+
+function renderDemoLocation(employees, resolved, total) {
+  const wrap = document.getElementById('demoLocationWrap');
+  const col = resolved.location;
+  if (!col) {
+    wrap.innerHTML = `<div class="loading-state">${untrackedNote('No Work Location / City / Branch column found in the Employee Master.')}</div>`;
+    return;
+  }
+  const counts = {};
+  employees.forEach(e => {
+    const v = isBlankValue(e[col]) ? 'Not specified' : String(e[col]).trim();
+    counts[v] = (counts[v] || 0) + 1;
+  });
+  const rows = Object.entries(counts).sort((a,b) => b[1]-a[1]).map(([loc,c]) => `
+    <tr class="row-rail"><td style="font-weight:600;">${escapeHtml(loc)}</td><td>${c}</td><td style="color:var(--charcoal-soft);">${total ? Math.round(c/total*100) : 0}%</td></tr>`).join('');
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th>Location</th><th>Headcount</th><th>Share</th></tr></thead>
+      <tbody>${rows || renderEmptyRow(3,'No location data available.')}</tbody>
+    </table>
+  ` + insightBox(`West and Central India — Mumbai, Pune, Ahmedabad — holds roughly a third of India's real estate market by value (Mordor Intelligence, 2026), so pay differentials between these locations are common and often defensible on cost-of-living and project-mix grounds. The useful check isn't whether locations differ in pay — it's whether that difference is explainable when you overlay it on the CTC-by-location chart in Compensation Deep-Dive, or whether it's just historical drift.`);
+}
+
+/**
+ * Annual CTC for one employee, preferring a direct Annual CTC column and
+ * falling back to Monthly CTC x 12 when only that's present. Returns null
+ * if neither is available or parseable.
+ */
+// Employee_Master stores CTC as Indian comma-formatted text ("11,00,000"),
+// not a raw number. parseFloat() alone stops at the first comma and returns
+// 11 instead of 1100000 — strip commas/currency symbols/whitespace first.
+function parseIndianCurrency(raw) {
+  const v = parseFloat(String(raw).replace(/[,₹\s]/g, ''));
+  return isNaN(v) ? null : v;
+}
+
+function computeAnnualCTC(e, resolved) {
+  const annualCol = resolved.ctcAnnual;
+  const monthlyCol = resolved.ctcMonthly;
+  if (annualCol && !isBlankValue(e[annualCol])) {
+    const v = parseIndianCurrency(e[annualCol]);
+    return v === null ? null : v;
+  }
+  if (monthlyCol && !isBlankValue(e[monthlyCol])) {
+    const v = parseIndianCurrency(e[monthlyCol]);
+    return v === null ? null : v * 12;
+  }
+  return null;
+}
+
+function renderDemoPayRatio(employees, resolved, total) {
+  const wrap = document.getElementById('demoPayRatioWrap');
+  const genderCol = resolved.gender;
+  const annualCol = resolved.ctcAnnual;
+  const monthlyCol = resolved.ctcMonthly;
+  if (!annualCol && !monthlyCol) {
+    wrap.innerHTML = `<div class="loading-state">${lockedField()} Compensation data is restricted to CEO / COO / VP-HR access, or no Monthly/Annual CTC column is present on this token's response.</div>`;
+    return;
+  }
+  if (!genderCol) {
+    wrap.innerHTML = `<div class="loading-state">${untrackedNote('No Gender column found — cannot compute a gender pay ratio.')}</div>`;
+    return;
+  }
+  const groups = {};
+  employees.forEach(e => {
+    if (isBlankValue(e[genderCol])) return;
+    const annual = computeAnnualCTC(e, resolved);
+    if (annual === null) return;
+    const g = String(e[genderCol]).trim();
+    if (!groups[g]) groups[g] = { sum: 0, count: 0 };
+    groups[g].sum += annual;
+    groups[g].count++;
+  });
+  const entries = Object.entries(groups).map(([g, s]) => [g, s.sum / s.count, s.count]);
+  if (entries.length < 2) {
+    wrap.innerHTML = `<div class="loading-state">Not enough gender-tagged compensation data to compute a ratio yet.</div>`;
+    return;
+  }
+  const maxAvg = Math.max(...entries.map(e => e[1]));
+  const rows = entries.map(([g, avgAnnual, count]) => {
+    const ratio = maxAvg ? Math.round((avgAnnual / maxAvg) * 100) : 0;
+    const avgMonthly = avgAnnual / 12;
+    return `
+      <tr class="row-rail">
+        <td style="font-weight:600;">${escapeHtml(g)}</td>
+        <td>${count}</td>
+        <td>₹${Math.round(avgMonthly).toLocaleString('en-IN')}</td>
+        <td>₹${Math.round(avgAnnual).toLocaleString('en-IN')}</td>
+        <td>
+          <span style="font-size:12px;font-weight:600;">${ratio}%</span>
+          <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${ratio}%;background:var(--navy);"></div></div>
+        </td>
+      </tr>`;
+  }).join('');
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th>Gender</th><th>Headcount</th><th>Avg Monthly CTC</th><th>Avg Annual CTC</th><th>Ratio to highest-paid group</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="font-size:11.5px;color:var(--charcoal-soft);margin-top:10px;">Ratio = average annual CTC of the group ÷ average annual CTC of the highest-paid group. ${!annualCol ? 'Annual figures derived as Monthly CTC × 12 since no separate Annual CTC column was found. ' : ''}Directional only — not adjusted for role, level, or tenure mix.</div>
+  ` + insightBox(`This raw ratio conflates two very different things — a real pay gap, or simply more men/women sitting at senior grades. Before treating a gap here as a governance issue, re-run it filtered by a single Grade in Compensation Deep-Dive; a gap that disappears within-grade is a pipeline problem (who gets promoted), not a pay-equity problem, and the two need completely different fixes.`);
+}
+
+/* ============== COMPENSATION DEEP-DIVE ============== */
+
+const CTC_BANDS = [
+  ['< ₹3L', 0, 300000],
+  ['₹3L – 6L', 300000, 600000],
+  ['₹6L – 10L', 600000, 1000000],
+  ['₹10L – 15L', 1000000, 1500000],
+  ['₹15L – 25L', 1500000, 2500000],
+  ['₹25L+', 2500000, Infinity]
+];
+
+let compExplorerState = { dept: '', location: '', gender: '', grade: '', search: '', sortDesc: true };
+
+function renderCompExplorer(employees, resolved, total) {
+  const wrap = document.getElementById('compExplorerWrap');
+  const annualCol = resolved.ctcAnnual;
+  const monthlyCol = resolved.ctcMonthly;
+  if (!annualCol && !monthlyCol) {
+    wrap.innerHTML = `<div class="loading-state">${lockedField()} Compensation data is restricted to CEO / COO / VP-HR access, or no Monthly/Annual CTC column is present on this token's response.</div>`;
+    return;
+  }
+
+  // Only employees with usable CTC data feed every section below.
+  const paid = employees
+    .map(e => ({ e, annual: computeAnnualCTC(e, resolved) }))
+    .filter(x => x.annual !== null);
+
+  if (!paid.length) {
+    wrap.innerHTML = `<div class="loading-state">No employees have usable Monthly/Annual CTC values yet.</div>`;
+    return;
+  }
+
+  const depts = [...new Set(paid.map(x => x.e.Department).filter(Boolean))].sort();
+  const locations = resolved.location ? [...new Set(paid.map(x => x.e[resolved.location]).filter(Boolean))].sort() : [];
+  const genders = resolved.gender ? [...new Set(paid.map(x => x.e[resolved.gender]).filter(Boolean))].sort() : [];
+  const grades = resolved.grade ? [...new Set(paid.map(x => x.e[resolved.grade]).filter(Boolean))].sort(naturalGradeSort) : [];
+
+  wrap.innerHTML = `
+    <div class="filter-bar" style="margin: -18px -20px 18px; border-radius: 0;">
+      <input type="text" id="compSearchInput" placeholder="Search name or ID…">
+      <select id="compDeptFilter"><option value="">All departments</option>${depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('')}</select>
+      ${locations.length ? `<select id="compLocationFilter"><option value="">All locations</option>${locations.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('')}</select>` : ''}
+      ${genders.length ? `<select id="compGenderFilter"><option value="">All genders</option>${genders.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('')}</select>` : ''}
+      ${grades.length ? `<select id="compGradeFilter"><option value="">All grades</option>${grades.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('')}</select>` : ''}
+      <button class="filter-clear" id="compClearFilters">Clear filters</button>
+    </div>
+
+    <div class="stat-grid" id="compExplorerStats" style="margin-bottom:16px;"></div>
+
+    <div style="font-family:var(--font-display); font-size:15px; color:var(--charcoal); margin-bottom:8px;">CTC by department</div>
+    <div class="chart-wrap chart-wrap-small" style="margin-bottom:12px;"><canvas id="chartCompExplorerDept"></canvas></div>
+    <div class="table-scroll" id="compExplorerDeptTableWrap" style="margin-bottom:20px;"></div>
+
+    ${locations.length ? `
+    <div style="font-family:var(--font-display); font-size:15px; color:var(--charcoal); margin-bottom:8px;">CTC by location</div>
+    <div class="chart-wrap chart-wrap-small" style="margin-bottom:12px;"><canvas id="chartCompExplorerLocation"></canvas></div>
+    <div class="table-scroll" id="compExplorerLocationTableWrap" style="margin-bottom:20px;"></div>
+    ` : ''}
+
+    ${grades.length ? `
+    <div style="font-family:var(--font-display); font-size:15px; color:var(--charcoal); margin-bottom:8px;">CTC by grade / band</div>
+    <div class="chart-wrap chart-wrap-small" style="margin-bottom:12px;"><canvas id="chartCompExplorerGrade"></canvas></div>
+    <div class="table-scroll" id="compExplorerGradeTableWrap" style="margin-bottom:20px;"></div>
+    ` : ''}
+
+    <div style="font-family:var(--font-display); font-size:15px; color:var(--charcoal); margin-bottom:8px;">Salary band distribution</div>
+    <div class="chart-wrap chart-wrap-small" style="margin-bottom:20px;"><canvas id="chartCompExplorerBands"></canvas></div>
+
+    <div style="font-family:var(--font-display); font-size:15px; color:var(--charcoal); margin-bottom:8px;">Individual CTC explorer <span style="font-size:11.5px;color:var(--charcoal-soft);font-family:Inter;">(click "Annual CTC" to sort)</span></div>
+    <div class="table-scroll" id="compExplorerTableWrap"></div>
+  ` + insightBox(`Two numbers worth watching together here: real estate/infrastructure is projected to lead India's 2026 salary growth at 10.9% (Aon), so external offers at 10–15% premiums will be common this cycle — while replacing a mid-level employee typically costs 40–200% of their annual salary once hiring, onboarding, and lost-productivity time are counted (India HR industry data). Read the % of Total CTC column against each group's headcount share: a department or grade that's a small slice of headcount but a disproportionate slice of cost is either your highest-leverage function or a retention risk you can't afford to lose quietly.`);
+
+  document.getElementById('compSearchInput').addEventListener('input', (e) => { compExplorerState.search = e.target.value; applyCompExplorerFilters(paid, resolved); });
+  document.getElementById('compDeptFilter').addEventListener('change', (e) => { compExplorerState.dept = e.target.value; applyCompExplorerFilters(paid, resolved); });
+  const locFilter = document.getElementById('compLocationFilter');
+  if (locFilter) locFilter.addEventListener('change', (e) => { compExplorerState.location = e.target.value; applyCompExplorerFilters(paid, resolved); });
+  const genFilter = document.getElementById('compGenderFilter');
+  if (genFilter) genFilter.addEventListener('change', (e) => { compExplorerState.gender = e.target.value; applyCompExplorerFilters(paid, resolved); });
+  const gradeFilter = document.getElementById('compGradeFilter');
+  if (gradeFilter) gradeFilter.addEventListener('change', (e) => { compExplorerState.grade = e.target.value; applyCompExplorerFilters(paid, resolved); });
+  document.getElementById('compClearFilters').addEventListener('click', () => {
+    compExplorerState = { dept: '', location: '', gender: '', grade: '', search: '', sortDesc: true };
+    document.getElementById('compSearchInput').value = '';
+    document.getElementById('compDeptFilter').value = '';
+    if (locFilter) locFilter.value = '';
+    if (genFilter) genFilter.value = '';
+    if (gradeFilter) gradeFilter.value = '';
+    applyCompExplorerFilters(paid, resolved);
+  });
+
+  applyCompExplorerFilters(paid, resolved);
+}
+
+function applyCompExplorerFilters(paid, resolved) {
+  const s = compExplorerState;
+  const q = s.search.trim().toLowerCase();
+  const filtered = paid.filter(x => {
+    const e = x.e;
+    if (s.dept && e.Department !== s.dept) return false;
+    if (s.location && resolved.location && e[resolved.location] !== s.location) return false;
+    if (s.gender && resolved.gender && e[resolved.gender] !== s.gender) return false;
+    if (s.grade && resolved.grade && e[resolved.grade] !== s.grade) return false;
+    if (q && !(`${e.Name} ${e.ID}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  renderCompExplorerStats(filtered);
+  renderCompExplorerGroupBreakdown(filtered, 'Department', 'chartCompExplorerDept', 'compExplorerDeptTableWrap');
+  if (resolved.location) {
+    renderCompExplorerGroupBreakdown(filtered, resolved.location, 'chartCompExplorerLocation', 'compExplorerLocationTableWrap');
+  }
+  if (resolved.grade) {
+    renderCompExplorerGroupBreakdown(filtered, resolved.grade, 'chartCompExplorerGrade', 'compExplorerGradeTableWrap', 'sequence');
+  }
+  renderCompExplorerBands(filtered);
+  renderCompExplorerTable(filtered);
+}
+
+function renderCompExplorerStats(filtered) {
+  const el = document.getElementById('compExplorerStats');
+  const count = filtered.length;
+  const totalAnnual = filtered.reduce((sum, x) => sum + x.annual, 0);
+  const avgAnnual = count ? totalAnnual / count : 0;
+  el.innerHTML = `
+    <div class="stat-card" style="--rail-color:var(--navy)"><div class="stat-label">Matching Employees</div><div class="stat-value">${count}</div></div>
+    <div class="stat-card" style="--rail-color:var(--teal)"><div class="stat-label">Avg Monthly CTC</div><div class="stat-value">₹${Math.round(avgAnnual/12).toLocaleString('en-IN')}</div></div>
+    <div class="stat-card" style="--rail-color:var(--gold)"><div class="stat-label">Avg Annual CTC</div><div class="stat-value">₹${Math.round(avgAnnual).toLocaleString('en-IN')}</div></div>
+    <div class="stat-card" style="--rail-color:var(--charcoal-soft)"><div class="stat-label">Total Annual Outlay</div><div class="stat-value" style="font-size:22px;">₹${Math.round(totalAnnual).toLocaleString('en-IN')}</div></div>
+  `;
+}
+
+function renderCompExplorerGroupBreakdown(filtered, groupField, canvasId, tableWrapId, sortMode) {
+  const groups = {};
+  filtered.forEach(x => {
+    const key = isBlankValue(x.e[groupField]) ? 'Not specified' : String(x.e[groupField]).trim();
+    if (!groups[key]) groups[key] = { sum: 0, count: 0, min: Infinity, max: -Infinity };
+    groups[key].sum += x.annual;
+    groups[key].count++;
+    groups[key].min = Math.min(groups[key].min, x.annual);
+    groups[key].max = Math.max(groups[key].max, x.annual);
+  });
+
+  // Grades read in sequence (L1, L2... V2); Department/Location read by cost,
+  // biggest payroll weight first — both are more useful than alphabetical.
+  const entries = sortMode === 'sequence'
+    ? Object.entries(groups).sort((a, b) => naturalGradeSort(a[0], b[0]))
+    : Object.entries(groups).sort((a, b) => b[1].sum - a[1].sum);
+
+  const grandTotal = entries.reduce((s, [,v]) => s + v.sum, 0);
+
+  destroyChart(canvasId);
+  const canvas = document.getElementById(canvasId);
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    chartInstances[canvasId] = new Chart(ctx, {
+      data: {
+        labels: entries.map(([k]) => k),
+        datasets: [
+          {
+            type: 'bar', label: 'Total Annual CTC', yAxisID: 'y',
+            data: entries.map(([,v]) => Math.round(v.sum)), backgroundColor: CHART_COLORS.navy
+          },
+          {
+            // Per-group average — a genuine line that rises and falls with
+            // each department/grade's own average, not one flat benchmark.
+            type: 'line', label: 'Avg CTC per employee', yAxisID: 'y1',
+            data: entries.map(([,v]) => Math.round(v.sum / v.count)),
+            borderColor: CHART_COLORS.red, backgroundColor: CHART_COLORS.red,
+            borderDash: [6,4], borderWidth: 2, pointRadius: 3, pointBackgroundColor: CHART_COLORS.red, fill: false
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          y: { position: 'left', ticks: { callback: v => '₹' + (v/100000).toFixed(1) + 'L' }, title: { display: true, text: 'Total Annual CTC', font: { family: 'Inter', size: 11 } } },
+          y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: v => '₹' + (v/100000).toFixed(1) + 'L' }, title: { display: true, text: 'Avg per employee', font: { family: 'Inter', size: 11 } } }
+        },
+        plugins: {
+          legend: { position: 'top', labels: { font: { family: 'Inter', size: 11.5 } } },
+          tooltip: {
+            callbacks: {
+              label: ctx => {
+                if (ctx.dataset.label === 'Total Annual CTC') {
+                  const pct = grandTotal ? Math.round((ctx.raw / grandTotal) * 100) : 0;
+                  return `${ctx.dataset.label}: ₹${ctx.raw.toLocaleString('en-IN')} (${pct}% of total)`;
+                }
+                return `${ctx.dataset.label}: ₹${ctx.raw.toLocaleString('en-IN')}`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  const rows = entries.map(([k, v]) => {
+    const pct = grandTotal ? Math.round((v.sum / grandTotal) * 100) : 0;
+    return `
+    <tr class="row-rail">
+      <td style="font-weight:600;">${escapeHtml(k)}</td>
+      <td>${v.count}</td>
+      <td>₹${Math.round(v.min).toLocaleString('en-IN')}</td>
+      <td>₹${Math.round(v.sum/v.count).toLocaleString('en-IN')}</td>
+      <td>₹${Math.round(v.max).toLocaleString('en-IN')}</td>
+      <td style="font-weight:600;">₹${Math.round(v.sum).toLocaleString('en-IN')}</td>
+      <td>${pct}%</td>
+    </tr>`;
+  }).join('');
+  document.getElementById(tableWrapId).innerHTML = `
+    <table>
+      <thead><tr><th>${escapeHtml(groupField.replace(/_/g,' '))}</th><th>Headcount</th><th>Min Annual</th><th>Avg Annual</th><th>Max Annual</th><th>Total Annual</th><th>% of Total CTC</th></tr></thead>
+      <tbody>${rows || renderEmptyRow(7,'No matching records.')}</tbody>
+    </table>`;
+}
+
+function renderCompExplorerBands(filtered) {
+  const counts = CTC_BANDS.map(() => 0);
+  filtered.forEach(x => {
+    const idx = CTC_BANDS.findIndex(b => x.annual >= b[1] && x.annual < b[2]);
+    if (idx >= 0) counts[idx]++;
+  });
+  // Only show bands that actually have someone in them — an empty "25L+"
+  // bar with nobody in it is just noise.
+  const activeBands = CTC_BANDS.filter((b, i) => counts[i] > 0);
+  const activeCounts = counts.filter(c => c > 0);
+  destroyChart('chartCompExplorerBands');
+  const canvas = document.getElementById('chartCompExplorerBands');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  chartInstances['chartCompExplorerBands'] = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: activeBands.map(b => b[0]), datasets: [{ label: 'Employees', data: activeCounts, backgroundColor: CHART_COLORS.gold }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  });
+}
+
+function renderCompExplorerTable(filtered) {
+  const wrap = document.getElementById('compExplorerTableWrap');
+  const sorted = [...filtered].sort((a, b) => compExplorerState.sortDesc ? b.annual - a.annual : a.annual - b.annual);
+  const rows = sorted.map(x => `
+    <tr class="row-rail">
+      <td style="color:var(--charcoal-soft);">${escapeHtml(x.e.ID)}</td>
+      <td style="font-weight:600;">${escapeHtml(x.e.Name)}</td>
+      <td>${escapeHtml(x.e.Designation)}</td>
+      <td>${escapeHtml(x.e.Department)}</td>
+      <td>₹${Math.round(x.annual/12).toLocaleString('en-IN')}</td>
+      <td style="font-weight:600;">₹${Math.round(x.annual).toLocaleString('en-IN')}</td>
+    </tr>`).join('');
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Designation</th><th>Department</th><th>Monthly CTC</th><th id="compSortHeader" style="cursor:pointer;">Annual CTC ${compExplorerState.sortDesc ? '▼' : '▲'}</th></tr></thead>
+      <tbody>${rows || renderEmptyRow(6,'No matching records.')}</tbody>
+    </table>`;
+  const sortHeader = document.getElementById('compSortHeader');
+  if (sortHeader) sortHeader.addEventListener('click', () => {
+    compExplorerState.sortDesc = !compExplorerState.sortDesc;
+    renderCompExplorerTable(filtered);
+  });
+}
+
+/* ============== ANALYTICS: SUB-TAB NAVIGATION ============== */
+let analyticsLoaded = { comp: false, risk: false, workforce: false, compliance: false };
+let activeAnalyticsSubview = 'comp';
+const chartInstances = {};
+
+document.querySelectorAll('.sub-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const sub = btn.dataset.subview;
+    activeAnalyticsSubview = sub;
+    document.querySelectorAll('.sub-view').forEach(v => v.classList.remove('active'));
+    document.getElementById('subview-' + sub).classList.add('active');
+    loadAnalyticsSubview(sub);
+  });
+});
+
+function loadAnalyticsActiveSubview() {
+  loadAnalyticsSubview(activeAnalyticsSubview);
+}
+
+function loadAnalyticsSubview(sub) {
+  if (analyticsLoaded[sub]) return;
+  analyticsLoaded[sub] = true;
+  if (sub === 'comp') loadCompensationAnalytics();
+  if (sub === 'risk') loadAttritionRisk();
+  if (sub === 'workforce') loadWorkforcePlanning();
+  if (sub === 'compliance') loadComplianceHealth();
+}
+
+function destroyChart(id) {
+  if (chartInstances[id]) {
+    chartInstances[id].destroy();
+    delete chartInstances[id];
+  }
+}
+
+const CHART_COLORS = {
+  navy: '#1A3F6F',
+  teal: '#0F6E56',
+  gold: '#B8922A',
+  red: '#E83131',
+  charcoalSoft: '#6b6b6b'
+};
+
+/* --- COMPENSATION ANALYTICS --- */
+async function loadCompensationAnalytics() {
+  const gate = document.getElementById('compGate');
+  const content = document.getElementById('compContent');
+  gate.innerHTML = '';
+  content.style.display = 'none';
+
+  try {
+    const data = await apiGet('getCompensationAnalytics');
+    if (data && data.error) {
+      gate.innerHTML = `<div class="panel"><div class="panel-body padded" style="text-align:center;color:var(--charcoal-soft);">${lockedField()}<div style="margin-top:8px;">Compensation analytics are restricted to CEO, COO, and VP-HR access tokens.</div></div></div>`;
+      analyticsLoaded.comp = false;
+      return;
+    }
+
+    content.style.display = '';
+
+    document.getElementById('compCoverageStats').innerHTML = `
+      <div class="stat-card" style="--rail-color:var(--navy)">
+        <div class="stat-label">Employees w/ Comp Data</div>
+        <div class="stat-value">${data.coverage.employees_with_comp_data}<span class="unit"> / ${data.coverage.total_employees}</span></div>
+      </div>
+      <div class="stat-card" style="--rail-color:var(--red)">
+        <div class="stat-label">Pay Outliers</div>
+        <div class="stat-value">${data.outliers.length}</div>
+      </div>
+    `;
+
+    renderSalaryBandChart('chartCompDesignation', data.by_designation);
+    renderSalaryBandChart('chartCompDepartment', data.by_department);
+
+    document.getElementById('compDesigTableWrap').innerHTML = renderSalaryBandTable(data.by_designation, 'Designation');
+    document.getElementById('compDeptTableWrap').innerHTML = renderSalaryBandTable(data.by_department, 'Department');
+
+    const outlierRows = data.outliers.map(o => {
+      const direction = o.CTC > o.Designation_Median ? 'above' : 'below';
+      const badgeClass = direction === 'above' ? 'badge-warning' : 'badge-critical';
+      return `
+        <tr class="row-rail ${direction === 'above' ? 'rail-warning' : 'rail-critical'}">
+          <td style="font-weight:600;">${escapeHtml(o.Name)}</td>
+          <td>${escapeHtml(o.Designation)}</td>
+          <td>${escapeHtml(o.Department)}</td>
+          <td>₹${o.CTC.toLocaleString('en-IN')}</td>
+          <td><span class="badge ${badgeClass}"><span class="dot"></span>${o.Compa_Ratio}%</span></td>
+        </tr>`;
+    }).join('');
+    document.getElementById('compOutlierTableWrap').innerHTML = `
+      <table>
+        <thead><tr><th>Name</th><th>Designation</th><th>Department</th><th>CTC</th><th>Compa-ratio</th></tr></thead>
+        <tbody>${outlierRows || renderEmptyRow(5, 'No pay outliers detected — all salaries within 25% of their designation median.')}</tbody>
+      </table>`;
+  } catch (err) {
+    gate.innerHTML = `<div class="error-state">Could not load compensation analytics. ${escapeHtml(err.message)}</div>`;
+    analyticsLoaded.comp = false;
+  }
+}
+
+function renderSalaryBandChart(canvasId, groupedStats) {
+  destroyChart(canvasId);
+  const labels = Object.keys(groupedStats);
+  const mins = labels.map(l => groupedStats[l].min);
+  const maxs = labels.map(l => groupedStats[l].max);
+
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  chartInstances[canvasId] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: 'Min', data: mins, backgroundColor: CHART_COLORS.charcoalSoft },
+        { label: 'Max', data: maxs, backgroundColor: CHART_COLORS.gold }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { ticks: { font: { family: 'Inter', size: 11 } } },
+        y: { ticks: { callback: v => '₹' + (v / 1000) + 'k' } }
+      },
+      plugins: {
+        legend: { position: 'top', labels: { font: { family: 'Inter', size: 11.5 } } },
+        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ₹' + ctx.raw.toLocaleString('en-IN') } }
+      }
+    }
+  });
+}
+
+function renderSalaryBandTable(groupedStats, labelHeader) {
+  const rows = Object.entries(groupedStats)
+    .sort((a, b) => b[1].median - a[1].median)
+    .map(([key, s]) => `
+      <tr class="row-rail">
+        <td style="font-weight:600;">${escapeHtml(key)}</td>
+        <td>${s.count}</td>
+        <td>₹${s.min.toLocaleString('en-IN')}</td>
+        <td>₹${s.average.toLocaleString('en-IN')}</td>
+        <td>₹${s.max.toLocaleString('en-IN')}</td>
+      </tr>`).join('');
+  return `
+    <table>
+      <thead><tr><th>${labelHeader}</th><th>Count</th><th>Min</th><th>Average</th><th>Max</th></tr></thead>
+      <tbody>${rows || renderEmptyRow(5, 'No compensation data entered yet.')}</tbody>
+    </table>`;
+}
+
+/* --- ATTRITION RISK --- */
+async function loadAttritionRisk() {
+  const noteEl = document.getElementById('riskDataNote');
+  const statsEl = document.getElementById('riskStats');
+  const wrap = document.getElementById('riskShortlistWrap');
+  noteEl.innerHTML = '';
+  wrap.innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading risk scores…</div>`;
+
+  try {
+    const data = await apiGet('getAttritionRiskScores');
+
+    if (!data.happiness_data_available) {
+      noteEl.innerHTML = `<div class="alert-banner" style="background:#FBF3E2;border-color:#F0DCAF;color:#8a6d1f;"><span style="font-size:13px;">Happiness Tracker data could not be reached (${escapeHtml(data.happiness_data_error || 'unknown error')}). Risk scores below use HR Tool data only and may be incomplete.</span></div>`;
+    }
+
+    const high = data.scored_employees.filter(s => s.Risk_Level === 'High').length;
+    const medium = data.scored_employees.filter(s => s.Risk_Level === 'Medium').length;
+    const low = data.scored_employees.filter(s => s.Risk_Level === 'Low').length;
+
+    statsEl.innerHTML = `
+      <div class="stat-card" style="--rail-color:var(--red)"><div class="stat-label">High Risk</div><div class="stat-value">${high}</div></div>
+      <div class="stat-card" style="--rail-color:var(--gold)"><div class="stat-label">Medium Risk</div><div class="stat-value">${medium}</div></div>
+      <div class="stat-card" style="--rail-color:var(--teal)"><div class="stat-label">Low Risk</div><div class="stat-value">${low}</div></div>
+      <div class="stat-card" style="--rail-color:var(--navy)"><div class="stat-label">Shortlist Size</div><div class="stat-value">${data.flight_risk_shortlist.length}</div></div>
+    `;
+
+    destroyChart('chartRiskDistribution');
+    const ctx = document.getElementById('chartRiskDistribution').getContext('2d');
+    chartInstances['chartRiskDistribution'] = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['High', 'Medium', 'Low'],
+        datasets: [{ data: [high, medium, low], backgroundColor: [CHART_COLORS.red, CHART_COLORS.gold, CHART_COLORS.teal] }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 12 } } } }
+      }
+    });
+
+    const rows = data.flight_risk_shortlist.map(s => {
+      const badgeClass = s.Risk_Level === 'High' ? 'badge-risk-high' : 'badge-risk-medium';
+      const railClass = s.Risk_Level === 'High' ? 'rail-critical' : 'rail-warning';
+      const barColor = s.Risk_Level === 'High' ? 'var(--red)' : 'var(--gold)';
+      const reasonsList = s.Reasons.length
+        ? `<ul class="reasons-list">${s.Reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>`
+        : '<span style="color:var(--charcoal-soft);font-size:12px;">—</span>';
+      return `
+        <tr class="row-rail ${railClass}">
+          <td style="font-weight:600;">${escapeHtml(s.Name)}</td>
+          <td>${escapeHtml(s.Designation)}</td>
+          <td>${escapeHtml(s.Department)}</td>
+          <td>${escapeHtml(s.Manager) || '—'}</td>
+          <td>
+            <span class="badge ${badgeClass}"><span class="dot"></span>${s.Risk_Score}</span>
+            <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${s.Risk_Score}%;background:${barColor};"></div></div>
+          </td>
+          <td>${reasonsList}</td>
+        </tr>`;
+    }).join('');
+
+    wrap.innerHTML = `
+      <table>
+        <thead><tr><th>Name</th><th>Designation</th><th>Department</th><th>Manager</th><th>Risk score</th><th>Reasons</th></tr></thead>
+        <tbody>${rows || renderEmptyRow(6, 'No employees currently flagged at Medium or High attrition risk.')}</tbody>
+      </table>`;
+  } catch (err) {
+    wrap.innerHTML = `<div class="error-state">Could not load attrition risk scores. ${escapeHtml(err.message)}</div>`;
+    analyticsLoaded.risk = false;
+  }
+}
+
+/* --- WORKFORCE PLANNING --- */
+async function loadWorkforcePlanning() {
+  const statsEl = document.getElementById('workforceStats');
+  const gapWrap = document.getElementById('headcountGapWrap');
+  const spanWrap = document.getElementById('spanOutlierWrap');
+  gapWrap.innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading workforce data…</div>`;
+
+  try {
+    const data = await apiGet('getWorkforcePlanning');
+
+    const understaffed = data.headcount_gap.filter(g => g.Status === 'Understaffed').length;
+    const overstaffed = data.headcount_gap.filter(g => g.Status === 'Overstaffed').length;
+
+    statsEl.innerHTML = `
+      <div class="stat-card" style="--rail-color:var(--red)"><div class="stat-label">Understaffed Depts</div><div class="stat-value">${understaffed}</div></div>
+      <div class="stat-card" style="--rail-color:var(--gold)"><div class="stat-label">Overstaffed Depts</div><div class="stat-value">${overstaffed}</div></div>
+      <div class="stat-card" style="--rail-color:var(--navy)"><div class="stat-label">Avg Span of Control</div><div class="stat-value">${data.span_of_control_average}</div></div>
+      <div class="stat-card" style="--rail-color:var(--teal)"><div class="stat-label">Span Outliers</div><div class="stat-value">${data.span_of_control_outliers.length}</div></div>
+    `;
+
+    if (data.headcount_gap.length > 0) {
+      destroyChart('chartHeadcountGap');
+      const ctx = document.getElementById('chartHeadcountGap').getContext('2d');
+      chartInstances['chartHeadcountGap'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.headcount_gap.map(g => g.Department),
+          datasets: [
+            { label: 'Budgeted', data: data.headcount_gap.map(g => g.Headcount_Budgeted), backgroundColor: CHART_COLORS.charcoalSoft },
+            { label: 'Actual', data: data.headcount_gap.map(g => g.Headcount_Actual), backgroundColor: CHART_COLORS.navy }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { font: { family: 'Inter', size: 11.5 } } } }
+        }
+      });
+    } else {
+      document.getElementById('chartHeadcountGap').parentElement.innerHTML = `<div class="loading-state">No Org_Budget headcount data entered yet — add Headcount_Budgeted values to see this chart.</div>`;
+    }
+
+    const gapRows = data.headcount_gap.map(g => {
+      const badgeClass = g.Status === 'Understaffed' ? 'badge-critical' : g.Status === 'Overstaffed' ? 'badge-warning' : 'badge-ok';
+      return `
+        <tr class="row-rail">
+          <td style="font-weight:600;">${escapeHtml(g.Department)}</td>
+          <td>${escapeHtml(g.FY)}</td>
+          <td>${g.Headcount_Budgeted}</td>
+          <td>${g.Headcount_Actual}</td>
+          <td><span class="badge ${badgeClass}"><span class="dot"></span>${g.Gap > 0 ? '+' : ''}${g.Gap}</span></td>
+        </tr>`;
+    }).join('');
+    gapWrap.innerHTML = `
+      <table>
+        <thead><tr><th>Department</th><th>FY</th><th>Budgeted</th><th>Actual</th><th>Gap</th></tr></thead>
+        <tbody>${gapRows || renderEmptyRow(5, 'No Org_Budget headcount data entered yet.')}</tbody>
+      </table>`;
+
+    const spanRows = data.span_of_control_outliers.map(s => `
+      <tr class="row-rail rail-warning">
+        <td style="font-weight:600;">${escapeHtml(s.Manager)}</td>
+        <td>${s.Direct_Reports}</td>
+        <td style="color:var(--charcoal-soft);">Average is ${data.span_of_control_average}</td>
+      </tr>`).join('');
+    spanWrap.innerHTML = `
+      <table>
+        <thead><tr><th>Manager</th><th>Direct reports</th><th>Note</th></tr></thead>
+        <tbody>${spanRows || renderEmptyRow(3, 'No span-of-control outliers detected.')}</tbody>
+      </table>`;
+  } catch (err) {
+    gapWrap.innerHTML = `<div class="error-state">Could not load workforce planning data. ${escapeHtml(err.message)}</div>`;
+    analyticsLoaded.workforce = false;
+  }
+}
+
+/* --- COMPLIANCE HEALTH --- */
+async function loadComplianceHealth() {
+  const statsEl = document.getElementById('complianceHealthStats');
+  const wrap = document.getElementById('chronicLateWrap');
+  wrap.innerHTML = `<div class="loading-state"><div class="spinner"></div>Loading compliance data…</div>`;
+
+  try {
+    const data = await apiGet('getComplianceHealth');
+
+    const scoreDisplay = data.health_score_percent !== null ? data.health_score_percent + '%' : '—';
+    statsEl.innerHTML = `
+      <div class="stat-card" style="--rail-color:var(--teal)"><div class="stat-label">On-Time Filing Rate</div><div class="stat-value">${scoreDisplay}</div></div>
+      <div class="stat-card" style="--rail-color:var(--navy)"><div class="stat-label">Closed Items</div><div class="stat-value">${data.closed_items_count}</div></div>
+      <div class="stat-card" style="--rail-color:var(--red)"><div class="stat-label">Chronically Late</div><div class="stat-value">${data.chronically_late_items.length}</div></div>
+    `;
+
+    const tags = Object.keys(data.by_tag);
+    if (tags.length > 0) {
+      destroyChart('chartComplianceByTag');
+      const ctx = document.getElementById('chartComplianceByTag').getContext('2d');
+      chartInstances['chartComplianceByTag'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: tags,
+          datasets: [
+            { label: 'On track', data: tags.map(t => data.by_tag[t].ok), backgroundColor: CHART_COLORS.teal },
+            { label: 'Warning', data: tags.map(t => data.by_tag[t].warning), backgroundColor: CHART_COLORS.gold },
+            { label: 'Critical', data: tags.map(t => data.by_tag[t].critical), backgroundColor: CHART_COLORS.red }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { stacked: true }, y: { stacked: true } },
+          plugins: { legend: { position: 'top', labels: { font: { family: 'Inter', size: 11.5 } } } }
+        }
+      });
+    }
+
+    const lateRows = data.chronically_late_items.map(i => `
+      <tr class="row-rail rail-critical">
+        <td><span class="tag-chip ${i.Tag === 'Bill' ? 'tag-bill' : 'tag-statutory'}">${escapeHtml(i.Tag)}</span></td>
+        <td style="font-weight:600;">${escapeHtml(i.Item_Name)}</td>
+        <td>${escapeHtml(i.Owner)}</td>
+        <td>${escapeHtml(i.Recurrence)}</td>
+        <td>${i.Days_Overdue} days overdue</td>
+      </tr>`).join('');
+    wrap.innerHTML = `
+      <table>
+        <thead><tr><th>Tag</th><th>Item</th><th>Owner</th><th>Recurrence</th><th>Overdue</th></tr></thead>
+        <tbody>${lateRows || renderEmptyRow(5, 'No chronically late recurring items right now.')}</tbody>
+      </table>`;
+  } catch (err) {
+    wrap.innerHTML = `<div class="error-state">Could not load compliance health data. ${escapeHtml(err.message)}</div>`;
+    analyticsLoaded.compliance = false;
+  }
+}
+
+/* ============== WRITE FORMS ============== */
+
+// --- Add Employee ---
+document.getElementById('empFormSubmit').addEventListener('click', async () => {
+  resetFormMessages('emp');
+  const name = document.getElementById('empName').value.trim();
+  const designation = document.getElementById('empDesignation').value.trim();
+  const department = document.getElementById('empDepartment').value.trim();
+  if (!name || !designation || !department) {
+    showFormError('emp', 'Name, designation, and department are required.');
+    return;
+  }
+  const payload = {
+    ID: document.getElementById('empId').value.trim(),
+    Name: name,
+    Designation: designation,
+    Department: department,
+    Manager: document.getElementById('empManager').value.trim(),
+    Email: document.getElementById('empEmail').value.trim(),
+    Status: document.getElementById('empStatus').value,
+    Qualification: document.getElementById('empQualification').value.trim(),
+    Career_Start_Date: document.getElementById('empCareerStartDate').value,
+    Date_Joined_Mangalam: document.getElementById('empDateJoinedMangalam').value
+  };
+  const btn = document.getElementById('empFormSubmit');
+  setButtonSaving(btn, true);
+  try {
+    const result = await apiPost('addEmployee', payload);
+    showFormSuccess('emp', `Employee saved (ID: ${result.id}).`);
+    document.getElementById('empForm').reset();
+    await loadPeople();
+    setTimeout(() => closeModal('modalEmployee'), 1200);
+  } catch (err) {
+    showFormError('emp', err.message);
+  } finally {
+    setButtonSaving(btn, false, 'Save employee');
+  }
+});
+
+// --- Add Critical Item ---
+document.getElementById('critFormSubmit').addEventListener('click', async () => {
+  resetFormMessages('crit');
+  const name = document.getElementById('critName').value.trim();
+  const owner = document.getElementById('critOwner').value.trim();
+  const dueDate = document.getElementById('critDueDate').value;
+  if (!name || !owner || !dueDate) {
+    showFormError('crit', 'Item name, owner, and due date are required.');
+    return;
+  }
+  const payload = {
+    Item_Name: name,
+    Tag: document.getElementById('critTag').value,
+    Category: document.getElementById('critCategory').value.trim(),
+    Owner: owner,
+    Due_Date: dueDate,
+    Amount: document.getElementById('critAmount').value,
+    Recurrence: document.getElementById('critRecurrence').value,
+    Notes: document.getElementById('critNotes').value.trim(),
+    Status: 'Pending'
+  };
+  const btn = document.getElementById('critFormSubmit');
+  setButtonSaving(btn, true);
+  try {
+    const result = await apiPost('addCriticalItem', payload);
+    showFormSuccess('crit', `Item saved (ID: ${result.id}).`);
+    document.getElementById('critForm').reset();
+    await loadCritical();
+    setTimeout(() => closeModal('modalCritical'), 1200);
+  } catch (err) {
+    showFormError('crit', err.message);
+  } finally {
+    setButtonSaving(btn, false, 'Save item');
+  }
+});
+
+// --- Update Critical Status (inline, from table) ---
+async function updateCriticalItemStatus(itemId, newStatus, selectEl) {
+  const previousValue = selectEl.dataset.prevValue || selectEl.value;
+  selectEl.disabled = true;
+  try {
+    await apiPost('updateCriticalStatus', { Item_ID: itemId, Status: newStatus });
+    selectEl.dataset.prevValue = newStatus;
+    await loadCritical();
+  } catch (err) {
+    alert('Could not update status: ' + err.message);
+    selectEl.value = previousValue;
+    selectEl.disabled = false;
+  }
+}
+
+// --- Add Event ---
+document.getElementById('evtFormSubmit').addEventListener('click', async () => {
+  resetFormMessages('evt');
+  const name = document.getElementById('evtName').value.trim();
+  const date = document.getElementById('evtDate').value;
+  if (!name || !date) {
+    showFormError('evt', 'Event name and date are required.');
+    return;
+  }
+  const payload = {
+    Event_Name: name,
+    Event_Date: date,
+    Department: document.getElementById('evtDepartment').value.trim(),
+    Owner: document.getElementById('evtOwner').value.trim(),
+    Notes: document.getElementById('evtNotes').value.trim()
+  };
+  const btn = document.getElementById('evtFormSubmit');
+  setButtonSaving(btn, true);
+  try {
+    const result = await apiPost('addEvent', payload);
+    showFormSuccess('evt', `Event saved (ID: ${result.id}).`);
+    document.getElementById('evtForm').reset();
+    await loadEvents();
+    setTimeout(() => closeModal('modalEvent'), 1200);
+  } catch (err) {
+    showFormError('evt', err.message);
+  } finally {
+    setButtonSaving(btn, false, 'Save event');
+  }
+});
+
+// --- Add Event Budget ---
+document.getElementById('budFormSubmit').addEventListener('click', async () => {
+  resetFormMessages('bud');
+  const eventName = document.getElementById('budEventName').value.trim();
+  const planned = document.getElementById('budPlanned').value;
+  if (!eventName || planned === '') {
+    showFormError('bud', 'Event name and planned budget are required.');
+    return;
+  }
+  const payload = {
+    Event_Name: eventName,
+    Department: document.getElementById('budDepartment').value.trim(),
+    Budget_Planned: planned,
+    Budget_Actual: document.getElementById('budActual').value,
+    Approved_By: document.getElementById('budApprovedBy').value.trim(),
+    Approval_Date: document.getElementById('budApprovalDate').value,
+    Notes: document.getElementById('budNotes').value.trim()
+  };
+  const btn = document.getElementById('budFormSubmit');
+  setButtonSaving(btn, true);
+  try {
+    const result = await apiPost('addEventBudget', payload);
+    showFormSuccess('bud', `Budget saved (ID: ${result.id}).`);
+    document.getElementById('budForm').reset();
+    await loadEvents();
+    setTimeout(() => closeModal('modalEventBudget'), 1200);
+  } catch (err) {
+    showFormError('bud', err.message);
+  } finally {
+    setButtonSaving(btn, false, 'Save budget');
+  }
+});
+
+// --- Log Attrition ---
+document.getElementById('attrFormSubmit').addEventListener('click', async () => {
+  resetFormMessages('attr');
+  const name = document.getElementById('attrName').value.trim();
+  const dateExited = document.getElementById('attrDateExited').value;
+  if (!name || !dateExited) {
+    showFormError('attr', 'Employee name and exit date are required.');
+    return;
+  }
+  const payload = {
+    Employee_Name: name,
+    Employee_ID: document.getElementById('attrEmpId').value.trim(),
+    Department: document.getElementById('attrDepartment').value.trim(),
+    Designation: document.getElementById('attrDesignation').value.trim(),
+    Date_Joined: document.getElementById('attrDateJoined').value,
+    Date_Exited: dateExited,
+    Exit_Type: document.getElementById('attrExitType').value,
+    Regrettable: document.getElementById('attrRegrettable').value,
+    Reason: document.getElementById('attrReason').value.trim(),
+    Notes: document.getElementById('attrNotes').value.trim()
+  };
+  const btn = document.getElementById('attrFormSubmit');
+  setButtonSaving(btn, true);
+  try {
+    const result = await apiPost('addAttritionRecord', payload);
+    showFormSuccess('attr', `Exit logged (ID: ${result.id}).`);
+    document.getElementById('attrForm').reset();
+    await loadAttrition();
+    setTimeout(() => closeModal('modalAttrition'), 1200);
+  } catch (err) {
+    showFormError('attr', err.message);
+  } finally {
+    setButtonSaving(btn, false, 'Save record');
+  }
+});
+
+/* ============== INIT ============== */
+window.addEventListener('DOMContentLoaded', () => {
+  renderWriteActionButtons();
+  if (state.token) {
+    testConnection().then(loadOverview);
+  } else {
+    document.getElementById('overviewStats').innerHTML = `<div class="loading-state">Enter your access token above and click Connect to load data.</div>`;
+    document.getElementById('deptSummary').innerHTML = '';
+  }
+});
+</script>
 </body>
 </html>
