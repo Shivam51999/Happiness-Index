@@ -578,10 +578,13 @@ function populateMonthSelect(monthsBack) {
   var sel = document.getElementById('monthSelect');
   var now = new Date();
   var opts = [];
-  for (var i = 0; i < monthsBack; i++) {
+  // i = -1 adds NEXT month at the top: when a cycle is opened early (e.g. on
+  // the 29th for next month's label), its live status is visible right away.
+  for (var i = -1; i < monthsBack; i++) {
     var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     var key = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
-    opts.push('<option value="' + key + '">' + d.toLocaleString('en-US', { month: 'long', year: 'numeric' }) + '</option>');
+    var suffix = i === -1 ? ' (upcoming cycle)' : '';
+    opts.push('<option value="' + key + '">' + d.toLocaleString('en-US', { month: 'long', year: 'numeric' }) + suffix + '</option>');
   }
   sel.innerHTML = opts.join('');
 }
@@ -1644,7 +1647,17 @@ function loadAll(month) {
 }
 
 populateMonthSelect(6);
-loadAll(document.getElementById('monthSelect').value);
+// Default to the current month, unless the upcoming cycle already has
+// responses (an early fill) — then open on it so status is live immediately.
+(function() {
+  var sel = document.getElementById('monthSelect');
+  var upcomingKey = sel.options[0].value;
+  sel.value = sel.options[1].value;
+  fetchMonth(upcomingKey).then(function(d) {
+    if (d && !d.error && d.reportedCount > 0) sel.value = upcomingKey;
+    loadAll(sel.value);
+  });
+})();
 document.getElementById('monthSelect').addEventListener('change', function() { loadAll(this.value); });
 ['filterName', 'filterDept', 'filterManager', 'filterLocation', 'filterScoreBand', 'filterRiskOnly', 'filterTeamPending', 'filterManagerPending'].forEach(function(id) {
   var el = document.getElementById(id);
