@@ -436,13 +436,15 @@ function populateMonthSelect(monthsBack) {
   var now = new Date();
   var opts = [];
   var queryMonth = getMonthFromQuery();
-  for (var i = 0; i < monthsBack; i++) {
+  // i = -1 adds NEXT month at the top so an early-opened cycle is visible live.
+  for (var i = -1; i < monthsBack; i++) {
     var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-    var label = d.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    var label = d.toLocaleString('en-US', { month: 'long', year: 'numeric' }) + (i === -1 ? ' (upcoming cycle)' : '');
     opts.push('<option value="' + key + '">' + label + '</option>');
   }
   sel.innerHTML = opts.join('');
+  sel.value = sel.options[1].value;
   if (queryMonth) sel.value = queryMonth;
 }
 
