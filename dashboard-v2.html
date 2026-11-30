@@ -22,9 +22,9 @@
     --text: #1F2937;
     --text-soft: #6B7280;
     --line: #E7E1D2;
-    --pie-green: #8FD6A8;
-    --pie-brown: #9C6B3E;
-    --pie-red: #E2574C;
+    --pie-green: #1FA67A;
+    --pie-brown: #F2B33D;
+    --pie-red: #E4566B;
   }
   * { box-sizing: border-box; }
   body {
@@ -82,12 +82,12 @@
   .hero-delta.flat { color: var(--text-soft); }
   .hero-stats-col { display: flex; flex-direction: column; gap: 20px; }
   .hero-response-row { display: flex; gap: 40px; flex-wrap: wrap; }
-  .hero-response-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-soft); margin-bottom: 5px; }
-  .hero-response-value { font-size: 22px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .hero-response-sub { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
-  .hero-team-pills { display: flex; gap: 12px; flex-wrap: wrap; }
-  .hero-team-pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 24px; font-size: 13.5px; font-weight: 700; }
-  .hero-team-pill .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .hero-response-label { font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-soft); margin-bottom: 6px; }
+  .hero-response-value { font-size: 36px; line-height: 1.1; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .hero-response-sub { font-size: 12px; color: var(--text-soft); margin-top: 3px; }
+  .hero-team-pills { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+  .hero-team-pill { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 28px; font-size: 17px; font-weight: 700; }
+  .hero-team-pill .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
   .hero-team-pill.good { background: var(--green-l); color: var(--green); }
   .hero-team-pill.good .dot { background: var(--green); }
   .hero-team-pill.risk { background: var(--red-l); color: var(--red); }
@@ -193,6 +193,38 @@
   .tone-neutral { background: #F0EEE6; color: var(--text-soft); }
   .scroll-box { max-height: 420px; overflow-y: auto; }
 
+  .award-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .award-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .award-rules { font-size: 11.5px; color: var(--text-soft); background: #FBF9F3; border: 1px dashed #D9D2BE; border-radius: 8px; padding: 9px 12px; margin: 4px 0 16px; line-height: 1.55; }
+  .podium { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .podium-card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px 16px; background: linear-gradient(180deg, #FFFEF8 0%, #FFFFFF 100%); box-shadow: 0 14px 30px -22px rgba(20,33,61,.5); }
+  .podium-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, #C9961A, #F1D27A); }
+  .podium-card.rank2::before { background: linear-gradient(90deg, #8A94A1, #D5DAE0); }
+  .podium-top { display: flex; align-items: center; gap: 14px; }
+  .medal { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff; background: linear-gradient(135deg, #B8860B, #E8C45A); box-shadow: 0 4px 10px -4px rgba(184,134,11,.7); }
+  .rank2 .medal { background: linear-gradient(135deg, #727D8A, #BCC3CC); box-shadow: 0 4px 10px -4px rgba(114,125,138,.7); }
+  .podium-name { font-family: 'Source Serif 4', Georgia, serif; font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.15; }
+  .chip { display: inline-block; font-family: Inter, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--green-l); color: var(--green); vertical-align: middle; margin-left: 6px; }
+  .chip.site { background: #E6ECF8; color: #2F5597; }
+  .chip.warn { background: var(--amber-l); color: var(--amber); }
+  .podium-score { margin-left: auto; text-align: right; flex: none; }
+  .podium-score b { font-family: 'Source Serif 4', Georgia, serif; font-size: 44px; line-height: 1; color: var(--green); letter-spacing: -.02em; }
+  .podium-score span { display: block; font-size: 10.5px; color: var(--text-soft); margin-top: 2px; }
+  .kv-row { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 6px; font-size: 12px; color: var(--text-soft); }
+  .kv-row b { color: var(--ink); }
+  .month-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .month-chip { text-align: center; min-width: 54px; padding: 5px 8px; border-radius: 8px; background: #FAF8F2; border: 1px solid var(--line); font-size: 10.5px; color: var(--text-soft); }
+  .month-chip b { display: block; font-size: 15px; }
+  .scroll-x { overflow-x: auto; }
+  .stand-table td, .stand-table th { white-space: nowrap; }
+  .stand-table td.m { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .stand-table th.m { text-align: center; }
+  .stand-table tr.inelig td { color: var(--text-soft); }
+  .stand-table tr.top td { background: #FFFCF0; }
+  .leader-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 6px 0 14px; }
+  .leader-tile { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #FAF8F2; }
+  .leader-tile span { display: block; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-soft); }
+  .leader-tile b { font-family: 'Source Serif 4', Georgia, serif; font-size: 24px; color: var(--ink); }
   .health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 6px; }
   .health-tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 16px 16px; text-align: center; }
   .health-tile.overall { background: var(--green-l); border-color: #BFE2CE; }
@@ -201,13 +233,19 @@
   .health-pct { font-family: 'Source Serif 4', Georgia, serif; font-size: 52px; font-weight: 700; line-height: 1.1; margin: 8px 0 4px; letter-spacing: -.02em; }
   .health-pct.good { color: var(--green); } .health-pct.watch { color: var(--amber); } .health-pct.risk { color: var(--red); }
   .health-sub { font-size: 11.5px; color: var(--text-soft); }
-  .pie-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; }
-  .pie-item { text-align: center; }
-  .pie-title { font-size: 12px; color: var(--text-soft); margin-bottom: 8px; }
-  .pie-circle { width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 10px; }
-  .pie-legend { text-align: left; font-size: 11px; }
-  .pie-legend-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; color: var(--text-soft); }
-  .pie-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .pie-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .pie-item { text-align: center; padding: 18px 14px 14px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F2 100%); box-shadow: 0 8px 22px -18px rgba(20,33,61,.45); }
+  .pie-title { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin-bottom: 12px; }
+  .donut { position: relative; width: 124px; height: 124px; margin: 0 auto 12px; border-radius: 50%; box-shadow: 0 6px 16px -8px rgba(20,33,61,.35); }
+  .donut-hole { position: absolute; inset: 17px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px var(--line); }
+  .donut-hole b { font-family: 'Source Serif 4', Georgia, serif; font-size: 28px; line-height: 1; color: var(--green); }
+  .donut-hole span { font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-soft); margin-top: 3px; }
+  .donut-avg { font-size: 12px; color: var(--text-soft); margin-bottom: 10px; }
+  .donut-avg b { color: var(--ink); }
+  .pie-legend { text-align: left; font-size: 11.5px; }
+  .pie-legend-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; margin-bottom: 3px; color: var(--text); background: #fff; border: 1px solid var(--line); }
+  .pie-legend-row em { margin-left: auto; font-style: normal; font-weight: 700; color: var(--ink); }
+  .pie-legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
 
   .empty-state { color: var(--text-soft); font-size: 13px; padding: 12px 0; }
 
@@ -225,7 +263,6 @@
       <span class="topbar-tag">Preview build</span>
     </div>
     <div class="topbar-nav">
-      <a href="dashboard.html">Legacy dashboard</a>
       <a href="dashboard-v2.html" class="current">Executive Briefing</a>
       <a href="full-report-v2.html">Full Report v2</a>
       <select class="month-select" id="monthSelect"></select>
@@ -269,10 +306,38 @@
   </div>
 
   <div class="card">
-    <h3>Department Leaderboard — Monthly Trend &amp; Award Candidates</h3>
-    <p class="card-sub">Ranked by average score across the tracked months, not just this month's snapshot — built so a "Happiest Department" recognition rewards a sustained pattern rather than one lucky month.</p>
-    <div id="deptLeaderboardTable"></div>
-    <div class="insight" id="insightDeptLeaderboard"></div>
+    <div class="award-head">
+      <div>
+        <h3>Happiness Award Race</h3>
+        <p class="card-sub">Recognition for the happiest team of the period, judged on sustained monthly ratings, not one good month. Each Engineering location competes as its own team.</p>
+      </div>
+      <div class="award-controls">
+        <select class="filter-select" id="awardPeriod"></select>
+        <select class="filter-select" id="awardTrack">
+          <option value="all">All teams</option>
+          <option value="dept">Departments only</option>
+          <option value="site">Engineering sites only</option>
+        </select>
+      </div>
+    </div>
+    <div class="award-rules" id="awardRules"></div>
+    <div id="awardPodium"></div>
+    <div class="scroll-x" id="awardStandings"></div>
+    <div class="insight" id="insightAward"></div>
+  </div>
+
+  <div class="card">
+    <div class="award-head">
+      <div>
+        <h3>Leader-wise Happiness Tracker</h3>
+        <p class="card-sub">Pick any HOD or site manager to see their team's monthly rating since the start of the period, same view as the org level. Uses the period chosen in the award card above.</p>
+      </div>
+      <div class="award-controls">
+        <select class="filter-select" id="leaderSelect"><option value="">Select a leader</option></select>
+      </div>
+    </div>
+    <div id="leaderView"></div>
+    <div class="insight" id="insightLeader"></div>
   </div>
 
   <div class="card">
@@ -386,7 +451,7 @@
 </div>
 
 <div class="footer-note">
-  This is a parallel, experimental view of the same live Happiness &amp; Satisfaction data (read-only — it does not write anywhere). It exists alongside the <a href="dashboard.html">original dashboard</a> without replacing it, so it can be safely deleted if something here doesn't work as expected. Manager attribution is joined from the live roster by name/ID match; if a Manager shows as "—" for someone in Team Detail below, their name/ID didn't line up with the roster for this match.
+  Read-only view of the live Happiness &amp; Satisfaction data. Scores use five questions (Workload, Manager Support, Growth, Recognition, Work Environment), blended 60% self-report and 40% manager view. Manager and location are joined from the live roster by ID or name; if a Manager shows as "—" for someone in Team Detail, their name or ID did not line up with the roster.
 </div>
 
 <script>
@@ -605,7 +670,70 @@ function populateMonthSelect(monthsBack) {
 function fetchMonth(month) {
   return fetch(APPS_SCRIPT_URL + '?action=dashboard&month=' + encodeURIComponent(month) + '&token=' + encodeURIComponent(ACCESS_TOKEN))
     .then(function(r) { return r.json(); })
+    .then(recomputeMonthData)
     .catch(function() { return null; });
+}
+
+// ── Score recompute ─────────────────────────────────────────────
+// Combined / department / org scores are recomputed here from the raw
+// self-report and manager rows, using only the 5 dimensions in
+// DIMENSION_LABELS (Compensation Fairness retired). Same blend as the
+// backend (60% self-report average + 40% manager view), so every month,
+// including months filled before the question was removed, is scored the
+// same way and this page never depends on which backend version is live.
+function round1(x) { return Math.round(x * 10) / 10; }
+function hasVal(v) { return v !== null && v !== undefined && v !== ''; }
+function meanOf(a) { return a.length ? a.reduce(function(x, y) { return x + y; }, 0) / a.length : null; }
+function sdOf(a) {
+  if (a.length < 2) return a.length ? 0 : null;
+  var m = meanOf(a);
+  return Math.sqrt(a.reduce(function(x, y) { return x + Math.pow(y - m, 2); }, 0) / a.length);
+}
+function selfAvgFromReport(sr) {
+  if (!sr) return null;
+  var vals = [];
+  Object.keys(DIMENSION_LABELS).forEach(function(k) {
+    if (hasVal(sr[k]) && !isNaN(Number(sr[k]))) vals.push(Number(sr[k]));
+  });
+  return vals.length ? meanOf(vals) : null;
+}
+function mgrScoreFromInput(mi) {
+  if (!mi || !hasVal(mi.Perceived_Satisfaction_Score)) return null;
+  var v = Number(mi.Perceived_Satisfaction_Score);
+  return isNaN(v) ? null : v;
+}
+function combineScores(sAvg, mgr) {
+  if (sAvg !== null && mgr !== null) return round1(sAvg * 0.6 + mgr * 0.4);
+  if (sAvg !== null) return round1(sAvg);
+  if (mgr !== null) return round1(mgr);
+  return null;
+}
+function recomputeMonthData(d) {
+  if (!d || d.error || !Array.isArray(d.employees)) return d;
+  var deptMap = {}, allScores = [], alerts = [];
+  d.employees.forEach(function(e) {
+    var sAvg = selfAvgFromReport(e.selfReport), mgr = mgrScoreFromInput(e.managerInput);
+    e.combinedScore = combineScores(sAvg, mgr);
+    e.divergence = (sAvg !== null && mgr !== null) ? round1(sAvg - mgr) : null;
+    var dep = e.department;
+    if (!deptMap[dep]) deptMap[dep] = { scores: [], count: 0, atRisk: 0 };
+    if (e.combinedScore !== null) { deptMap[dep].scores.push(e.combinedScore); allScores.push(e.combinedScore); }
+    deptMap[dep].count++;
+    if (e.attritionRisk === true) deptMap[dep].atRisk++;
+    if (e.combinedScore !== null && e.combinedScore < 5) alerts.push({ type: 'LOW_SCORE', employeeId: e.employeeId, name: e.name, department: dep, detail: 'Combined score: ' + e.combinedScore });
+    if (e.divergence !== null && Math.abs(e.divergence) > 2.5) alerts.push({ type: 'DIVERGENCE', employeeId: e.employeeId, name: e.name, department: dep, detail: 'Self vs Manager gap: ' + e.divergence });
+    if (e.attritionRisk === true) alerts.push({ type: 'ATTRITION_RISK', employeeId: e.employeeId, name: e.name, department: dep, detail: 'Flagged by manager' });
+  });
+  d.departmentSummary = Object.keys(deptMap).map(function(dep) {
+    var x = deptMap[dep], avg = meanOf(x.scores);
+    return { department: dep, avgScore: avg !== null ? round1(avg) : null, headcount: x.count, reportedCount: x.scores.length, atRiskCount: x.atRisk };
+  });
+  var org = meanOf(allScores);
+  d.orgAvgScore = org !== null ? round1(org) : null;
+  d.reportedCount = allScores.length;
+  d.totalEmployees = d.employees.length;
+  d.alerts = alerts;
+  return d;
 }
 function fetchRoster() {
   return fetch(APPS_SCRIPT_URL + '?action=roster&token=' + encodeURIComponent(ACCESS_TOKEN))
@@ -664,12 +792,25 @@ function renderHero(data, prev, month) {
   var managerCompleted = managerPool.filter(function(e) { return e.managerScore !== null && e.managerScore !== undefined; }).length;
   var mgrPct = managerExpected ? Math.round((managerCompleted / managerExpected) * 100) : 0;
 
+  // Happiest / At-risk are judged on "teams": every department, except that
+  // each Engineering location counts as its own team. A team needs at least
+  // HERO_MIN_RESPONDERS responders so two enthusiastic people can't crown a
+  // department. Falls back to plain departments if no team qualifies.
   var weakestDept = null, strongestDept = null;
-  (data.departmentSummary || []).forEach(function(d) {
-    if (d.avgScore === null || d.avgScore === undefined) return;
-    if (!weakestDept || d.avgScore < weakestDept.avgScore) weakestDept = d;
-    if (!strongestDept || d.avgScore > strongestDept.avgScore) strongestDept = d;
-  });
+  var heroTeams = computeCurrentTeams(data.employees || []).filter(function(t) { return t.n >= HERO_MIN_RESPONDERS; });
+  if (heroTeams.length) {
+    heroTeams.forEach(function(t) {
+      var row = { department: t.label, avgScore: round1(t.avg) };
+      if (!weakestDept || t.avg < weakestDept.rawAvg) { weakestDept = row; weakestDept.rawAvg = t.avg; }
+      if (!strongestDept || t.avg > strongestDept.rawAvg) { strongestDept = row; strongestDept.rawAvg = t.avg; }
+    });
+  } else {
+    (data.departmentSummary || []).forEach(function(d) {
+      if (d.avgScore === null || d.avgScore === undefined) return;
+      if (!weakestDept || d.avgScore < weakestDept.avgScore) weakestDept = d;
+      if (!strongestDept || d.avgScore > strongestDept.avgScore) strongestDept = d;
+    });
+  }
 
   var html = '';
   html += '<div class="hero-response-row">';
@@ -828,16 +969,17 @@ function renderFocusTable(data) {
 
 function renderDimensionPies(data) {
   var container = document.getElementById('dimensionPies');
-  var tally = {};
-  Object.keys(DIMENSION_LABELS).forEach(function(dim) { tally[dim] = { high: 0, mid: 0, low: 0, total: 0 }; });
+  var tally = {}, sums = {};
+  Object.keys(DIMENSION_LABELS).forEach(function(dim) { tally[dim] = { high: 0, mid: 0, low: 0, total: 0 }; sums[dim] = 0; });
   (data.employees || []).forEach(function(e) {
     if (!e.selfReport) return;
     Object.keys(DIMENSION_LABELS).forEach(function(dim) {
+      if (!hasVal(e.selfReport[dim])) return;
       var v = Number(e.selfReport[dim]);
       if (isNaN(v)) return;
       var band = scoreBand(v);
       if (band === 'high') tally[dim].high++; else if (band === 'mid') tally[dim].mid++; else if (band === 'low') tally[dim].low++;
-      tally[dim].total++;
+      tally[dim].total++; sums[dim] += v;
     });
   });
   var html = '<div class="pie-grid">';
@@ -847,15 +989,15 @@ function renderDimensionPies(data) {
     var highPct = Math.round((t.high / t.total) * 1000) / 10;
     var midPct = Math.round((t.mid / t.total) * 1000) / 10;
     var lowPct = Math.round((t.low / t.total) * 1000) / 10;
-    // Colors here are intentionally distinct from the rest of the page's
-    // score palette — scoped to this chart only, chosen for higher legend
-    // visibility: light green / brown / red instead of the muted green/amber/red used elsewhere.
     var seg1 = highPct, seg2 = highPct + midPct;
     var gradient = 'conic-gradient(var(--pie-green) 0% ' + seg1 + '%, var(--pie-brown) ' + seg1 + '% ' + seg2 + '%, var(--pie-red) ' + seg2 + '% 100%)';
-    html += '<div class="pie-item"><div class="pie-title">' + label + '</div><div class="pie-circle" style="background:' + gradient + '"></div><div class="pie-legend">';
-    html += '<div class="pie-legend-row"><span class="pie-legend-dot" style="background:var(--pie-green)"></span>Healthy: ' + highPct + '% (' + t.high + ')</div>';
-    html += '<div class="pie-legend-row"><span class="pie-legend-dot" style="background:var(--pie-brown)"></span>Watch: ' + midPct + '% (' + t.mid + ')</div>';
-    html += '<div class="pie-legend-row"><span class="pie-legend-dot" style="background:var(--pie-red)"></span>At Risk: ' + lowPct + '% (' + t.low + ')</div></div></div>';
+    var avg = round1(sums[dim] / t.total);
+    html += '<div class="pie-item"><div class="pie-title">' + label + '</div>' +
+      '<div class="donut" style="background:' + gradient + '"><div class="donut-hole"><b>' + Math.round(highPct) + '%</b><span>healthy</span></div></div>' +
+      '<div class="donut-avg">Average <b>' + avg + '/10</b> · ' + t.total + ' responses</div><div class="pie-legend">';
+    html += '<div class="pie-legend-row"><span class="pie-legend-dot" style="background:var(--pie-green)"></span>Healthy 7.5+<em>' + highPct + '% (' + t.high + ')</em></div>';
+    html += '<div class="pie-legend-row"><span class="pie-legend-dot" style="background:var(--pie-brown)"></span>Watch 5–7.4<em>' + midPct + '% (' + t.mid + ')</em></div>';
+    html += '<div class="pie-legend-row"><span class="pie-legend-dot" style="background:var(--pie-red)"></span>At Risk &lt;5<em>' + lowPct + '% (' + t.low + ')</em></div></div></div>';
   });
   html += '</div>';
   container.innerHTML = html;
@@ -1374,173 +1516,363 @@ function renderInsightTrend(trendSeries) {
   el.innerHTML = text;
 }
 
-function computeDeptTrendSeries(trendSeries) {
-  var valid = (trendSeries || []).filter(function(t) { return t.data && !t.data.error; });
-  var deptNames = [];
-  valid.forEach(function(t) {
-    (t.data.departmentSummary || []).forEach(function(d) {
-      if (deptNames.indexOf(d.department) === -1) deptNames.push(d.department);
+// ═══════════════ Happiness Award Race + Leader tracker ═══════════════
+var AWARD_FIRST_MONTH = '2026-06';      // first month counted in the inaugural cycle
+var AWARD_INAUGURAL_END = '2026-12';    // inaugural cycle runs to here, then every quarter
+var AWARD_MIN_RESPONSE_PCT = 70;        // eligibility: average response rate
+var AWARD_MIN_TEAM = 3;                 // eligibility: average team size
+var AWARD_MIN_MONTHS = 2;               // eligibility: months with data
+var HERO_MIN_RESPONDERS = 3;
+var ENGINEERING_REGEX = /engineer/i;    // department names matching this are split by location
+
+var awardCtx = { trendSeries: [], roster: [], month: null, token: 0, model: null, months: [] };
+var awardMonthCache = {};
+var leaderSelectedKey = '';
+
+function teamKeyFor(dept, loc) {
+  var isEng = ENGINEERING_REGEX.test(dept || '');
+  return {
+    key: isEng ? 'ENG|' + (loc || 'Unmapped location') : 'DEP|' + (dept || '(No department)'),
+    label: isEng ? 'Engineering · ' + (loc || 'Unmapped location') : (dept || '(No department)'),
+    type: isEng ? 'site' : 'dept'
+  };
+}
+
+// Teams for the month on screen (hero pills): dept teams + each Engineering site.
+function computeCurrentTeams(emps) {
+  var map = {};
+  emps.forEach(function(e) {
+    if (isExcludedFromCompletion(e)) return;
+    if (e.combinedScore === null || e.combinedScore === undefined) return;
+    var t = teamKeyFor(e.department, e.location);
+    if (!map[t.key]) map[t.key] = { label: t.label, scores: [] };
+    map[t.key].scores.push(Number(e.combinedScore));
+  });
+  return Object.keys(map).map(function(k) { return { label: map[k].label, avg: meanOf(map[k].scores), n: map[k].scores.length }; });
+}
+
+function monthRange(a, b) {
+  var out = [], m = a, guard = 0;
+  while (m <= b && guard++ < 60) { out.push(m); m = shiftMonth(m, 1); }
+  return out;
+}
+
+function awardPeriods(maxKey) {
+  var list = [];
+  list.push({ id: 'inaug', label: 'Inaugural cycle · Jun–Dec 2026', months: monthRange(AWARD_FIRST_MONTH, AWARD_INAUGURAL_END) });
+  var y = 2027, q = 0;
+  while (y < 2032) {
+    var start = y + '-' + pad2(q * 3 + 1);
+    if (start > maxKey) break;
+    var end = y + '-' + pad2(q * 3 + 3);
+    var names = ['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec'];
+    list.push({ id: 'q' + y + '-' + (q + 1), label: 'Q' + (q + 1) + ' ' + y + ' · ' + names[q], months: monthRange(start, end) });
+    q++; if (q === 4) { q = 0; y++; }
+  }
+  list.push({ id: 'all', label: 'Till date · all months', months: monthRange(AWARD_FIRST_MONTH, maxKey) });
+  return list;
+}
+
+function defaultAwardPeriodId(periods, currentMonthKey) {
+  if (currentMonthKey <= AWARD_INAUGURAL_END) return 'inaug';
+  var found = null;
+  periods.forEach(function(p) { if (p.id !== 'all' && p.id !== 'inaug' && p.months.indexOf(currentMonthKey) !== -1) found = p.id; });
+  return found || 'all';
+}
+
+function buildAwardModel(months, monthMap, roster) {
+  var rById = {}, rByName = {};
+  (roster || []).forEach(function(r) {
+    var info = { manager: r.Manager || null, location: r.Location || null };
+    if (r.ID) rById[normalizeId(r.ID)] = info;
+    if (r.Name) rByName[normalizeName(r.Name)] = info;
+  });
+  var ents = {}, leads = {};
+  function touch(map, key, label, type) {
+    if (!map[key]) map[key] = { key: key, label: label, type: type, byMonth: {}, people: {}, mgrCount: {}, deptCount: {}, locCount: {} };
+    return map[key];
+  }
+  function add(entry, month, pid, score, mgr, dept, loc) {
+    var bm = entry.byMonth[month] || (entry.byMonth[month] = { head: 0, scores: [] });
+    bm.head++;
+    if (score !== null) { bm.scores.push(score); (entry.people[pid] = entry.people[pid] || []).push(score); }
+    if (mgr) entry.mgrCount[mgr] = (entry.mgrCount[mgr] || 0) + 1;
+    if (dept) entry.deptCount[dept] = (entry.deptCount[dept] || 0) + 1;
+    if (loc) entry.locCount[loc] = (entry.locCount[loc] || 0) + 1;
+  }
+  months.forEach(function(m) {
+    var d = monthMap[m];
+    if (!d || d.error || !Array.isArray(d.employees)) return;
+    d.employees.forEach(function(e) {
+      if (isExcludedFromCompletion(e)) return;
+      var active = (e.status === undefined || e.status === null || e.status === '' || e.status === 'Active');
+      var score = hasVal(e.combinedScore) ? Number(e.combinedScore) : null;
+      if (!active && score === null) return;
+      var rid = e.employeeId || e.id;
+      var info = (rid && rById[normalizeId(rid)]) || rByName[normalizeName(e.name)] || {};
+      var mgr = String(e.manager || info.manager || '').trim() || null;
+      var loc = info.location || null;
+      var dept = e.department || '(No department)';
+      var pid = rid ? normalizeId(rid) : normalizeName(e.name);
+      var t = teamKeyFor(dept, loc);
+      add(touch(ents, t.key, t.label, t.type), m, pid, score, mgr, dept, loc);
+      if (mgr) add(touch(leads, normalizeName(mgr), mgr, 'leader'), m, pid, score, mgr, dept, loc);
     });
   });
-  var series = {};
-  deptNames.forEach(function(dept) {
-    series[dept] = valid.map(function(t) {
-      var row = (t.data.departmentSummary || []).filter(function(d) { return d.department === dept; })[0];
-      return { month: t.month, score: row ? row.avgScore : null };
+  function stat(entry) {
+    var points = months.map(function(m) {
+      var bm = entry.byMonth[m];
+      if (!bm || !bm.scores.length) return { month: m, score: null, n: 0, head: bm ? bm.head : 0 };
+      return { month: m, score: meanOf(bm.scores), n: bm.scores.length, head: bm.head };
     });
-  });
-  return { months: valid.map(function(t) { return t.month; }), series: series };
-}
-
-function stdDev(nums) {
-  if (!nums.length) return 0;
-  var mean = nums.reduce(function(a, b) { return a + b; }, 0) / nums.length;
-  var variance = nums.reduce(function(a, b) { return a + Math.pow(b - mean, 2); }, 0) / nums.length;
-  return Math.sqrt(variance);
-}
-
-function computeDeptLeaderboard(trendSeries) {
-  var ct = computeDeptTrendSeries(trendSeries);
-  var rows = Object.keys(ct.series).map(function(dept) {
-    var pts = ct.series[dept];
-    var validPts = pts.filter(function(p) { return p.score !== null && p.score !== undefined; });
-    var scores = validPts.map(function(p) { return p.score; });
-    var avg = scores.length ? Math.round((scores.reduce(function(a, b) { return a + b; }, 0) / scores.length) * 10) / 10 : null;
-    var sd = scores.length ? Math.round(stdDev(scores) * 100) / 100 : null;
-    var current = validPts.length ? validPts[validPts.length - 1].score : null;
-    var change = validPts.length >= 2 ? Math.round((validPts[validPts.length - 1].score - validPts[0].score) * 10) / 10 : null;
-    var streak = 0;
-    for (var i = pts.length - 1; i >= 0; i--) {
-      if (pts[i].score !== null && pts[i].score !== undefined && pts[i].score >= 7.5) streak++;
-      else break;
-    }
-    return { department: dept, pts: pts, avg: avg, stdDev: sd, current: current, change: change, streak: streak, monthsCounted: validPts.length };
-  });
-  rows.sort(function(a, b) {
-    if (a.avg === null) return 1;
-    if (b.avg === null) return -1;
-    return b.avg - a.avg;
-  });
-  return { rows: rows, maxMonths: ct.months.length };
-}
-
-function computeDeptAwards(rows, maxMonths) {
-  var awards = {};
-  var eligible = rows.filter(function(r) { return r.monthsCounted >= 2 && r.monthsCounted === maxMonths; });
-
-  if (eligible.length) {
-    var sustained = eligible.slice().sort(function(a, b) {
-      if (b.avg !== a.avg) return b.avg - a.avg;
-      return a.stdDev - b.stdDev;
-    })[0];
-    awards[sustained.department] = (awards[sustained.department] || []).concat(['🏆 Sustained Excellence']);
-
-    var streakCandidates = eligible.filter(function(r) { return r.streak >= 2; });
-    if (streakCandidates.length) {
-      var streaker = streakCandidates.sort(function(a, b) { return b.streak - a.streak; })[0];
-      awards[streaker.department] = (awards[streaker.department] || []).concat(['🔥 Longest Healthy Streak (' + streaker.streak + ' mo)']);
-    }
+    var valid = points.filter(function(p) { return p.score !== null; });
+    var scores = valid.map(function(p) { return p.score; });
+    var sumN = valid.reduce(function(a, p) { return a + p.n; }, 0);
+    var sumH = valid.reduce(function(a, p) { return a + p.head; }, 0);
+    var personMeans = Object.keys(entry.people).map(function(k) { return meanOf(entry.people[k]); });
+    var sdP = sdOf(personMeans);
+    var topKey = function(o) { var best = null, bc = 0; Object.keys(o).forEach(function(k) { if (o[k] > bc) { bc = o[k]; best = k; } }); return best; };
+    var st = {
+      key: entry.key, label: entry.label, type: entry.type, points: points,
+      monthsWithData: valid.length,
+      avg: meanOf(scores), sd: sdOf(scores),
+      head: valid.length ? sumH / valid.length : 0,
+      resp: sumH ? (sumN / sumH) * 100 : 0,
+      healthyMonths: valid.filter(function(p) { return p.score >= 7.5; }).length,
+      change: valid.length >= 2 ? valid[valid.length - 1].score - valid[0].score : null,
+      nPeople: personMeans.length,
+      margin: personMeans.length > 1 ? 1.96 * sdP / Math.sqrt(personMeans.length) : null,
+      principalMgr: topKey(entry.mgrCount), topDept: topKey(entry.deptCount), topLoc: topKey(entry.locCount),
+      reasons: []
+    };
+    if (st.monthsWithData < AWARD_MIN_MONTHS) st.reasons.push('Fewer than ' + AWARD_MIN_MONTHS + ' months of data');
+    if (st.resp < AWARD_MIN_RESPONSE_PCT) st.reasons.push('Response ' + Math.round(st.resp) + '% (needs ' + AWARD_MIN_RESPONSE_PCT + '%)');
+    if (st.head < AWARD_MIN_TEAM) st.reasons.push('Team under ' + AWARD_MIN_TEAM + ' people');
+    st.eligible = st.reasons.length === 0;
+    return st;
   }
-
-  var improvedCandidates = rows.filter(function(r) { return r.monthsCounted >= 2 && r.change !== null && r.change > 0.3; });
-  if (improvedCandidates.length) {
-    var mostImproved = improvedCandidates.sort(function(a, b) { return b.change - a.change; })[0];
-    awards[mostImproved.department] = (awards[mostImproved.department] || []).concat(['📈 Most Improved (+' + mostImproved.change + ')']);
+  function rank(arr) {
+    return arr.filter(function(x) { return x.avg !== null; }).sort(function(a, b) {
+      if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
+      if (Math.abs(b.avg - a.avg) > 1e-9) return b.avg - a.avg;
+      return (a.sd || 0) - (b.sd || 0);
+    });
   }
-
-  return awards;
+  return {
+    months: months,
+    teams: rank(Object.keys(ents).map(function(k) { return stat(ents[k]); })),
+    leaders: rank(Object.keys(leads).map(function(k) { return stat(leads[k]); }))
+  };
 }
 
-function renderDeptSparkline(pts) {
-  var w = 120, h = 32, pad = 3;
-  var valid = pts.map(function(p, i) { return { i: i, score: p.score, month: p.month }; }).filter(function(p) { return p.score !== null && p.score !== undefined; });
-  if (valid.length < 2) return '<span style="color:var(--text-soft);font-size:12px;">not enough data</span>';
-  var n = pts.length;
-  var x = function(i) { return pad + (i * (w - 2 * pad)) / (n - 1); };
-  var y = function(s) { return h - pad - (s / 10) * (h - 2 * pad); };
-  var segs = [];
-  var seg = [];
-  pts.forEach(function(p, i) {
-    if (p.score === null || p.score === undefined) {
-      if (seg.length > 1) segs.push(seg);
-      seg = [];
-      return;
-    }
-    seg.push({ x: x(i), y: y(p.score), score: p.score, month: p.month });
+function lineChartSvg(points, months) {
+  var valid = points.filter(function(p) { return p.score !== null; });
+  if (!valid.length) return '<div class="empty-state">No ratings recorded yet for this period.</div>';
+  var w = 560, h = 190, padL = 30, padR = 16, padT = 20, padB = 28;
+  var plotW = w - padL - padR, plotH = h - padT - padB;
+  function xPos(i) { return padL + (months.length === 1 ? plotW / 2 : (i / (months.length - 1)) * plotW); }
+  function yPos(sc) { return padT + plotH - (Math.max(0, Math.min(10, sc)) / 10) * plotH; }
+  var grid = '';
+  [0, 2.5, 5, 7.5, 10].forEach(function(v) {
+    var gy = yPos(v), hl = v === 7.5;
+    grid += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (w - padR) + '" y2="' + gy + '" stroke="' + (hl ? 'var(--green)' : 'var(--line)') + '" stroke-width="1" ' + (hl ? 'stroke-dasharray="4 3" opacity="0.55"' : '') + '/>';
+    grid += '<text x="' + (padL - 7) + '" y="' + (gy + 4) + '" font-size="10" text-anchor="end" fill="var(--text-soft)">' + v + '</text>';
   });
-  if (seg.length > 1) segs.push(seg);
-  else if (seg.length === 1 && segs.length === 0) segs.push(seg);
-
-  var svg = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">';
-  segs.forEach(function(s) {
-    if (s.length > 1) {
-      var d = s.map(function(pt, i) { return (i === 0 ? 'M' : 'L') + pt.x.toFixed(1) + ',' + pt.y.toFixed(1); }).join(' ');
-      svg += '<path d="' + d + '" fill="none" stroke="#9CA3AF" stroke-width="1.5"/>';
-    }
+  var segs = [], cur = [];
+  points.forEach(function(p, i) {
+    if (p.score === null) { if (cur.length) segs.push(cur); cur = []; return; }
+    cur.push(xPos(i).toFixed(1) + ',' + yPos(p.score).toFixed(1));
   });
-  pts.forEach(function(p, i) {
-    if (p.score === null || p.score === undefined) return;
-    var color = p.score >= 7.5 ? 'var(--green)' : p.score >= 5 ? 'var(--amber)' : 'var(--red)';
-    svg += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.score).toFixed(1) + '" r="2.4" fill="' + color + '"><title>' + monthLabel(p.month) + ': ' + p.score + '</title></circle>';
-  });
-  svg += '</svg>';
-  return svg;
+  if (cur.length) segs.push(cur);
+  var paths = segs.map(function(sg) { return sg.length > 1 ? '<path d="M' + sg.join(' L') + '" fill="none" stroke="var(--ink)" stroke-width="2.25"/>' : ''; }).join('');
+  var marks = points.map(function(p, i) {
+    var px = xPos(i);
+    var lbl = '<text x="' + px.toFixed(1) + '" y="' + (h - 8) + '" font-size="10.5" text-anchor="middle" fill="var(--text-soft)">' + shortMonthLabel(p.month) + '</text>';
+    if (p.score === null) return lbl;
+    var py = yPos(p.score), sc = round1(p.score);
+    return '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" fill="' + barColor(p.score) + '" stroke="#fff" stroke-width="1.5"><title>' + monthLabel(p.month) + ': ' + sc + '/10 (' + p.n + ' of ' + p.head + ' responded)</title></circle>' +
+      '<text x="' + px.toFixed(1) + '" y="' + (py - 10).toFixed(1) + '" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--ink)">' + sc + '</text>' + lbl;
+  }).join('');
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%; height:auto; display:block;">' + grid + paths + marks + '</svg>';
 }
 
-function renderDeptLeaderboard(trendSeries) {
-  var tableEl = document.getElementById('deptLeaderboardTable');
-  var insightEl = document.getElementById('insightDeptLeaderboard');
-  var lb = computeDeptLeaderboard(trendSeries);
-  var rows = lb.rows, maxMonths = lb.maxMonths;
+function monthChipsHtml(points) {
+  return '<div class="month-chips">' + points.map(function(p) {
+    return '<div class="month-chip">' + shortMonthLabel(p.month) + '<b style="color:' + (p.score === null ? 'var(--text-soft)' : barColor(p.score)) + '">' + (p.score === null ? '—' : round1(p.score)) + '</b>' + (p.score === null ? 'no data' : p.n + '/' + p.head) + '</div>';
+  }).join('') + '</div>';
+}
 
-  if (!rows.length) { tableEl.innerHTML = '<p class="card-sub">No department data available yet.</p>'; insightEl.innerHTML = ''; return; }
+function fmt2(x) { return x === null || x === undefined ? '—' : (Math.round(x * 100) / 100).toFixed(2); }
+function signed1(x) { return x === null ? '—' : (x > 0 ? '+' : '') + round1(x); }
 
-  var awards = computeDeptAwards(rows, maxMonths);
+function renderAwardSection(trendSeries, roster, month) {
+  awardCtx.trendSeries = trendSeries || [];
+  awardCtx.roster = roster || [];
+  awardCtx.month = month;
+  awardMonthCache = {};
+  (trendSeries || []).forEach(function(t) { if (t.data && !t.data.error) awardMonthCache[t.month] = t.data; });
 
-  var html = '<table class="data-table"><thead><tr>' +
-    '<th>Department</th><th>' + maxMonths + '-Month Trend</th><th>Avg Score</th><th>Current</th><th>Change</th><th>Healthy Streak</th><th>Award</th>' +
-    '</tr></thead><tbody>';
+  var sel = document.getElementById('awardPeriod');
+  var maxKey = document.getElementById('monthSelect').options[0].value;
+  var nowKey = document.getElementById('monthSelect').options[1].value;
+  var periods = awardPeriods(maxKey);
+  var keep = sel.value;
+  sel.innerHTML = periods.map(function(p) { return '<option value="' + p.id + '">' + p.label + '</option>'; }).join('');
+  var ids = periods.map(function(p) { return p.id; });
+  sel.value = (keep && ids.indexOf(keep) !== -1) ? keep : defaultAwardPeriodId(periods, nowKey);
+  awardCtx.periods = periods;
+  refreshAward();
+}
 
-  rows.forEach(function(r) {
-    var changeStr = r.change === null ? '—' : (r.change > 0 ? '+' : '') + r.change;
-    var changeColor = r.change === null ? 'var(--text-soft)' : r.change > 0 ? 'var(--green)' : r.change < 0 ? 'var(--red)' : 'var(--text-soft)';
-    var badgeList = awards[r.department] || [];
-    html += '<tr>' +
-      '<td><strong>' + r.department + '</strong></td>' +
-      '<td>' + renderDeptSparkline(r.pts) + '</td>' +
-      '<td>' + (r.avg === null ? '<span class="score-pill">—</span>' : '<span class="score-pill ' + scoreClass(r.avg) + '">' + r.avg + '</span>') + '</td>' +
-      '<td>' + (r.current === null ? '—' : r.current) + '</td>' +
-      '<td style="color:' + changeColor + ';font-weight:600;">' + changeStr + '</td>' +
-      '<td>' + (r.streak > 0 ? r.streak + ' mo' : '—') + '</td>' +
-      '<td>' + (badgeList.length ? badgeList.map(function(b) { return '<div style="white-space:nowrap;">' + b + '</div>'; }).join('') : '—') + '</td>' +
-      '</tr>';
+function refreshAward() {
+  var periods = awardCtx.periods || [];
+  var pid = document.getElementById('awardPeriod').value;
+  var period = periods.filter(function(p) { return p.id === pid; })[0] || periods[0];
+  var maxKey = document.getElementById('monthSelect').options[0].value;
+  var months = period.months.filter(function(m) { return m <= maxKey; });
+  var token = ++awardCtx.token;
+
+  if (!months.length) {
+    document.getElementById('awardRules').innerHTML = '';
+    document.getElementById('awardPodium').innerHTML = '<div class="empty-state">This period has not started yet.</div>';
+    document.getElementById('awardStandings').innerHTML = '';
+    document.getElementById('insightAward').innerHTML = '';
+    document.getElementById('leaderView').innerHTML = '';
+    document.getElementById('insightLeader').innerHTML = '';
+    return;
+  }
+  document.getElementById('awardPodium').innerHTML = '<div class="empty-state">Loading ' + months.length + ' months of ratings…</div>';
+  var missing = months.filter(function(m) { return !awardMonthCache[m]; });
+  Promise.all(missing.map(function(m) { return fetchMonth(m).then(function(d) { if (d && !d.error) awardMonthCache[m] = d; }); })).then(function() {
+    if (token !== awardCtx.token) return;
+    awardCtx.months = months;
+    awardCtx.model = buildAwardModel(months, awardMonthCache, awardCtx.roster);
+    renderAwardPanels();
+    renderLeaderPanel();
   });
-  html += '</tbody></table>';
-  tableEl.innerHTML = html;
+}
 
-  var text = '<div class="insight-label">CHRO read</div>';
-  if (maxMonths < 2) {
-    text += 'Only one month of department-level data is available so far. Hold off on naming an award — a single snapshot can\'t tell a consistent performer from a lucky month. Check back once 2–3 months have accumulated.';
+function renderAwardPanels() {
+  var model = awardCtx.model, months = awardCtx.months;
+  var track = document.getElementById('awardTrack').value;
+  var teams = model.teams.filter(function(t) { return track === 'all' || t.type === track; });
+  var eligible = teams.filter(function(t) { return t.eligible; });
+  var top2 = eligible.slice(0, 2);
+  var periodLabel = months.length ? monthLabel(months[0]) + ' – ' + monthLabel(months[months.length - 1]) : '';
+
+  document.getElementById('awardRules').innerHTML =
+    '<b>How it is judged.</b> Score = average of the monthly team ratings across ' + periodLabel + ' (each month: 60% self-report + 40% manager view, 5 questions). ' +
+    'Eligible teams need <b>' + AWARD_MIN_RESPONSE_PCT + '%+ average response</b>, <b>' + AWARD_MIN_TEAM + '+ people</b> and <b>' + AWARD_MIN_MONTHS + '+ months</b> of data, so small or low-participation teams cannot win on thin evidence. ' +
+    'Ties are broken by consistency (lower month-to-month swing). Directors are excluded. Each Engineering location is its own team.';
+
+  var podium = '';
+  if (!top2.length) {
+    podium = '<div class="empty-state">No team meets the eligibility rules yet for this period and view.</div>';
   } else {
-    var top = rows[0];
-    text += '<strong>' + top.department + '</strong> leads on average score across the ' + maxMonths + ' months tracked (' + top.avg + '/10';
-    if (top.stdDev !== null) text += ', std. dev. ' + top.stdDev;
-    text += ').';
-    if (maxMonths < 4) {
-      text += ' That said, with only ' + maxMonths + ' months on record, treat this as an early signal rather than a settled result — a defensible award needs a longer track record before it\'s bulletproof.';
-    } else {
-      text += ' With ' + maxMonths + ' months of history, this is a reasonably defensible "Happiest Department" pick rather than a one-off.';
-    }
-    var improved = rows.filter(function(r) { return awards[r.department] && awards[r.department].some(function(b) { return b.indexOf('Most Improved') === 0 || b.indexOf('📈') === 0; }); });
-    if (improved.length) {
-      text += ' Separately, <strong>' + improved[0].department + '</strong> shows the sharpest upward movement (' + (improved[0].change > 0 ? '+' : '') + improved[0].change + ') — worth recognizing as a turnaround story even if it isn\'t the top absolute score.';
-    }
-    var risky = rows.filter(function(r) { return r.avg !== null && r.avg < 5; });
-    if (risky.length) {
-      text += ' On the other end, ' + risky.map(function(r) { return r.department; }).join(', ') + (risky.length > 1 ? ' sit' : ' sits') + ' below the at-risk threshold (5.0) and need attention before any recognition conversation.';
-    }
+    podium = '<div class="podium">' + top2.map(function(t, i) {
+      var chip = '<span class="chip ' + (t.type === 'site' ? 'site' : '') + '">' + (t.type === 'site' ? 'Engineering site' : 'Department') + '</span>';
+      var gaps = t.monthsWithData < months.length ? '<span class="chip warn">' + t.monthsWithData + ' of ' + months.length + ' months</span>' : '';
+      return '<div class="podium-card ' + (i === 1 ? 'rank2' : '') + '">' +
+        '<div class="podium-top"><div class="medal">' + (i + 1) + '</div>' +
+        '<div><div class="podium-name">' + t.label + '</div><div style="margin-top:4px;">' + chip + gaps + '</div></div>' +
+        '<div class="podium-score"><b>' + fmt2(t.avg) + '</b><span>period average /10</span></div></div>' +
+        '<div class="kv-row"><span>Main manager <b>' + (t.principalMgr || '—') + '</b></span><span>Team size <b>' + Math.round(t.head) + '</b></span><span>Response <b>' + Math.round(t.resp) + '%</b></span>' +
+        '<span>Healthy months <b>' + t.healthyMonths + ' of ' + t.monthsWithData + '</b></span><span>Swing <b>±' + fmt2(t.sd) + '</b></span><span>Change <b>' + signed1(t.change) + '</b></span></div>' +
+        lineChartSvg(t.points, months) + monthChipsHtml(t.points) + '</div>';
+    }).join('') + '</div>';
   }
-  insightEl.innerHTML = text;
+  document.getElementById('awardPodium').innerHTML = podium;
+
+  var rankedEligible = {};
+  eligible.forEach(function(t, i) { rankedEligible[t.key] = i + 1; });
+  var head = '<table class="stand-table"><thead><tr><th>#</th><th>Team</th><th>Type</th><th>Size</th><th>Resp.</th>';
+  months.forEach(function(m) { head += '<th class="m">' + shortMonthLabel(m) + '</th>'; });
+  head += '<th>Average</th><th>± margin</th><th>Status</th></tr></thead><tbody>';
+  var body = teams.map(function(t) {
+    var r = rankedEligible[t.key];
+    var cls = r && r <= 2 ? 'top' : (t.eligible ? '' : 'inelig');
+    var row = '<tr class="' + cls + '"><td>' + (r || '—') + '</td><td><strong>' + t.label + '</strong></td><td>' + (t.type === 'site' ? 'Eng. site' : 'Department') + '</td><td>' + Math.round(t.head) + '</td><td>' + Math.round(t.resp) + '%</td>';
+    t.points.forEach(function(p) { row += '<td class="m" style="color:' + (p.score === null ? 'var(--text-soft)' : barColor(p.score)) + '">' + (p.score === null ? '—' : round1(p.score)) + '</td>'; });
+    row += '<td><span class="score-pill ' + scoreClass(t.avg) + '">' + fmt2(t.avg) + '</span></td><td>' + (t.margin === null ? '—' : '±' + fmt2(t.margin)) + '</td>';
+    row += '<td>' + (t.eligible ? (r && r <= 2 ? '<span class="chip">Podium</span>' : 'Eligible') : '<span style="font-size:11px;">' + t.reasons.join('; ') + '</span>') + '</td></tr>';
+    return row;
+  }).join('');
+  document.getElementById('awardStandings').innerHTML = teams.length ? head + body + '</tbody></table>' : '';
+
+  // CHRO read
+  var txt = '<div class="insight-label">CHRO read</div>';
+  if (!teams.length) {
+    txt += 'No ratings found for this period yet.';
+  } else if (eligible.length < 2) {
+    txt += 'Fewer than two teams meet the eligibility rules so far, so no podium is declared yet. ' + (teams.length - eligible.length) + ' team(s) are held back mainly on response rate or team size; improving participation is the fastest way to widen the contest.';
+  } else {
+    var a = eligible[0], b = eligible[1];
+    var gap = a.avg - b.avg;
+    var combMargin = (a.margin !== null && b.margin !== null) ? Math.sqrt(a.margin * a.margin + b.margin * b.margin) : null;
+    txt += '<strong>' + a.label + '</strong> leads at ' + fmt2(a.avg) + ', ahead of <strong>' + b.label + '</strong> at ' + fmt2(b.avg) + ' (gap ' + fmt2(gap) + '). ';
+    if (combMargin !== null && gap < combMargin) {
+      txt += 'With team sizes this small the gap sits inside the statistical margin (about ±' + fmt2(combMargin) + '), so treat first and second as effectively level and consider joint recognition. ';
+    } else {
+      txt += 'The lead is wider than the statistical margin, so the ranking is defensible. ';
+    }
+    var higherButOut = teams.filter(function(t) { return !t.eligible && t.avg > a.avg; });
+    if (higherButOut.length) {
+      txt += 'Note: ' + higherButOut.slice(0, 3).map(function(t) { return t.label + ' (' + fmt2(t.avg) + ', ' + t.reasons[0].toLowerCase() + ')'; }).join('; ') + ' scored higher but ' + (higherButOut.length > 1 ? 'are' : 'is') + ' not eligible. ';
+    }
+    var mi = eligible.filter(function(t) { return t.change !== null && t.monthsWithData >= 3; }).sort(function(x, y) { return y.change - x.change; })[0];
+    var mc = eligible.filter(function(t) { return t.avg >= 7.5 && t.monthsWithData >= 3; }).sort(function(x, y) { return (x.sd || 0) - (y.sd || 0); })[0];
+    var extra = [];
+    if (mi && mi.change > 0.3) extra.push('<strong>Most Improved</strong>: ' + mi.label + ' (' + signed1(mi.change) + ' since ' + shortMonthLabel(mi.points.filter(function(p) { return p.score !== null; })[0].month) + ')');
+    if (mc) extra.push('<strong>Most Consistent</strong>: ' + mc.label + ' (swing ±' + fmt2(mc.sd) + ')');
+    if (extra.length) txt += 'Suggested special mentions: ' + extra.join(' and ') + '. ';
+    var sites = top2.filter(function(t) { return t.type === 'site'; });
+    if (sites.length) txt += 'Engineering sites are competing on their own merit here, which is why ' + sites.map(function(t) { return t.label; }).join(' and ') + ' appear' + (sites.length === 1 ? 's' : '') + ' on the podium.';
+  }
+  document.getElementById('insightAward').innerHTML = txt;
+}
+
+function renderLeaderPanel() {
+  var model = awardCtx.model, months = awardCtx.months;
+  var sel = document.getElementById('leaderSelect');
+  var opts = model.leaders.slice().sort(function(a, b) { return a.label.localeCompare(b.label); });
+  sel.innerHTML = '<option value="">Select a leader</option>' + opts.map(function(l) {
+    return '<option value="' + l.key + '">' + l.label + ' (' + Math.round(l.head) + ')</option>';
+  }).join('');
+  if (leaderSelectedKey && opts.some(function(l) { return l.key === leaderSelectedKey; })) sel.value = leaderSelectedKey;
+  else { leaderSelectedKey = ''; sel.value = ''; }
+
+  var view = document.getElementById('leaderView'), ins = document.getElementById('insightLeader');
+  var eligibleLeaders = model.leaders.filter(function(l) { return l.eligible; });
+  if (!leaderSelectedKey) {
+    var top = eligibleLeaders.slice(0, 8);
+    view.innerHTML = top.length
+      ? '<p class="card-sub" style="margin-bottom:8px;">Top eligible leaders this period (choose a name above for the full monthly view):</p><div class="scroll-x"><table class="stand-table"><thead><tr><th>#</th><th>Leader</th><th>Team</th><th>Resp.</th><th>Average</th><th>Healthy months</th></tr></thead><tbody>' +
+        top.map(function(l, i) { return '<tr><td>' + (i + 1) + '</td><td><strong>' + l.label + '</strong></td><td>' + Math.round(l.head) + '</td><td>' + Math.round(l.resp) + '%</td><td><span class="score-pill ' + scoreClass(l.avg) + '">' + fmt2(l.avg) + '</span></td><td>' + l.healthyMonths + ' of ' + l.monthsWithData + '</td></tr>'; }).join('') +
+        '</tbody></table></div>'
+      : '<div class="empty-state">No leader meets the eligibility rules yet for this period.</div>';
+    ins.innerHTML = '';
+    return;
+  }
+  var L = model.leaders.filter(function(l) { return l.key === leaderSelectedKey; })[0];
+  var rank = eligibleLeaders.indexOf(L) + 1;
+  var tiles = [
+    ['Period average', fmt2(L.avg)],
+    ['Rank', L.eligible ? '#' + rank + ' of ' + eligibleLeaders.length : 'Not eligible'],
+    ['Team size', Math.round(L.head)],
+    ['Response', Math.round(L.resp) + '%'],
+    ['Healthy months', L.healthyMonths + ' of ' + L.monthsWithData],
+    ['Change', signed1(L.change)]
+  ];
+  var html = '<div class="leader-tiles">' + tiles.map(function(t) { return '<div class="leader-tile"><span>' + t[0] + '</span><b>' + t[1] + '</b></div>'; }).join('') + '</div>';
+  html += lineChartSvg(L.points, months) + monthChipsHtml(L.points);
+  view.innerHTML = html;
+
+  var txt = '<div class="insight-label">CHRO read</div><strong>' + L.label + '</strong> averages ' + fmt2(L.avg) + ' across ' + L.monthsWithData + ' month(s) with data, ' + L.healthyMonths + ' of them in the Healthy band (7.5+). ';
+  if (L.change !== null) txt += 'The team score has ' + (L.change > 0.2 ? 'risen' : L.change < -0.2 ? 'fallen' : 'held steady') + ' (' + signed1(L.change) + ' first to latest month). ';
+  txt += L.eligible ? 'Ranks #' + rank + ' of ' + eligibleLeaders.length + ' eligible leaders. ' : 'Not yet eligible for ranking: ' + L.reasons.join('; ').toLowerCase() + '. ';
+  if (L.margin !== null) txt += 'Team-level margin is about ±' + fmt2(L.margin) + ', so small gaps between leaders should not be over-read. ';
+  if (L.topDept) txt += 'Team sits mainly in ' + L.topDept + (L.topLoc ? ' (' + L.topLoc + ')' : '') + '.';
+  ins.innerHTML = txt;
 }
 
 function renderAll(data, prev, roster, month, trendSeries) {
@@ -1567,7 +1899,8 @@ function renderAll(data, prev, roster, month, trendSeries) {
 
   var dashById = {}, dashByName = {};
   (data.employees || []).forEach(function(e) {
-    if (e.id) dashById[normalizeId(e.id)] = e;
+    var rid0 = e.id || e.employeeId;
+    if (rid0) dashById[normalizeId(rid0)] = e;
     if (e.name) dashByName[normalizeName(e.name)] = e;
   });
 
@@ -1585,7 +1918,7 @@ function renderAll(data, prev, roster, month, trendSeries) {
     return Object.assign({}, e, {
       name: e.name || r.name,
       department: e.department || r.department,
-      id: e.id || r.id,
+      id: e.id || e.employeeId || r.id,
       manager: r.manager || null,
       location: r.location || null,
       selfAvg: deriveSelfAvg(e),
@@ -1606,11 +1939,13 @@ function renderAll(data, prev, roster, month, trendSeries) {
   var unmatchedInactiveStatus = [];
   (data.employees || []).forEach(function(e) {
     if (matchedDash.indexOf(e) !== -1) return;
-    var rInfo = (e.id && rosterById[normalizeId(e.id)]) || rosterByName[normalizeName(e.name)] || null;
+    var rid1 = e.id || e.employeeId;
+    var rInfo = (rid1 && rosterById[normalizeId(rid1)]) || rosterByName[normalizeName(e.name)] || null;
     var label = e.name || (e.id ? ('ID ' + e.id + ', no name on the record') : '(record with no name and no ID)');
     if (rInfo) { unmatchedInactiveStatus.push(label); }
     else { unmatchedNoRosterMatch.push(label); }
     currentEmployees.push(Object.assign({}, e, {
+      id: e.id || e.employeeId,
       manager: (rInfo && rInfo.manager) || null,
       location: (rInfo && rInfo.location) || null,
       selfAvg: deriveSelfAvg(e),
@@ -1635,7 +1970,7 @@ function renderAll(data, prev, roster, month, trendSeries) {
   renderOverallHealth(enrichedData);
   renderMonthlyTrend(trendSeries);
   renderInsightTrend(trendSeries);
-  renderDeptLeaderboard(trendSeries);
+  renderAwardSection(trendSeries, roster, month);
   renderDeptBars(enrichedData);
   renderInsightDeptPulse(enrichedData);
   renderDivergence(enrichedData);
@@ -1699,6 +2034,9 @@ populateMonthSelect(6);
   });
 })();
 document.getElementById('monthSelect').addEventListener('change', function() { loadAll(this.value); });
+document.getElementById('awardPeriod').addEventListener('change', refreshAward);
+document.getElementById('awardTrack').addEventListener('change', function() { if (awardCtx.model) renderAwardPanels(); });
+document.getElementById('leaderSelect').addEventListener('change', function() { leaderSelectedKey = this.value; renderLeaderPanel(); });
 ['filterName', 'filterDept', 'filterManager', 'filterLocation', 'filterScoreBand', 'filterRiskOnly', 'filterTeamPending', 'filterManagerPending'].forEach(function(id) {
   var el = document.getElementById(id);
   el.addEventListener(id === 'filterName' ? 'input' : 'change', applyFilters);
