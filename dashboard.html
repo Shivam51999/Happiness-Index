@@ -630,7 +630,7 @@ function selfReportAvg(selfRow) {
   var dims = [
     Number(selfRow.Workload_Score), Number(selfRow.Manager_Support_Score),
     Number(selfRow.Growth_Score), Number(selfRow.Recognition_Score),
-    Number(selfRow.Work_Environment_Score), Number(selfRow.Compensation_Fairness_Score)
+    Number(selfRow.Work_Environment_Score)
   ];
   var avg = dims.reduce(function(a, b) { return a + b; }, 0) / dims.length;
   return Math.round(avg * 10) / 10;
@@ -762,8 +762,7 @@ var DIMENSION_LABELS = {
   Manager_Support_Score: 'Manager Support',
   Growth_Score: 'Growth',
   Recognition_Score: 'Recognition',
-  Work_Environment_Score: 'Work Environment',
-  Compensation_Fairness_Score: 'Compensation Fairness'
+  Work_Environment_Score: 'Work Environment'
 };
 
 function renderDivergence(data) {
@@ -929,11 +928,6 @@ function renderFocusInsights(data) {
   var weakestDim = dimAverages.length ? dimAverages.slice().sort(function(a, b) { return a.avg - b.avg; })[0] : null;
   var strongestDim = dimAverages.length ? dimAverages.slice().sort(function(a, b) { return b.avg - a.avg; })[0] : null;
 
-  var compValues = data.employees.filter(function(e) { return e.selfReport; })
-    .map(function(e) { return Number(e.selfReport.Compensation_Fairness_Score); })
-    .filter(function(v) { return !isNaN(v); });
-  var compTally = computeBandTally(compValues);
-
   var deptsWithScore = data.departmentSummary.filter(function(d) { return d.avgScore !== null && d.avgScore !== undefined; });
   var weakestDept = deptsWithScore.length ? deptsWithScore.slice().sort(function(a, b) { return a.avgScore - b.avgScore; })[0] : null;
 
@@ -965,13 +959,6 @@ function renderFocusInsights(data) {
   execEl.innerHTML = execHtml;
 
   var items = [];
-
-  items.push({
-    icon: compTally.total ? (compTally.lowPct >= 30 ? '🔴' : ((compTally.midPct + compTally.lowPct) >= 30 ? '🟡' : '🟢')) : '⚪',
-    text: compTally.total
-      ? '<strong>' + compTally.highPct + '%</strong> of respondents (' + compTally.high + ' of ' + compTally.total + ') are happy with <strong>Compensation Fairness</strong> (Healthy band, 7.5+ rating).'
-      : 'No Compensation Fairness ratings submitted yet this month.'
-  });
 
   if (weakestDim) {
     items.push({
