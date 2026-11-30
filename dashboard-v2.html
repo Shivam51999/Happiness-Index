@@ -209,17 +209,27 @@
   .chip.warn { background: var(--amber-l); color: var(--amber); }
   .podium-score { margin-left: auto; text-align: right; flex: none; }
   .podium-score b { font-family: 'Source Serif 4', Georgia, serif; font-size: 44px; line-height: 1; color: var(--green); letter-spacing: -.02em; }
-  .podium-score span { display: block; font-size: 10.5px; color: var(--text-soft); margin-top: 2px; }
+  .podium-score em { font-style: normal; font-size: 19px; font-weight: 600; color: var(--text-soft); margin-left: 3px; }
   .kv-row { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 6px; font-size: 12px; color: var(--text-soft); }
   .kv-row b { color: var(--ink); }
   .month-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .month-chip { text-align: center; min-width: 54px; padding: 5px 8px; border-radius: 8px; background: #FAF8F2; border: 1px solid var(--line); font-size: 10.5px; color: var(--text-soft); }
   .month-chip b { display: block; font-size: 15px; }
+  .combo { position: relative; min-width: 230px; }
+  .combo-input { width: 100%; padding-right: 28px; }
+  .combo-clear { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; font-size: 16px; line-height: 1; color: var(--text-soft); cursor: pointer; padding: 2px 4px; display: none; }
+  .combo-clear:hover { color: var(--red); }
+  .combo-list { display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 280px; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 18px 36px -16px rgba(20,33,61,.4); z-index: 30; padding: 4px; }
+  .combo-item { padding: 8px 10px; font-size: 13px; border-radius: 7px; cursor: pointer; color: var(--text); }
+  .combo-item small { color: var(--text-soft); margin-left: 6px; font-size: 11px; }
+  .combo-item:hover, .combo-item.sel { background: var(--green-l); }
+  .combo-empty { padding: 10px; font-size: 12.5px; color: var(--text-soft); }
+  .stand-table tr.click { cursor: pointer; }
+  .stand-table tr.click:hover td { background: #FBF9F3; }
   .scroll-x { overflow-x: auto; }
   .stand-table td, .stand-table th { white-space: nowrap; }
   .stand-table td.m { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
   .stand-table th.m { text-align: center; }
-  .stand-table tr.inelig td { color: var(--text-soft); }
   .stand-table tr.top td { background: #FFFCF0; }
   .leader-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 6px 0 14px; }
   .leader-tile { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #FAF8F2; }
@@ -330,10 +340,11 @@
     <div class="award-head">
       <div>
         <h3>Leader-wise Happiness Tracker</h3>
-        <p class="card-sub">Pick any HOD or site manager to see their team's monthly rating since the start of the period, same view as the org level. Uses the period chosen in the award card above.</p>
+        <p class="card-sub">Every manager who rates a team is listed. Type a name to search, or narrow by department (one department can have several managers). Shows the monthly rating of the people each manager rates, for the period chosen in the award card above.</p>
       </div>
       <div class="award-controls">
-        <select class="filter-select" id="leaderSelect"><option value="">Select a leader</option></select>
+        <div class="combo" id="deptCombo"></div>
+        <div class="combo" id="leaderCombo"></div>
       </div>
     </div>
     <div id="leaderView"></div>
@@ -1520,7 +1531,6 @@ function renderInsightTrend(trendSeries) {
 var AWARD_FIRST_MONTH = '2026-06';      // first month counted in the inaugural cycle
 var AWARD_INAUGURAL_END = '2026-12';    // inaugural cycle runs to here, then every quarter
 var AWARD_MIN_RESPONSE_PCT = 70;        // eligibility: average response rate
-var AWARD_MIN_TEAM = 3;                 // eligibility: average team size
 var AWARD_MIN_MONTHS = 2;               // eligibility: months with data
 var HERO_MIN_RESPONDERS = 3;
 var ENGINEERING_REGEX = /engineer/i;    // department names matching this are split by location
@@ -1528,6 +1538,8 @@ var ENGINEERING_REGEX = /engineer/i;    // department names matching this are sp
 var awardCtx = { trendSeries: [], roster: [], month: null, token: 0, model: null, months: [] };
 var awardMonthCache = {};
 var leaderSelectedKey = '';
+var leaderDeptFilter = '';
+var leaderCombo = null, deptCombo = null;
 
 function teamKeyFor(dept, loc) {
   var isEng = ENGINEERING_REGEX.test(dept || '');
@@ -1610,16 +1622,19 @@ function buildAwardModel(months, monthMap, roster) {
       if (!active && score === null) return;
       var rid = e.employeeId || e.id;
       var info = (rid && rById[normalizeId(rid)]) || rByName[normalizeName(e.name)] || {};
-      var mgr = String(e.manager || info.manager || '').trim() || null;
+      var rater = (e.managerInput && String(e.managerInput.Manager_Name || '').trim()) || null;
+      var mgr = rater || String(e.manager || info.manager || '').trim() || null;
       var loc = info.location || null;
       var dept = e.department || '(No department)';
       var pid = rid ? normalizeId(rid) : normalizeName(e.name);
       var t = teamKeyFor(dept, loc);
       add(touch(ents, t.key, t.label, t.type), m, pid, score, mgr, dept, loc);
-      if (mgr) add(touch(leads, normalizeName(mgr), mgr, 'leader'), m, pid, score, mgr, dept, loc);
+      // Leaders are the people who actually rate (Manager_Name on the manager
+      // input), not the roster's reporting line, so every rater is listed.
+      if (rater) add(touch(leads, normalizeName(rater), rater, 'leader'), m, pid, score, rater, dept, loc);
     });
   });
-  function stat(entry) {
+  function stat(entry, isLeader) {
     var points = months.map(function(m) {
       var bm = entry.byMonth[m];
       if (!bm || !bm.scores.length) return { month: m, score: null, n: 0, head: bm ? bm.head : 0 };
@@ -1642,12 +1657,11 @@ function buildAwardModel(months, monthMap, roster) {
       change: valid.length >= 2 ? valid[valid.length - 1].score - valid[0].score : null,
       nPeople: personMeans.length,
       margin: personMeans.length > 1 ? 1.96 * sdP / Math.sqrt(personMeans.length) : null,
-      principalMgr: topKey(entry.mgrCount), topDept: topKey(entry.deptCount), topLoc: topKey(entry.locCount),
+      principalMgr: topKey(entry.mgrCount), topDept: topKey(entry.deptCount), topLoc: topKey(entry.locCount), deptCountRaw: entry.deptCount,
       reasons: []
     };
     if (st.monthsWithData < AWARD_MIN_MONTHS) st.reasons.push('Fewer than ' + AWARD_MIN_MONTHS + ' months of data');
-    if (st.resp < AWARD_MIN_RESPONSE_PCT) st.reasons.push('Response ' + Math.round(st.resp) + '% (needs ' + AWARD_MIN_RESPONSE_PCT + '%)');
-    if (st.head < AWARD_MIN_TEAM) st.reasons.push('Team under ' + AWARD_MIN_TEAM + ' people');
+    if (!isLeader && st.resp < AWARD_MIN_RESPONSE_PCT) st.reasons.push('Response ' + Math.round(st.resp) + '% (needs ' + AWARD_MIN_RESPONSE_PCT + '%)');
     st.eligible = st.reasons.length === 0;
     return st;
   }
@@ -1660,8 +1674,8 @@ function buildAwardModel(months, monthMap, roster) {
   }
   return {
     months: months,
-    teams: rank(Object.keys(ents).map(function(k) { return stat(ents[k]); })),
-    leaders: rank(Object.keys(leads).map(function(k) { return stat(leads[k]); }))
+    teams: rank(Object.keys(ents).map(function(k) { return stat(ents[k], false); })),
+    leaders: rank(Object.keys(leads).map(function(k) { return stat(leads[k], true); }))
   };
 }
 
@@ -1698,7 +1712,7 @@ function lineChartSvg(points, months) {
 
 function monthChipsHtml(points) {
   return '<div class="month-chips">' + points.map(function(p) {
-    return '<div class="month-chip">' + shortMonthLabel(p.month) + '<b style="color:' + (p.score === null ? 'var(--text-soft)' : barColor(p.score)) + '">' + (p.score === null ? '—' : round1(p.score)) + '</b>' + (p.score === null ? 'no data' : p.n + '/' + p.head) + '</div>';
+    return '<div class="month-chip">' + shortMonthLabel(p.month) + '<b style="color:' + (p.score === null ? 'var(--text-soft)' : barColor(p.score)) + '">' + (p.score === null ? '—' : round1(p.score)) + '</b>' + (p.score === null ? 'no data' : '') + '</div>';
   }).join('') + '</div>';
 }
 
@@ -1762,7 +1776,7 @@ function renderAwardPanels() {
 
   document.getElementById('awardRules').innerHTML =
     '<b>How it is judged.</b> Score = average of the monthly team ratings across ' + periodLabel + ' (each month: 60% self-report + 40% manager view, 5 questions). ' +
-    'Eligible teams need <b>' + AWARD_MIN_RESPONSE_PCT + '%+ average response</b>, <b>' + AWARD_MIN_TEAM + '+ people</b> and <b>' + AWARD_MIN_MONTHS + '+ months</b> of data, so small or low-participation teams cannot win on thin evidence. ' +
+    'To be considered, a team needs <b>' + AWARD_MIN_RESPONSE_PCT + '%+ average response</b> and <b>' + AWARD_MIN_MONTHS + '+ months</b> of data, so low-participation teams cannot win on thin evidence. ' +
     'Ties are broken by consistency (lower month-to-month swing). Directors are excluded. Each Engineering location is its own team.';
 
   var podium = '';
@@ -1770,12 +1784,10 @@ function renderAwardPanels() {
     podium = '<div class="empty-state">No team meets the eligibility rules yet for this period and view.</div>';
   } else {
     podium = '<div class="podium">' + top2.map(function(t, i) {
-      var chip = '<span class="chip ' + (t.type === 'site' ? 'site' : '') + '">' + (t.type === 'site' ? 'Engineering site' : 'Department') + '</span>';
-      var gaps = t.monthsWithData < months.length ? '<span class="chip warn">' + t.monthsWithData + ' of ' + months.length + ' months</span>' : '';
       return '<div class="podium-card ' + (i === 1 ? 'rank2' : '') + '">' +
         '<div class="podium-top"><div class="medal">' + (i + 1) + '</div>' +
-        '<div><div class="podium-name">' + t.label + '</div><div style="margin-top:4px;">' + chip + gaps + '</div></div>' +
-        '<div class="podium-score"><b>' + fmt2(t.avg) + '</b><span>period average /10</span></div></div>' +
+        '<div class="podium-name">' + t.label + '</div>' +
+        '<div class="podium-score"><b>' + fmt2(t.avg) + '</b><em>/10</em></div></div>' +
         '<div class="kv-row"><span>Main manager <b>' + (t.principalMgr || '—') + '</b></span><span>Team size <b>' + Math.round(t.head) + '</b></span><span>Response <b>' + Math.round(t.resp) + '%</b></span>' +
         '<span>Healthy months <b>' + t.healthyMonths + ' of ' + t.monthsWithData + '</b></span><span>Swing <b>±' + fmt2(t.sd) + '</b></span><span>Change <b>' + signed1(t.change) + '</b></span></div>' +
         lineChartSvg(t.points, months) + monthChipsHtml(t.points) + '</div>';
@@ -1783,18 +1795,15 @@ function renderAwardPanels() {
   }
   document.getElementById('awardPodium').innerHTML = podium;
 
-  var rankedEligible = {};
-  eligible.forEach(function(t, i) { rankedEligible[t.key] = i + 1; });
-  var head = '<table class="stand-table"><thead><tr><th>#</th><th>Team</th><th>Type</th><th>Size</th><th>Resp.</th>';
+  var podiumKeys = {};
+  top2.forEach(function(t) { podiumKeys[t.key] = true; });
+  var head = '<table class="stand-table"><thead><tr><th>#</th><th>Team</th><th>Size</th><th>Resp.</th>';
   months.forEach(function(m) { head += '<th class="m">' + shortMonthLabel(m) + '</th>'; });
-  head += '<th>Average</th><th>± margin</th><th>Status</th></tr></thead><tbody>';
-  var body = teams.map(function(t) {
-    var r = rankedEligible[t.key];
-    var cls = r && r <= 2 ? 'top' : (t.eligible ? '' : 'inelig');
-    var row = '<tr class="' + cls + '"><td>' + (r || '—') + '</td><td><strong>' + t.label + '</strong></td><td>' + (t.type === 'site' ? 'Eng. site' : 'Department') + '</td><td>' + Math.round(t.head) + '</td><td>' + Math.round(t.resp) + '%</td>';
+  head += '<th>Average</th><th>± margin</th></tr></thead><tbody>';
+  var body = teams.map(function(t, idx) {
+    var row = '<tr class="' + (podiumKeys[t.key] ? 'top' : '') + '"><td>' + (idx + 1) + '</td><td><strong>' + t.label + '</strong></td><td>' + Math.round(t.head) + '</td><td>' + Math.round(t.resp) + '%</td>';
     t.points.forEach(function(p) { row += '<td class="m" style="color:' + (p.score === null ? 'var(--text-soft)' : barColor(p.score)) + '">' + (p.score === null ? '—' : round1(p.score)) + '</td>'; });
-    row += '<td><span class="score-pill ' + scoreClass(t.avg) + '">' + fmt2(t.avg) + '</span></td><td>' + (t.margin === null ? '—' : '±' + fmt2(t.margin)) + '</td>';
-    row += '<td>' + (t.eligible ? (r && r <= 2 ? '<span class="chip">Podium</span>' : 'Eligible') : '<span style="font-size:11px;">' + t.reasons.join('; ') + '</span>') + '</td></tr>';
+    row += '<td><span class="score-pill ' + scoreClass(t.avg) + '">' + fmt2(t.avg) + '</span></td><td>' + (t.margin === null ? '—' : '±' + fmt2(t.margin)) + '</td></tr>';
     return row;
   }).join('');
   document.getElementById('awardStandings').innerHTML = teams.length ? head + body + '</tbody></table>' : '';
@@ -1804,18 +1813,22 @@ function renderAwardPanels() {
   if (!teams.length) {
     txt += 'No ratings found for this period yet.';
   } else if (eligible.length < 2) {
-    txt += 'Fewer than two teams meet the eligibility rules so far, so no podium is declared yet. ' + (teams.length - eligible.length) + ' team(s) are held back mainly on response rate or team size; improving participation is the fastest way to widen the contest.';
+    txt += 'Fewer than two teams meet the eligibility rules so far, so no podium is declared yet. ' + (teams.length - eligible.length) + ' team(s) are held back mainly on response rate or months of data; improving participation is the fastest way to widen the contest.';
   } else {
-    var a = eligible[0], b = eligible[1];
-    var gap = a.avg - b.avg;
-    var combMargin = (a.margin !== null && b.margin !== null) ? Math.sqrt(a.margin * a.margin + b.margin * b.margin) : null;
-    txt += '<strong>' + a.label + '</strong> leads at ' + fmt2(a.avg) + ', ahead of <strong>' + b.label + '</strong> at ' + fmt2(b.avg) + ' (gap ' + fmt2(gap) + '). ';
+    var a1 = eligible[0], b1 = eligible[1];
+    var gap = a1.avg - b1.avg;
+    var combMargin = (a1.margin !== null && b1.margin !== null) ? Math.sqrt(a1.margin * a1.margin + b1.margin * b1.margin) : null;
+    txt += '<strong>' + a1.label + '</strong> leads at ' + fmt2(a1.avg) + ', ahead of <strong>' + b1.label + '</strong> at ' + fmt2(b1.avg) + ' (gap ' + fmt2(gap) + '). ';
     if (combMargin !== null && gap < combMargin) {
-      txt += 'With team sizes this small the gap sits inside the statistical margin (about ±' + fmt2(combMargin) + '), so treat first and second as effectively level and consider joint recognition. ';
+      txt += 'The gap sits inside the statistical margin (about ±' + fmt2(combMargin) + '), so treat first and second as effectively level and consider joint recognition. ';
     } else {
       txt += 'The lead is wider than the statistical margin, so the ranking is defensible. ';
     }
-    var higherButOut = teams.filter(function(t) { return !t.eligible && t.avg > a.avg; });
+    var thin = top2.filter(function(t) { return t.nPeople < 3; });
+    if (thin.length) {
+      txt += 'Caution: ' + thin.map(function(t) { return t.label; }).join(' and ') + ' ' + (thin.length > 1 ? 'have' : 'has') + ' very few people, so the score rests on only a handful of ratings. ';
+    }
+    var higherButOut = teams.filter(function(t) { return !t.eligible && t.avg > a1.avg; });
     if (higherButOut.length) {
       txt += 'Note: ' + higherButOut.slice(0, 3).map(function(t) { return t.label + ' (' + fmt2(t.avg) + ', ' + t.reasons[0].toLowerCase() + ')'; }).join('; ') + ' scored higher but ' + (higherButOut.length > 1 ? 'are' : 'is') + ' not eligible. ';
     }
@@ -1831,47 +1844,114 @@ function renderAwardPanels() {
   document.getElementById('insightAward').innerHTML = txt;
 }
 
+// ── Searchable dropdown (type to filter) ──
+function comboEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function createCombo(rootId, placeholder, onPick) {
+  var root = document.getElementById(rootId);
+  root.innerHTML = '<input type="text" class="filter-select combo-input" autocomplete="off" placeholder="' + comboEsc(placeholder) + '"><button type="button" class="combo-clear" title="Clear">×</button><div class="combo-list"></div>';
+  var input = root.querySelector('input'), list = root.querySelector('.combo-list'), clr = root.querySelector('.combo-clear');
+  var state = { options: [], value: '' };
+  function labelOf(v) { var o = state.options.filter(function(x) { return x.value === v; })[0]; return o ? o.label : ''; }
+  function render(q) {
+    q = (q || '').trim().toLowerCase();
+    var items = state.options.filter(function(o) { return !q || (o.label + ' ' + (o.sub || '')).toLowerCase().indexOf(q) !== -1; }).slice(0, 300);
+    list.innerHTML = items.length ? items.map(function(o) {
+      return '<div class="combo-item' + (o.value === state.value ? ' sel' : '') + '" data-v="' + encodeURIComponent(o.value) + '">' + comboEsc(o.label) + (o.sub ? '<small>' + comboEsc(o.sub) + '</small>' : '') + '</div>';
+    }).join('') : '<div class="combo-empty">No match</div>';
+  }
+  function show() { list.style.display = 'block'; }
+  function hide() { list.style.display = 'none'; }
+  function sync() { input.value = labelOf(state.value); clr.style.display = state.value ? 'block' : 'none'; }
+  function pick(v) { state.value = v; sync(); hide(); input.blur(); onPick(v); }
+  input.addEventListener('focus', function() { input.select(); render(''); show(); });
+  input.addEventListener('input', function() { render(input.value); show(); });
+  input.addEventListener('blur', function() { hide(); sync(); });
+  list.addEventListener('mousedown', function(ev) {
+    var it = ev.target.closest('.combo-item');
+    if (!it) return;
+    ev.preventDefault();
+    pick(decodeURIComponent(it.getAttribute('data-v')));
+  });
+  clr.addEventListener('mousedown', function(ev) { ev.preventDefault(); pick(''); });
+  return {
+    setOptions: function(opts) {
+      state.options = opts;
+      if (state.value && !opts.some(function(o) { return o.value === state.value; })) state.value = '';
+      sync();
+    },
+    getValue: function() { return state.value; },
+    setValue: function(v) { state.value = v; sync(); }
+  };
+}
+function initLeaderCombos() {
+  deptCombo = createCombo('deptCombo', 'All departments (type to search)', function(v) {
+    leaderDeptFilter = v;
+    leaderSelectedKey = '';
+    renderLeaderPanel();
+  });
+  leaderCombo = createCombo('leaderCombo', 'Search a manager by name', function(v) {
+    leaderSelectedKey = v;
+    renderLeaderPanel();
+  });
+}
+
 function renderLeaderPanel() {
   var model = awardCtx.model, months = awardCtx.months;
-  var sel = document.getElementById('leaderSelect');
-  var opts = model.leaders.slice().sort(function(a, b) { return a.label.localeCompare(b.label); });
-  sel.innerHTML = '<option value="">Select a leader</option>' + opts.map(function(l) {
-    return '<option value="' + l.key + '">' + l.label + ' (' + Math.round(l.head) + ')</option>';
-  }).join('');
-  if (leaderSelectedKey && opts.some(function(l) { return l.key === leaderSelectedKey; })) sel.value = leaderSelectedKey;
-  else { leaderSelectedKey = ''; sel.value = ''; }
+  var deptSet = {};
+  model.leaders.forEach(function(l) { Object.keys(l.deptCountRaw || {}).forEach(function(d) { deptSet[d] = true; }); });
+  var deptOpts = Object.keys(deptSet).sort().map(function(d) { return { value: d, label: d }; });
+  deptCombo.setOptions(deptOpts);
+  if (leaderDeptFilter && !deptSet[leaderDeptFilter]) { leaderDeptFilter = ''; deptCombo.setValue(''); }
+
+  var inDept = function(l) { return !leaderDeptFilter || (l.deptCountRaw && l.deptCountRaw[leaderDeptFilter]); };
+  var scoped = model.leaders.filter(inDept);
+  var optList = scoped.slice().sort(function(a, b) { return a.label.localeCompare(b.label); })
+    .map(function(l) { return { value: l.key, label: l.label, sub: l.topDept || '' }; });
+  leaderCombo.setOptions(optList);
+  if (leaderSelectedKey && !scoped.some(function(l) { return l.key === leaderSelectedKey; })) leaderSelectedKey = '';
+  leaderCombo.setValue(leaderSelectedKey);
 
   var view = document.getElementById('leaderView'), ins = document.getElementById('insightLeader');
-  var eligibleLeaders = model.leaders.filter(function(l) { return l.eligible; });
+  var ranked = model.leaders.filter(function(l) { return l.eligible; });
+
   if (!leaderSelectedKey) {
-    var top = eligibleLeaders.slice(0, 8);
-    view.innerHTML = top.length
-      ? '<p class="card-sub" style="margin-bottom:8px;">Top eligible leaders this period (choose a name above for the full monthly view):</p><div class="scroll-x"><table class="stand-table"><thead><tr><th>#</th><th>Leader</th><th>Team</th><th>Resp.</th><th>Average</th><th>Healthy months</th></tr></thead><tbody>' +
-        top.map(function(l, i) { return '<tr><td>' + (i + 1) + '</td><td><strong>' + l.label + '</strong></td><td>' + Math.round(l.head) + '</td><td>' + Math.round(l.resp) + '%</td><td><span class="score-pill ' + scoreClass(l.avg) + '">' + fmt2(l.avg) + '</span></td><td>' + l.healthyMonths + ' of ' + l.monthsWithData + '</td></tr>'; }).join('') +
-        '</tbody></table></div>'
-      : '<div class="empty-state">No leader meets the eligibility rules yet for this period.</div>';
+    var rows = scoped.filter(function(l) { return l.eligible; });
+    if (!leaderDeptFilter) rows = rows.slice(0, 10);
+    var title = leaderDeptFilter
+      ? 'Managers rating ' + comboEsc(leaderDeptFilter) + ' (' + rows.length + '). Click a name for the full monthly view.'
+      : 'Top managers this period. Search a name above, or pick a department to compare its managers.';
+    view.innerHTML = rows.length
+      ? '<p class="card-sub" style="margin-bottom:8px;">' + title + '</p><div class="scroll-x"><table class="stand-table"><thead><tr><th>#</th><th>Manager</th><th>Department</th><th>People rated</th>' +
+        months.map(function(m) { return '<th class="m">' + shortMonthLabel(m) + '</th>'; }).join('') + '<th>Average</th></tr></thead><tbody>' +
+        rows.map(function(l, i) {
+          return '<tr class="click" data-key="' + encodeURIComponent(l.key) + '"><td>' + (i + 1) + '</td><td><strong>' + comboEsc(l.label) + '</strong></td><td>' + comboEsc(l.topDept || '—') + '</td><td>' + Math.round(l.head) + '</td>' +
+            l.points.map(function(p) { return '<td class="m" style="color:' + (p.score === null ? 'var(--text-soft)' : barColor(p.score)) + '">' + (p.score === null ? '—' : round1(p.score)) + '</td>'; }).join('') +
+            '<td><span class="score-pill ' + scoreClass(l.avg) + '">' + fmt2(l.avg) + '</span></td></tr>';
+        }).join('') + '</tbody></table></div>'
+      : '<div class="empty-state">No managers with ratings for this selection and period yet.</div>';
     ins.innerHTML = '';
     return;
   }
+
   var L = model.leaders.filter(function(l) { return l.key === leaderSelectedKey; })[0];
-  var rank = eligibleLeaders.indexOf(L) + 1;
+  var rank = ranked.indexOf(L) + 1;
   var tiles = [
     ['Period average', fmt2(L.avg)],
-    ['Rank', L.eligible ? '#' + rank + ' of ' + eligibleLeaders.length : 'Not eligible'],
-    ['Team size', Math.round(L.head)],
-    ['Response', Math.round(L.resp) + '%'],
+    ['Rank', L.eligible ? '#' + rank + ' of ' + ranked.length : '—'],
+    ['People rated', Math.round(L.head)],
     ['Healthy months', L.healthyMonths + ' of ' + L.monthsWithData],
     ['Change', signed1(L.change)]
   ];
   var html = '<div class="leader-tiles">' + tiles.map(function(t) { return '<div class="leader-tile"><span>' + t[0] + '</span><b>' + t[1] + '</b></div>'; }).join('') + '</div>';
-  html += lineChartSvg(L.points, months) + monthChipsHtml(L.points);
+  html += '<div style="max-width:720px;">' + lineChartSvg(L.points, months) + monthChipsHtml(L.points) + '</div>';
   view.innerHTML = html;
 
-  var txt = '<div class="insight-label">CHRO read</div><strong>' + L.label + '</strong> averages ' + fmt2(L.avg) + ' across ' + L.monthsWithData + ' month(s) with data, ' + L.healthyMonths + ' of them in the Healthy band (7.5+). ';
+  var txt = '<div class="insight-label">CHRO read</div><strong>' + comboEsc(L.label) + '</strong> averages ' + fmt2(L.avg) + ' across ' + L.monthsWithData + ' month(s) with ratings, ' + L.healthyMonths + ' of them in the Healthy band (7.5+). ';
   if (L.change !== null) txt += 'The team score has ' + (L.change > 0.2 ? 'risen' : L.change < -0.2 ? 'fallen' : 'held steady') + ' (' + signed1(L.change) + ' first to latest month). ';
-  txt += L.eligible ? 'Ranks #' + rank + ' of ' + eligibleLeaders.length + ' eligible leaders. ' : 'Not yet eligible for ranking: ' + L.reasons.join('; ').toLowerCase() + '. ';
-  if (L.margin !== null) txt += 'Team-level margin is about ±' + fmt2(L.margin) + ', so small gaps between leaders should not be over-read. ';
-  if (L.topDept) txt += 'Team sits mainly in ' + L.topDept + (L.topLoc ? ' (' + L.topLoc + ')' : '') + '.';
+  txt += L.eligible ? 'Ranks #' + rank + ' of ' + ranked.length + ' managers. ' : 'Only ' + L.monthsWithData + ' month of ratings so far, so no rank yet. ';
+  if (L.nPeople < 3) txt += 'Very few people are rated, so read this score with care. ';
+  else if (L.margin !== null) txt += 'Team-level margin is about ±' + fmt2(L.margin) + ', so small gaps between managers should not be over-read. ';
+  if (L.topDept) txt += 'Rates people mainly in ' + comboEsc(L.topDept) + (L.topLoc ? ' (' + comboEsc(L.topLoc) + ')' : '') + '.';
   ins.innerHTML = txt;
 }
 
@@ -2036,7 +2116,13 @@ populateMonthSelect(6);
 document.getElementById('monthSelect').addEventListener('change', function() { loadAll(this.value); });
 document.getElementById('awardPeriod').addEventListener('change', refreshAward);
 document.getElementById('awardTrack').addEventListener('change', function() { if (awardCtx.model) renderAwardPanels(); });
-document.getElementById('leaderSelect').addEventListener('change', function() { leaderSelectedKey = this.value; renderLeaderPanel(); });
+initLeaderCombos();
+document.getElementById('leaderView').addEventListener('click', function(ev) {
+  var tr = ev.target.closest('tr[data-key]');
+  if (!tr) return;
+  leaderSelectedKey = decodeURIComponent(tr.getAttribute('data-key'));
+  renderLeaderPanel();
+});
 ['filterName', 'filterDept', 'filterManager', 'filterLocation', 'filterScoreBand', 'filterRiskOnly', 'filterTeamPending', 'filterManagerPending'].forEach(function(id) {
   var el = document.getElementById(id);
   el.addEventListener(id === 'filterName' ? 'input' : 'change', applyFilters);
