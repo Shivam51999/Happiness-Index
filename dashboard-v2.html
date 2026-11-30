@@ -193,6 +193,24 @@
   .tone-neutral { background: #F0EEE6; color: var(--text-soft); }
   .scroll-box { max-height: 420px; overflow-y: auto; }
 
+  /* ── Insights & Actions ── */
+  .ins-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 16px; border-bottom: 1px solid var(--line); }
+  .ins-tabs button { font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--text-soft); background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 12px; cursor: pointer; margin-bottom: -1px; }
+  .ins-tabs button:hover { color: var(--ink); }
+  .ins-tabs button.on { color: var(--ink); border-bottom-color: var(--amber); }
+  .ins-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 4px 0 16px; }
+  .ins-kpi { background: #FBF9F3; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .ins-kpi b { display: block; font-family: 'Source Serif 4', Georgia, serif; font-size: 30px; line-height: 1.1; color: var(--green); }
+  .ins-kpi span { font-size: 11.5px; color: var(--text-soft); }
+  .ins-h { margin: 20px 0 6px; font-size: 14px; color: var(--ink); }
+  .ins-lead { font-size: 12.5px; color: var(--text-soft); line-height: 1.55; margin: 0 0 12px; }
+  .ins-sub { font-size: 11px; color: var(--text-soft); font-weight: 400; }
+  .ins-note { font-size: 11.5px; color: var(--text-soft); white-space: normal !important; min-width: 200px; max-width: 360px; }
+  .ins-foot { font-size: 11px; color: var(--text-soft); margin-top: 12px; }
+  .ins-step { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ins-arrow { color: var(--text-soft); margin: 0 3px; }
+  .ins-done td { opacity: .5; }
+
   .award-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
   .award-controls { display: flex; gap: 8px; flex-wrap: wrap; }
   .award-rules { font-size: 11.5px; color: var(--text-soft); background: #FBF9F3; border: 1px dashed #D9D2BE; border-radius: 8px; padding: 9px 12px; margin: 4px 0 16px; line-height: 1.55; }
@@ -349,6 +367,23 @@
     </div>
     <div id="leaderView"></div>
     <div class="insight" id="insightLeader"></div>
+  </div>
+
+  <div class="card" id="insightsCard">
+    <div class="award-head">
+      <div>
+        <h3>Insights &amp; Actions</h3>
+        <p class="card-sub">Who has improved, where managers’ views differ from their teams, who may be about to leave, and who is repeatedly overloaded. Built from the same self-report and manager data, July onward.</p>
+      </div>
+      <button class="dl-btn" id="insightsExport">&#11015; Excel</button>
+    </div>
+    <div class="ins-tabs" id="insightsTabs">
+      <button data-tab="improve" class="on">Improvers &amp; Recoveries</button>
+      <button data-tab="gaps">Perception Gaps</button>
+      <button data-tab="watch">Silent-Leaver Watchlist</button>
+      <button data-tab="chronic">Chronic Flags</button>
+    </div>
+    <div id="insightsBody"><div class="empty-state">Loading insights…</div></div>
   </div>
 
   <div class="card">
@@ -708,8 +743,17 @@ function selfAvgFromReport(sr) {
   });
   return vals.length ? meanOf(vals) : null;
 }
+// A manager sometimes rates someone who has already left (score 1 with a note
+// such as "left the job"). That is not a satisfaction reading, so it is
+// ignored everywhere: it must not drag a team average down.
+var LEAVER_RE = /\b(left|leave us|resign(ed)?|not in our company|not under me|not a member of my team|no longer)\b/i;
+function isLeaverEntry(mi) {
+  if (!mi) return false;
+  var v = Number(mi.Perceived_Satisfaction_Score);
+  return !isNaN(v) && v <= 2 && LEAVER_RE.test(String(mi.Notes || ''));
+}
 function mgrScoreFromInput(mi) {
-  if (!mi || !hasVal(mi.Perceived_Satisfaction_Score)) return null;
+  if (!mi || !hasVal(mi.Perceived_Satisfaction_Score) || isLeaverEntry(mi)) return null;
   var v = Number(mi.Perceived_Satisfaction_Score);
   return isNaN(v) ? null : v;
 }
@@ -1106,42 +1150,48 @@ function renderTeamRemarks(data) {
 }
 
 // ── Filters ──
-function populateDeptFilter(employees) {
-  var sel = document.getElementById('filterDept');
-  var current = sel.value;
-  var depts = Array.from(new Set(employees.map(function(e) { return e.department; }))).sort();
-  sel.innerHTML = '<option value="">All Departments</option>' + depts.map(function(d) { return '<option value="' + d + '">' + d + '</option>'; }).join('');
-  sel.value = current;
+// ── Linked (cascading) filters ──
+// Department, Manager and Location narrow each other: every dropdown lists
+// only values that exist among the people matching the OTHER selections, with
+// a head-count beside each. Pick Engineering and the Manager list shows only
+// Engineering managers; pick a Manager first and the Department and Location
+// lists shrink to where that manager's people sit. A selection that no longer
+// fits is cleared automatically.
+function cascadeFilters(pool, dims) {
+  for (var iter = 0; iter < 4; iter++) {
+    var changed = false;
+    dims.forEach(function(d) {
+      var sel = document.getElementById(d.id);
+      var cur = sel.value;
+      var counts = {};
+      pool.forEach(function(e) {
+        var ok = dims.every(function(o) {
+          if (o === d) return true;
+          var v = document.getElementById(o.id).value;
+          return !v || e[o.field] === v;
+        });
+        if (ok && e[d.field]) counts[e[d.field]] = (counts[e[d.field]] || 0) + 1;
+      });
+      var keys = Object.keys(counts).sort();
+      sel.innerHTML = '<option value="">' + d.all + '</option>' + keys.map(function(k) {
+        var safe = String(k).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+        return '<option value="' + safe + '">' + safe + ' (' + counts[k] + ')</option>';
+      }).join('');
+      if (cur && counts[cur]) sel.value = cur;
+      else { sel.value = ''; if (cur) changed = true; }
+    });
+    if (!changed) break;
+  }
 }
-function populateManagerFilter(employees) {
-  var sel = document.getElementById('filterManager');
-  var current = sel.value;
-  var mgrs = Array.from(new Set(employees.map(function(e) { return e.manager; }).filter(Boolean))).sort();
-  sel.innerHTML = '<option value="">All Managers</option>' + mgrs.map(function(m) { return '<option value="' + m + '">' + m + '</option>'; }).join('');
-  sel.value = current;
-}
-function populateLocationFilter(employees) {
-  var sel = document.getElementById('filterLocation');
-  var current = sel.value;
-  var locs = Array.from(new Set(employees.map(function(e) { return e.location; }).filter(Boolean))).sort();
-  sel.innerHTML = '<option value="">All Locations</option>' + locs.map(function(l) { return '<option value="' + l + '">' + l + '</option>'; }).join('');
-  sel.value = current;
-}
+var TEAM_FILTER_DIMS = [
+  { id: 'filterDept', field: 'department', all: 'All Departments' },
+  { id: 'filterManager', field: 'manager', all: 'All Managers' },
+  { id: 'filterLocation', field: 'location', all: 'All Locations' }
+];
 
 // ── Pending Survey Breakdown (pivot-style) ──
-function populatePendingFilters(employees) {
-  var deptSel = document.getElementById('pendingFilterDept');
-  var mgrSel = document.getElementById('pendingFilterManager');
-  var locSel = document.getElementById('pendingFilterLocation');
-  var curDept = deptSel.value, curMgr = mgrSel.value, curLoc = locSel.value;
-  var depts = Array.from(new Set(employees.map(function(e) { return e.department; }).filter(Boolean))).sort();
-  var mgrs = Array.from(new Set(employees.map(function(e) { return e.manager; }).filter(Boolean))).sort();
-  var locs = Array.from(new Set(employees.map(function(e) { return e.location; }).filter(Boolean))).sort();
-  deptSel.innerHTML = '<option value="">All Departments</option>' + depts.map(function(d) { return '<option value="' + d + '">' + d + '</option>'; }).join('');
-  mgrSel.innerHTML = '<option value="">All Managers</option>' + mgrs.map(function(m) { return '<option value="' + m + '">' + m + '</option>'; }).join('');
-  locSel.innerHTML = '<option value="">All Locations</option>' + locs.map(function(l) { return '<option value="' + l + '">' + l + '</option>'; }).join('');
-  deptSel.value = curDept; mgrSel.value = curMgr; locSel.value = curLoc;
-}
+// Options for the three pending filters are built by cascadeFilters() inside renderPendingBreakdown().
+function populatePendingFilters() {}
 // Higher pending % is bad, so the color bands are deliberately inverted
 // from the usual score convention: 30%+ pending = red, 15-29% = amber,
 // under 15% = green. Reuses the existing score-pill classes for consistency.
@@ -1159,6 +1209,11 @@ function updatePendingFilterVisibility() {
 function renderPendingBreakdown() {
   updatePendingFilterVisibility();
   var groupBy = document.getElementById('pendingGroupBy').value;
+  cascadeFilters(currentEmployees.filter(function(e) { return !isExcludedFromCompletion(e); }), [
+    { id: 'pendingFilterDept', field: 'department', all: 'All Departments' },
+    { id: 'pendingFilterManager', field: 'manager', all: 'All Managers' },
+    { id: 'pendingFilterLocation', field: 'location', all: 'All Locations' }
+  ].filter(function(d) { return d.field !== groupBy; }));
   var fDept = document.getElementById('pendingFilterDept').value;
   var fMgr = document.getElementById('pendingFilterManager').value;
   var fLoc = document.getElementById('pendingFilterLocation').value;
@@ -1263,6 +1318,7 @@ function setupSortHeaders() {
 }
 
 function applyFilters() {
+  cascadeFilters(currentEmployees, TEAM_FILTER_DIMS);
   var f = getFilters();
   var filtered = currentEmployees.filter(function(e) {
     if (f.name) {
@@ -1763,6 +1819,7 @@ function refreshAward() {
     awardCtx.model = buildAwardModel(months, awardMonthCache, awardCtx.roster);
     renderAwardPanels();
     renderLeaderPanel();
+    if (typeof renderInsights === 'function') renderInsights();
   });
 }
 
@@ -2060,9 +2117,6 @@ function renderAll(data, prev, roster, month, trendSeries) {
   renderFocusTable(enrichedData);
   renderDimensionPies(enrichedData);
   renderInsightRatingDist(enrichedData);
-  populateDeptFilter(currentEmployees);
-  populateManagerFilter(currentEmployees);
-  populateLocationFilter(currentEmployees);
   populatePendingFilters(currentEmployees);
   renderPendingBreakdown();
   sortState = { field: null, dir: 1 };
@@ -2193,5 +2247,272 @@ function downloadRemarksExcel() {
 document.getElementById('dlIdeasBtn').addEventListener('click', downloadIdeasExcel);
 document.getElementById('dlRemarksBtn').addEventListener('click', downloadRemarksExcel);
 </script>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// Insights & Actions: improvers, perception gaps, watchlist, chronic flags
+// Reads the same monthly data as the rest of the page; nothing is stored
+// server-side. "Followed up" ticks are kept in this browser only.
+// ═══════════════════════════════════════════════════════════════
+var INS = { tab: 'improve', model: null, token: 0, exp: {} };
+var INS_LOW = 8;          // self-rating below this = "needs a conversation"
+var INS_FIRST_MONTH = '2026-07';
+
+function insEsc(t) { return String(t === null || t === undefined ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function insKey(e) {
+  var id = String(e.employeeId || e.id || '').trim().toUpperCase().replace(/^MLO/, 'ML0');
+  return id || ('N:' + normalizeName(e.name));
+}
+function insNum(v) { return hasVal(v) && !isNaN(Number(v)) ? Number(v) : null; }
+function insShort(m) { return monthLabel(m).replace(/\s*20(\d\d)/, " '$1"); }
+function insPill(v) { return v === null || v === undefined ? '<span class="score-pill score-na">—</span>' : '<span class="score-pill ' + scoreClass(v) + '">' + round1(v) + '</span>'; }
+
+function insBuild(months, cache) {
+  var people = {}, leaverEntries = 0;
+  months.forEach(function(m) {
+    var d = cache[m];
+    if (!d || d.error || !Array.isArray(d.employees)) return;
+    d.employees.forEach(function(e) {
+      if (isExcludedFromCompletion(e)) return;
+      var sr = e.selfReport, mi = e.managerInput;
+      if (!sr && !mi) return;
+      var k = insKey(e);
+      var p = people[k] || (people[k] = { key: k, name: e.name, dept: e.department, manager: '', rows: {}, left: false });
+      p.name = e.name || p.name; p.dept = e.department || p.dept;
+      var left = isLeaverEntry(mi);
+      if (left) leaverEntries++;
+      var self = selfAvgFromReport(sr);
+      var rater = mi ? String(mi.Manager_Name || '').trim() : '';
+      if (rater) p.manager = rater; else if (!p.manager && e.manager) p.manager = String(e.manager);
+      p.rows[m] = {
+        m: m, self: self !== null ? round1(self) : null,
+        mgr: left ? null : mgrScoreFromInput(mi), left: left,
+        ret: sr ? insNum(sr.Retention_Intent_Score) : null,
+        conf: mi ? insNum(mi.Retention_Confidence_Score) : null,
+        attr: mi ? isYesFlag(mi.Attrition_Risk_Flag) : false,
+        over: mi ? isYesFlag(mi.Overload_Flag) : false,
+        recog: mi ? isYesFlag(mi.Needs_Recognition_Flag) : false,
+        pers: mi ? isYesFlag(mi.Personal_Reasons_Flag) : false,
+        note: mi ? String(mi.Notes || '').replace(/\s+/g, ' ').trim() : '',
+        rater: rater
+      };
+      p.left = left;   // latest month wins
+    });
+  });
+  var list = Object.keys(people).map(function(k) { return people[k]; });
+  return { people: list.filter(function(p) { return !p.left; }), months: months, leaverEntries: leaverEntries, hasRet: list.some(function(p) { return Object.keys(p.rows).some(function(m) { return p.rows[m].ret !== null; }); }) };
+}
+
+function insSeries(p, months) { return months.map(function(m) { var r = p.rows[m]; return { m: m, v: r && r.self !== null ? r.self : null }; }); }
+function insTrail(p, months) {
+  var pts = insSeries(p, months).filter(function(x) { return x.v !== null; });
+  return pts.map(function(x) { return '<span class="ins-step ' + scoreClass(x.v) + '" title="' + monthLabel(x.m) + '">' + round1(x.v) + '</span>'; }).join('<span class="ins-arrow">›</span>');
+}
+
+// ── Improvers & Recoveries ────────────────────────────────────
+function insImprovers(model) {
+  var months = model.months, last = months[months.length - 1];
+  var out = [], flows = [];
+  model.people.forEach(function(p) {
+    var pts = insSeries(p, months).filter(function(x) { return x.v !== null; });
+    if (pts.length < 2) return;
+    var cur = pts[pts.length - 1];
+    if (cur.m < shiftMonth(last, -1)) return;           // must have responded in the last two cycles
+    var prior = pts.slice(0, -1).map(function(x) { return x.v; });
+    var low = Math.min.apply(null, prior), avg = meanOf(prior);
+    var kind = null, uplift = null;
+    if (low < INS_LOW && cur.v >= INS_LOW && cur.v >= low + 1) { kind = 'Recovered'; uplift = cur.v - low; }
+    else if (cur.v - avg >= 1) { kind = 'Rising'; uplift = cur.v - avg; }
+    var rr = p.rows[cur.m], retPrev = null;
+    Object.keys(p.rows).sort().forEach(function(m) { if (m < cur.m && p.rows[m].ret !== null) retPrev = retPrev === null ? p.rows[m].ret : Math.min(retPrev, p.rows[m].ret); });
+    var retWin = (retPrev !== null && retPrev <= 5 && rr.ret !== null && rr.ret >= 8);
+    if (kind || retWin) out.push({ p: p, kind: kind || 'Retention restored', uplift: uplift, cur: cur, low: low, retWin: retWin, retFrom: retPrev, retTo: rr.ret });
+  });
+  out.sort(function(a, b) { return (b.uplift || 0) - (a.uplift || 0); });
+  // month-to-month recovery flow: low last cycle -> healthy this cycle
+  for (var i = 1; i < months.length; i++) {
+    var a = months[i - 1], b = months[i], lowN = 0, back = 0, slipped = 0, healthyPrev = 0;
+    model.people.forEach(function(p) {
+      var x = p.rows[a], y = p.rows[b];
+      if (!x || !y || x.self === null || y.self === null) return;
+      if (x.self < INS_LOW) { lowN++; if (y.self >= INS_LOW) back++; } else { healthyPrev++; if (y.self < INS_LOW) slipped++; }
+    });
+    if (lowN + healthyPrev > 0) flows.push({ from: a, to: b, low: lowN, back: back, slipped: slipped, healthy: healthyPrev });
+  }
+  return { list: out, flows: flows };
+}
+function insRenderImprove(model) {
+  var r = insImprovers(model), last = model.months[model.months.length - 1];
+  var rec = r.list.filter(function(x) { return x.kind === 'Recovered'; }).length;
+  var rise = r.list.filter(function(x) { return x.kind === 'Rising'; }).length;
+  var ret = r.list.filter(function(x) { return x.retWin; }).length;
+  var tot = r.flows.reduce(function(a, f) { return { low: a.low + f.low, back: a.back + f.back }; }, { low: 0, back: 0 });
+  var rate = tot.low ? Math.round(tot.back / tot.low * 100) : null;
+  var upl = r.list.filter(function(x) { return x.kind === 'Recovered'; }).map(function(x) { return x.uplift; });
+  var h = '<div class="ins-kpis">' +
+    '<div class="ins-kpi"><b>' + rec + '</b><span>Recovered to healthy</span></div>' +
+    '<div class="ins-kpi"><b>' + rise + '</b><span>Rising (+1.0 or more)</span></div>' +
+    '<div class="ins-kpi"><b>' + ret + '</b><span>Retention intent restored</span></div>' +
+    '<div class="ins-kpi"><b>' + (rate === null ? '—' : rate + '%') + '</b><span>Of low raters bounced back, next cycle</span></div>' +
+    '<div class="ins-kpi"><b>' + (upl.length ? '+' + round1(meanOf(upl)) : '—') + '</b><span>Avg uplift of recovered</span></div></div>';
+  if (r.flows.length) {
+    h += '<div class="scroll-x"><table class="stand-table"><thead><tr><th>Cycle</th><th class="m">Rated below ' + INS_LOW + ' before</th><th class="m">Back to ' + INS_LOW + '+ now</th><th class="m">Recovery rate</th><th class="m">Healthy before, slipped below ' + INS_LOW + '</th></tr></thead><tbody>' +
+      r.flows.map(function(f) { return '<tr><td>' + insShort(f.from) + ' → ' + insShort(f.to) + '</td><td class="m">' + f.low + '</td><td class="m" style="color:var(--green)">' + f.back + '</td><td class="m">' + (f.low ? Math.round(f.back / f.low * 100) + '%' : '—') + '</td><td class="m" style="color:' + (f.slipped ? 'var(--red)' : 'var(--text-soft)') + '">' + f.slipped + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  }
+  var rows = r.list.map(function(x) {
+    var badge = x.kind === 'Recovered' ? 'badge-calibrated' : x.kind === 'Rising' ? 'badge-under' : 'badge-over';
+    var ex = x.retWin ? ' <span class="badge badge-calibrated" title="Retention intent was ' + x.retFrom + '/10, now ' + x.retTo + '/10">Wants to stay ↑</span>' : '';
+    return '<tr><td><strong>' + insEsc(x.p.name) + '</strong><div class="ins-sub">' + insEsc(x.p.dept || '') + '</div></td><td>' + insEsc(x.p.manager || '—') + '</td><td>' + insTrail(x.p, model.months) + '</td><td class="m">' + (x.uplift === null ? '—' : '<span style="color:var(--green);font-weight:700">+' + round1(x.uplift) + '</span>') + '</td><td><span class="badge ' + badge + '">' + x.kind + '</span>' + ex + '</td></tr>';
+  }).join('');
+  h += '<h4 class="ins-h">Employees who improved (' + r.list.length + ')</h4>' +
+    (rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Rated by</th><th>Self-rating by month</th><th class="m">Uplift</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No improvers yet. This appears once an employee has two or more months of ratings.</div>');
+  h += '<div class="insight"><div class="insight-label">How to use this</div>Uplift = latest self-rating minus the person\u2019s previous low (Recovered) or previous average (Rising). Recovery rate is the share of people who rated below ' + INS_LOW + ' in one cycle and are at ' + INS_LOW + ' or above the next. Use it as indicative evidence for your follow-up conversations, not proof: some people recover on their own, and high ratings overall mean small moves can look large.</div>';
+  INS.exp.improve = { name: 'improvers', note: 'Employees whose self-rating improved. Uplift = latest minus previous low (Recovered) or previous average (Rising).', headers: ['Employee', 'Department', 'Rated by', 'Self-rating by month', 'Uplift', 'Status'], rows: r.list.map(function(x) { return { 'Employee': x.p.name, 'Department': x.p.dept, 'Rated by': x.p.manager, 'Self-rating by month': insSeries(x.p, model.months).filter(function(s) { return s.v !== null; }).map(function(s) { return insShort(s.m) + ' ' + round1(s.v); }).join(' > '), 'Uplift': x.uplift === null ? '' : round1(x.uplift), 'Status': x.kind }; }) };
+  return h;
+}
+
+// ── Perception gaps ───────────────────────────────────────────
+function insGaps(model) {
+  var last = model.months[model.months.length - 1], from = shiftMonth(last, -1);
+  var byRater = {}, pairs = [];
+  model.people.forEach(function(p) {
+    Object.keys(p.rows).forEach(function(m) {
+      var r = p.rows[m];
+      if (r.self === null || r.mgr === null || !r.rater) return;
+      var b = byRater[r.rater] || (byRater[r.rater] = { rater: r.rater, gaps: [], mgr: [], blind: 0, n: 0 });
+      var g = r.mgr - r.self;
+      b.gaps.push(g); b.mgr.push(r.mgr); b.n++;
+      if (g >= 2.5) b.blind++;
+    });
+    var latest = Object.keys(p.rows).sort().filter(function(m) { return m >= from && p.rows[m].self !== null && p.rows[m].mgr !== null; }).pop();
+    if (latest) { var q = p.rows[latest]; pairs.push({ p: p, m: latest, self: q.self, mgr: q.mgr, gap: round1(q.mgr - q.self), note: q.note }); }
+  });
+  var raters = Object.keys(byRater).map(function(k) {
+    var b = byRater[k], sd = sdOf(b.mgr);
+    return { rater: k, n: b.n, mean: meanOf(b.gaps), abs: meanOf(b.gaps.map(Math.abs)), blind: b.blind, sd: sd, avgMgr: meanOf(b.mgr), flat: b.n >= 5 && sd !== null && sd < 0.35 && meanOf(b.mgr) >= 9.5 };
+  }).filter(function(x) { return x.n >= 4; }).sort(function(a, b) { return b.abs - a.abs; });
+  return { raters: raters, pos: pairs.filter(function(x) { return x.gap >= 2.5; }).sort(function(a, b) { return b.gap - a.gap; }), neg: pairs.filter(function(x) { return x.gap <= -2.5; }).sort(function(a, b) { return a.gap - b.gap; }), from: from, last: last };
+}
+function insRenderGaps(model) {
+  var g = insGaps(model);
+  var tb = g.raters.map(function(x) {
+    var tag = x.flat ? '<span class="badge badge-over" title="Same score for almost everyone">Uniform ratings</span>' : (x.abs >= 1.5 ? '<span class="badge badge-risk">Large gaps</span>' : '<span class="badge badge-calibrated">Well calibrated</span>');
+    return '<tr><td><strong>' + insEsc(x.rater) + '</strong></td><td class="m">' + x.n + '</td><td class="m">' + round1(x.avgMgr) + '</td><td class="m">' + (x.mean > 0 ? '+' : '') + round1(x.mean) + '</td><td class="m">' + round1(x.abs) + '</td><td class="m">' + x.blind + '</td><td class="m">' + (x.sd === null ? '—' : fmt2(x.sd)) + '</td><td>' + tag + '</td></tr>';
+  }).join('');
+  var h = '<p class="ins-lead">Compares what each manager <b>thinks</b> their people feel with what those people <b>actually rated</b>. A manager whose view tracks the team\u2019s is well calibrated; large gaps mean problems are being missed (or sentiment is being underrated).</p>' +
+    '<div class="scroll-x"><table class="stand-table"><thead><tr><th>Manager</th><th class="m">Pairs</th><th class="m">Avg rating given</th><th class="m">Avg gap (mgr − self)</th><th class="m">Avg size of gap</th><th class="m">Missed (+2.5)</th><th class="m">Spread (SD)</th><th>Read</th></tr></thead><tbody>' + (tb || '<tr><td colspan="8">Not enough paired ratings yet.</td></tr>') + '</tbody></table></div>';
+  function list(arr, title, sub) {
+    var rows = arr.map(function(x) { return '<tr><td><strong>' + insEsc(x.p.name) + '</strong><div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insShort(x.m) + '</div></td><td>' + insEsc(x.p.manager || '—') + '</td><td class="m">' + insPill(x.self) + '</td><td class="m">' + insPill(x.mgr) + '</td><td class="m"><b>' + (x.gap > 0 ? '+' : '') + x.gap + '</b></td><td class="ins-note">' + insEsc(x.note.slice(0, 120)) + '</td></tr>'; }).join('');
+    return '<h4 class="ins-h">' + title + ' (' + arr.length + ')</h4><p class="ins-lead">' + sub + '</p>' + (rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Manager</th><th class="m">Own rating</th><th class="m">Manager\u2019s view</th><th class="m">Gap</th><th>Manager note</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">None in the last two cycles.</div>');
+  }
+  h += list(g.pos, 'Manager more positive than the employee', 'Likely blind spots: the employee is less happy than their manager believes. Best candidates for a quiet one-to-one.');
+  h += list(g.neg, 'Manager more negative than the employee', 'The employee is happier than the manager assumes, or the manager is being harsh. Worth checking before it affects a review.');
+  INS.exp.gaps = { name: 'perception-gaps', note: 'Manager view minus employee own rating, latest two cycles. Gap of +2.5 or more = manager more positive than employee.', headers: ['Employee', 'Department', 'Manager', 'Month', 'Own rating', 'Manager view', 'Gap'], rows: g.pos.concat(g.neg).map(function(x) { return { 'Employee': x.p.name, 'Department': x.p.dept, 'Manager': x.p.manager, 'Month': x.m, 'Own rating': x.self, 'Manager view': x.mgr, 'Gap': x.gap }; }) };
+  return h;
+}
+
+// ── Silent-leaver watchlist ───────────────────────────────────
+function insFollowKey(p, m) { return 'mgl_follow_' + p.key + '_' + m; }
+function insFollowed(p, m) { try { return localStorage.getItem(insFollowKey(p, m)) === '1'; } catch (e) { return false; } }
+function insWatch(model) {
+  var last = model.months[model.months.length - 1], from = shiftMonth(last, -1), out = [];
+  model.people.forEach(function(p) {
+    var ms = Object.keys(p.rows).sort(), cur = ms.filter(function(m) { return m >= from; }).pop();
+    if (!cur) return;
+    var r = p.rows[cur], prevMs = ms.filter(function(m) { return m < cur; }), prev = prevMs.length ? p.rows[prevMs[prevMs.length - 1]] : null;
+    var sig = [], pts = 0, silent = false;
+    if (r.ret !== null && r.ret <= 5) { sig.push('Retention intent ' + r.ret + '/10'); pts += r.ret <= 3 ? 4 : 3; if (!r.attr) silent = true; if (prev && prev.ret !== null && prev.ret <= 5) { sig.push('Low for 2 cycles'); pts += 1; } }
+    if (r.attr) { sig.push('Manager flags attrition risk'); pts += 3; }
+    var hist = ms.filter(function(m) { return m < cur && p.rows[m].self !== null; }).map(function(m) { return p.rows[m].self; });
+    if (r.self !== null && hist.length) { var drop = meanOf(hist) - r.self; if (drop >= 1.5) { sig.push('Rating fell ' + round1(drop)); pts += 2; } }
+    if (r.conf !== null && r.conf <= 6) { sig.push('Manager retention confidence ' + r.conf + '/10'); pts += 1; }
+    if (pts >= 3) out.push({ p: p, m: cur, r: r, sig: sig, pts: pts, silent: silent });
+  });
+  out.sort(function(a, b) { return b.pts - a.pts || (a.p.name < b.p.name ? -1 : 1); });
+  return { list: out, last: last };
+}
+function insRenderWatch(model) {
+  var w = insWatch(model);
+  var silent = w.list.filter(function(x) { return x.silent; }).length;
+  var h = '<p class="ins-lead">People showing early signs they may leave. <b>Silent</b> means the employee says they are unlikely to stay but the manager has <u>not</u> flagged them. Confidential: for HR use only. Tick <i>Followed up</i> after you speak to someone (saved in this browser only).</p>';
+  if (!model.hasRet) h += '<div class="insight"><div class="insight-label">Heads up</div>Retention intent was not found in the data this page receives, so only manager flags and rating drops are shown.</div>';
+  h += '<div class="ins-kpis"><div class="ins-kpi"><b>' + w.list.length + '</b><span>On watchlist</span></div><div class="ins-kpi"><b style="color:var(--red)">' + silent + '</b><span>Silent (manager has not flagged)</span></div><div class="ins-kpi"><b>' + w.list.filter(function(x) { return x.r.attr; }).length + '</b><span>Flagged by manager</span></div></div>';
+  var rows = w.list.slice(0, 40).map(function(x, i) {
+    var done = insFollowed(x.p, x.m);
+    return '<tr class="' + (done ? 'ins-done' : '') + '"><td><strong>' + insEsc(x.p.name) + '</strong>' + (x.silent ? ' <span class="badge badge-risk">Silent</span>' : '') + '<div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insEsc(x.p.manager || '—') + ' · ' + insShort(x.m) + '</div></td><td>' + x.sig.map(function(s) { return '<span class="fr-factor">' + insEsc(s) + '</span>'; }).join(' ') + '</td><td class="m">' + insPill(x.r.self) + '</td><td class="ins-note">' + insEsc(x.r.note.slice(0, 140)) + '</td><td class="m"><input type="checkbox" data-follow="' + insEsc(x.p.key) + '|' + x.m + '"' + (done ? ' checked' : '') + '></td></tr>';
+  }).join('');
+  h += rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Signals</th><th class="m">Self-rating</th><th>Manager note</th><th class="m">Followed up</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No one currently meets the watchlist rules.</div>';
+  h += '<div class="insight"><div class="insight-label">Rules</div>Listed when signals add up to 3+ points: retention intent 5 or below (3 pts, 4 if 3 or below, +1 if low two cycles running), manager attrition flag (3), self-rating fell 1.5+ vs own average (2), manager retention confidence 6 or below (1). A single low score can be a mis-click, so treat this as a prompt for a conversation, not a verdict.</div>';
+  INS.exp.watch = { name: 'watchlist', note: 'CONFIDENTIAL. Early-warning list. Points: retention intent <=5 (3-4), manager attrition flag (3), rating fell 1.5+ (2), manager retention confidence <=6 (1).', headers: ['Employee', 'Department', 'Manager', 'Month', 'Silent', 'Signals', 'Self-rating', 'Manager note'], rows: w.list.map(function(x) { return { 'Employee': x.p.name, 'Department': x.p.dept, 'Manager': x.p.manager, 'Month': x.m, 'Silent': x.silent ? 'Yes' : 'No', 'Signals': x.sig.join('; '), 'Self-rating': x.r.self, 'Manager note': x.r.note }; }) };
+  return h;
+}
+
+// ── Chronic overload / recognition ────────────────────────────
+function insRenderChronic(model) {
+  var last = model.months[model.months.length - 1], win = [shiftMonth(last, -2), shiftMonth(last, -1), last], out = [], deptOver = {};
+  model.people.forEach(function(p) {
+    var o = 0, g = 0, note = '', seen = 0;
+    win.forEach(function(m) { var r = p.rows[m]; if (!r) return; seen++; if (r.over) o++; if (r.recog) g++; if ((r.over || r.recog) && r.note) note = r.note; });
+    if (o >= 2 || g >= 2) { out.push({ p: p, o: o, g: g, seen: seen, note: note }); if (o >= 2) deptOver[p.dept || '—'] = (deptOver[p.dept || '—'] || 0) + 1; }
+  });
+  out.sort(function(a, b) { return (b.o + b.g) - (a.o + a.g); });
+  var topDept = Object.keys(deptOver).sort(function(a, b) { return deptOver[b] - deptOver[a]; }).slice(0, 3).map(function(d) { return d + ' (' + deptOver[d] + ')'; }).join(', ');
+  var chips = function(n, seen, cls) { return '<span class="badge ' + cls + '">' + n + ' of ' + seen + '</span>'; };
+  var rows = out.map(function(x) {
+    return '<tr><td><strong>' + insEsc(x.p.name) + '</strong><div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insEsc(x.p.manager || '—') + '</div></td><td class="m">' + (x.o >= 2 ? chips(x.o, x.seen, 'badge-risk') : '—') + '</td><td class="m">' + (x.g >= 2 ? chips(x.g, x.seen, 'badge-over') : '—') + '</td><td class="ins-note">' + insEsc(x.note.slice(0, 160)) + '</td></tr>';
+  }).join('');
+  var h = '<p class="ins-lead">People their manager has flagged as <b>overloaded</b> or <b>needing recognition</b> in at least 2 of the last 3 cycles (' + insShort(win[0]) + ' – ' + insShort(win[2]) + '). One-off flags are normal; repeated flags mean the issue is not being fixed.</p>' +
+    '<div class="ins-kpis"><div class="ins-kpi"><b>' + out.filter(function(x) { return x.o >= 2; }).length + '</b><span>Chronically overloaded</span></div><div class="ins-kpi"><b>' + out.filter(function(x) { return x.g >= 2; }).length + '</b><span>Repeatedly unrecognised</span></div></div>' +
+    (rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th class="m">Overload flagged</th><th class="m">Recognition needed</th><th>Latest manager note</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No repeated flags in the last three cycles.</div>') +
+    (topDept ? '<div class="insight"><div class="insight-label">CHRO read</div>Chronic overload is concentrated in: <b>' + insEsc(topDept) + '</b>. Fixing capacity in these teams (headcount, tools, or workload redistribution) will move more ratings than any engagement activity.</div>' : '');
+  INS.exp.chronic = { name: 'chronic-flags', note: 'Flagged overloaded / needs recognition in at least 2 of the last 3 cycles.', headers: ['Employee', 'Department', 'Manager', 'Overload months', 'Recognition months', 'Latest note'], rows: out.map(function(x) { return { 'Employee': x.p.name, 'Department': x.p.dept, 'Manager': x.p.manager, 'Overload months': x.o, 'Recognition months': x.g, 'Latest note': x.note }; }) };
+  return h;
+}
+
+function insRender() {
+  var el = document.getElementById('insightsBody');
+  if (!INS.model) return;
+  var m = INS.model;
+  var fn = { improve: insRenderImprove, gaps: insRenderGaps, watch: insRenderWatch, chronic: insRenderChronic }[INS.tab];
+  el.innerHTML = fn(m) + (m.leaverEntries ? '<div class="ins-foot">' + m.leaverEntries + ' manager entr' + (m.leaverEntries === 1 ? 'y' : 'ies') + ' for people who have left (noted by their manager, rated 1) are excluded from all averages and lists.</div>' : '');
+  Array.prototype.forEach.call(document.querySelectorAll('#insightsTabs button'), function(b) { b.classList.toggle('on', b.getAttribute('data-tab') === INS.tab); });
+}
+
+function renderInsights() {
+  var cur = awardCtx.month || document.getElementById('monthSelect').value;
+  var months = [];
+  for (var m = INS_FIRST_MONTH; m <= cur; m = shiftMonth(m, 1)) months.push(m);
+  var token = ++INS.token;
+  document.getElementById('insightsBody').innerHTML = '<div class="empty-state">Loading insights…</div>';
+  var missing = months.filter(function(x) { return !awardMonthCache[x]; });
+  Promise.all(missing.map(function(x) { return fetchMonth(x).then(function(d) { if (d && !d.error) awardMonthCache[x] = d; }); })).then(function() {
+    if (token !== INS.token) return;
+    var have = months.filter(function(x) { return awardMonthCache[x]; });
+    INS.model = insBuild(have, awardMonthCache);
+    insRender();
+  });
+}
+
+document.getElementById('insightsTabs').addEventListener('click', function(ev) {
+  var b = ev.target.closest('button[data-tab]');
+  if (!b) return;
+  INS.tab = b.getAttribute('data-tab');
+  insRender();
+});
+document.getElementById('insightsBody').addEventListener('change', function(ev) {
+  var c = ev.target.closest('input[data-follow]');
+  if (!c) return;
+  var parts = c.getAttribute('data-follow').split('|');
+  try { localStorage.setItem('mgl_follow_' + parts[0] + '_' + parts[1], c.checked ? '1' : '0'); } catch (e) {}
+  c.closest('tr').classList.toggle('ins-done', c.checked);
+});
+document.getElementById('insightsExport').addEventListener('click', function() {
+  var x = INS.exp[INS.tab];
+  if (!x || !x.rows.length) { alert('Nothing to export in this view.'); return; }
+  var ws = buildNotedSheet(x.note, x.headers, x.rows), wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, x.name.slice(0, 30));
+  XLSX.writeFile(wb, x.name + '-' + (INS.model.months[INS.model.months.length - 1]) + '.xlsx');
+});
+</script>
+
 </body>
 </html>
