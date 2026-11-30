@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Executive Briefing — Happiness & Satisfaction · Mangalam HQ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root {
@@ -34,7 +34,7 @@
     color: var(--text);
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, .serif { font-family: 'Source Serif 4', Georgia, serif; }
+  h1, h2, h3, .serif { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
   .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
 
   /* ── Top bar ── */
@@ -64,11 +64,11 @@
 
   /* ── Hero briefing ── */
   .hero { background: linear-gradient(180deg, #FFFFFF 0%, var(--paper) 100%); border-bottom: 1px solid var(--line); padding: 38px 0 34px; }
-  .hero-inner { display: grid; grid-template-columns: 190px 240px 1fr; gap: 44px; align-items: center; }
-  .hero-logo-col { display: flex; align-items: center; justify-content: center; height: 100%; border-right: 1px solid var(--line); padding-right: 44px; }
-  .hero-logo { height: 100px; width: auto; display: block; }
-  .hero-score-col { border-right: 1px solid var(--line); padding-right: 44px; }
-  .hero-title { font-size: 14px; font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; font-family: 'Source Serif 4', Georgia, serif; }
+  .hero-inner { display: grid; grid-template-columns: 170px 270px 1fr; gap: 30px; align-items: center; }
+  .hero-logo-col { display: flex; align-items: center; justify-content: center; height: 100%; border-right: 1px solid var(--line); padding-right: 30px; }
+  .hero-logo { height: 90px; width: auto; display: block; }
+  .hero-score-col { border-right: 1px solid var(--line); padding-right: 30px; }
+  .hero-title { font-size: 14px; font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
   .hero-month { font-size: 12.5px; color: var(--text-soft); font-style: italic; margin-bottom: 6px; }
   .hero-score-wrap { display: flex; align-items: baseline; gap: 2px; }
   .hero-score { font-size: 56px; font-weight: 700; line-height: 1; }
@@ -81,7 +81,7 @@
   .hero-delta.down { color: var(--red); }
   .hero-delta.flat { color: var(--text-soft); }
   .hero-stats-col { display: flex; flex-direction: column; gap: 20px; }
-  .hero-response-row { display: flex; gap: 40px; flex-wrap: wrap; }
+  .hero-response-row { display: flex; gap: 32px; flex-wrap: wrap; }
   .hero-response-label { font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-soft); margin-bottom: 6px; }
   .hero-response-value { font-size: 36px; line-height: 1.1; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .hero-response-sub { font-size: 12px; color: var(--text-soft); margin-top: 3px; }
@@ -200,7 +200,7 @@
   .ins-tabs button.on { color: var(--ink); border-bottom-color: var(--amber); }
   .ins-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 4px 0 16px; }
   .ins-kpi { background: #FBF9F3; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
-  .ins-kpi b { display: block; font-family: 'Source Serif 4', Georgia, serif; font-size: 30px; line-height: 1.1; color: var(--green); }
+  .ins-kpi b { display: block; font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 30px; line-height: 1.1; color: var(--green); }
   .ins-kpi span { font-size: 11.5px; color: var(--text-soft); }
   .ins-h { margin: 20px 0 6px; font-size: 14px; color: var(--ink); }
   .ins-lead { font-size: 12.5px; color: var(--text-soft); line-height: 1.55; margin: 0 0 12px; }
@@ -221,12 +221,12 @@
   .podium-top { display: flex; align-items: center; gap: 14px; }
   .medal { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff; background: linear-gradient(135deg, #B8860B, #E8C45A); box-shadow: 0 4px 10px -4px rgba(184,134,11,.7); }
   .rank2 .medal { background: linear-gradient(135deg, #727D8A, #BCC3CC); box-shadow: 0 4px 10px -4px rgba(114,125,138,.7); }
-  .podium-name { font-family: 'Source Serif 4', Georgia, serif; font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.15; }
+  .podium-name { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.15; }
   .chip { display: inline-block; font-family: Inter, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--green-l); color: var(--green); vertical-align: middle; margin-left: 6px; }
   .chip.site { background: #E6ECF8; color: #2F5597; }
   .chip.warn { background: var(--amber-l); color: var(--amber); }
   .podium-score { margin-left: auto; text-align: right; flex: none; }
-  .podium-score b { font-family: 'Source Serif 4', Georgia, serif; font-size: 44px; line-height: 1; color: var(--green); letter-spacing: -.02em; }
+  .podium-score b { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 44px; line-height: 1; color: var(--green); letter-spacing: -.02em; }
   .podium-score em { font-style: normal; font-size: 19px; font-weight: 600; color: var(--text-soft); margin-left: 3px; }
   .kv-row { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 6px; font-size: 12px; color: var(--text-soft); }
   .kv-row b { color: var(--ink); }
@@ -252,13 +252,13 @@
   .leader-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 6px 0 14px; }
   .leader-tile { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #FAF8F2; }
   .leader-tile span { display: block; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-soft); }
-  .leader-tile b { font-family: 'Source Serif 4', Georgia, serif; font-size: 24px; color: var(--ink); }
+  .leader-tile b { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 24px; color: var(--ink); }
   .health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 6px; }
   .health-tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 16px 16px; text-align: center; }
   .health-tile.overall { background: var(--green-l); border-color: #BFE2CE; }
   .health-name { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-soft); }
   .health-status { font-size: 12px; font-weight: 600; margin-top: 2px; }
-  .health-pct { font-family: 'Source Serif 4', Georgia, serif; font-size: 52px; font-weight: 700; line-height: 1.1; margin: 8px 0 4px; letter-spacing: -.02em; }
+  .health-pct { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 52px; font-weight: 700; line-height: 1.1; margin: 8px 0 4px; letter-spacing: -.02em; }
   .health-pct.good { color: var(--green); } .health-pct.watch { color: var(--amber); } .health-pct.risk { color: var(--red); }
   .health-sub { font-size: 11.5px; color: var(--text-soft); }
   .pie-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
@@ -266,7 +266,7 @@
   .pie-title { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin-bottom: 12px; }
   .donut { position: relative; width: 124px; height: 124px; margin: 0 auto 12px; border-radius: 50%; box-shadow: 0 6px 16px -8px rgba(20,33,61,.35); }
   .donut-hole { position: absolute; inset: 17px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px var(--line); }
-  .donut-hole b { font-family: 'Source Serif 4', Georgia, serif; font-size: 28px; line-height: 1; color: var(--green); }
+  .donut-hole b { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 28px; line-height: 1; color: var(--green); }
   .donut-hole span { font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-soft); margin-top: 3px; }
   .donut-avg { font-size: 12px; color: var(--text-soft); margin-bottom: 10px; }
   .donut-avg b { color: var(--ink); }
@@ -279,6 +279,39 @@
 
   .footer-note { max-width: 1240px; margin: 30px auto 60px; padding: 0 28px; font-size: 12px; color: var(--text-soft); line-height: 1.6; }
   .footer-note a { color: var(--ink); }
+
+  /* ── v3 type + polish: one family, one number style (matches Team Response Rate) ── */
+  body, h1, h2, h3, h4, button, input, select { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  .hero-title { font-size: 21px; letter-spacing: 0.4px; margin-bottom: 14px; line-height: 1.25; max-width: 240px; }
+  .hero-score { font-size: 64px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .hero-month { font-style: normal; font-size: 13.5px; font-weight: 600; }
+  .hero { background: linear-gradient(180deg, #FFFFFF 0%, #FBF8F0 100%); }
+  .kpi-row { gap: 16px; margin: 28px 0; }
+  .kpi-card { position: relative; border-radius: 14px; padding: 22px 24px 20px; box-shadow: 0 10px 28px -22px rgba(20,33,61,.45); border: 1px solid var(--line); overflow: hidden; transition: transform .15s, box-shadow .15s; }
+  .kpi-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #C9961A, #F1D27A); }
+  .kpi-label { font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+  .kpi-value { font-size: 36px; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; }
+  .kpi-sub { font-size: 13px; margin-top: 6px; line-height: 1.4; }
+  .kpi-click { cursor: pointer; }
+  .kpi-click:hover, .kpi-click:focus { transform: translateY(-3px); box-shadow: 0 18px 34px -20px rgba(20,33,61,.55); outline: none; }
+  .kpi-go { margin-top: 10px; font-size: 12.5px; font-weight: 700; color: var(--amber); }
+  .card { border-radius: 14px; padding: 26px 28px; box-shadow: 0 10px 28px -24px rgba(20,33,61,.4); }
+  .card h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .card-sub { font-size: 13px; line-height: 1.55; }
+  .health-pct, .podium-score b, .ins-kpi b, .leader-tile b, .donut-hole b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ins-kpi b { font-size: 34px; }
+  .ins-tabs button { font-size: 13.5px; padding: 10px 14px; }
+  .stand-table td, .stand-table th { font-size: 13px; }
+  .stand-table tbody tr:hover td { background: #FBF9F3; }
+  .ins-search { min-width: 280px; }
+  .ins-count { font-size: 12px; color: var(--text-soft); margin: 4px 0 8px; }
+  .modal-back { position: fixed; inset: 0; background: rgba(20,33,61,.45); z-index: 100; align-items: center; justify-content: center; padding: 24px; }
+  .modal-box { background: #fff; border-radius: 16px; max-width: 1000px; width: 100%; max-height: 86vh; display: flex; flex-direction: column; box-shadow: 0 30px 70px -20px rgba(0,0,0,.5); }
+  .modal-head { display: flex; justify-content: space-between; gap: 16px; padding: 22px 26px 14px; border-bottom: 1px solid var(--line); }
+  .modal-title { font-size: 22px; font-weight: 700; color: var(--ink); }
+  .modal-sub { font-size: 13px; color: var(--text-soft); margin-top: 4px; line-height: 1.5; }
+  .modal-x { border: none; background: none; font-size: 30px; line-height: 1; cursor: pointer; color: var(--text-soft); }
+  .modal-body { padding: 8px 26px 24px; overflow: auto; }
 </style>
 </head>
 <body>
@@ -379,6 +412,7 @@
     </div>
     <div class="ins-tabs" id="insightsTabs">
       <button data-tab="improve" class="on">Improvers &amp; Recoveries</button>
+      <button data-tab="persist">Consistently Low Ratings</button>
       <button data-tab="gaps">Perception Gaps</button>
       <button data-tab="watch">Silent-Leaver Watchlist</button>
       <button data-tab="chronic">Chronic Flags</button>
@@ -405,6 +439,8 @@
     <div class="insight" id="insightDataQuality" style="display:none; margin-top:14px;"></div>
   </div>
 
+  <!-- Retired panels (Department Pulse, Perception Gaps - Manager vs Self): hidden, replaced by Insights & Actions -->
+  <div style="display:none" aria-hidden="true">
   <div class="card">
     <h3>Department Pulse</h3>
     <p class="card-sub">Click a department to filter the Team Detail table below.</p>
@@ -419,6 +455,8 @@
     <div class="insight" id="insightGaps"></div>
   </div>
 
+  </div>
+
   <div class="card">
     <h3>Weakest Dimension by Department</h3>
     <p class="card-sub">Average self-report score per dimension; the relatively lowest-scoring dimension is marked per department, but only flagged red when it is genuinely below the healthy threshold (7.5). A department where everything scores 8–9.5 is shown in green, not red — relatively weakest is not the same as unhealthy.</p>
@@ -426,15 +464,18 @@
     <div class="insight" id="insightWeakestDim"></div>
   </div>
 
+  <div style="display:none" aria-hidden="true">
   <div class="card">
     <h3>Question-wise Focus Areas</h3>
     <p class="card-sub">Every rated question this month — % of respondents in each band, and an auto-flagged priority.</p>
     <div id="focusTable"></div>
   </div>
 
+  </div>
+
   <div class="card">
-    <h3>Question-wise Rating Distribution</h3>
-    <p class="card-sub">Self-report ratings for every objective question, grouped into Healthy / Watch / At Risk bands.</p>
+    <h3>Overall Organization Health Summary</h3>
+    <p class="card-sub">How the whole organization rates each area this month, split into Healthy, Watch and At Risk bands.</p>
     <div id="dimensionPies"></div>
     <div class="insight" id="insightRatingDist"></div>
   </div>
@@ -768,6 +809,7 @@ function recomputeMonthData(d) {
   var deptMap = {}, allScores = [], alerts = [];
   d.employees.forEach(function(e) {
     var sAvg = selfAvgFromReport(e.selfReport), mgr = mgrScoreFromInput(e.managerInput);
+    e.attritionRisk = deriveAttritionRisk(e);
     e.combinedScore = combineScores(sAvg, mgr);
     e.divergence = (sAvg !== null && mgr !== null) ? round1(sAvg - mgr) : null;
     var dep = e.department;
@@ -811,7 +853,7 @@ function renderHero(data, prev, month) {
   var narrEl = document.getElementById('heroNarrative');
   var statsEl = document.getElementById('heroStats');
 
-  scoreEl.textContent = (data.orgAvgScore !== null && data.orgAvgScore !== undefined) ? data.orgAvgScore : '—';
+  scoreEl.textContent = (data.orgAvgScore !== null && data.orgAvgScore !== undefined) ? Number(data.orgAvgScore).toFixed(1) : '—';
   scoreEl.className = 'hero-score ' + (data.orgAvgScore !== null && data.orgAvgScore !== undefined ? (scoreBand(data.orgAvgScore) === 'high' ? 'score-high-color' : scoreBand(data.orgAvgScore) === 'mid' ? 'score-mid-color' : 'score-low-color') : '');
   monthEl.textContent = month ? 'Score - ' + monthLabel(month) : '';
 
@@ -883,6 +925,11 @@ function renderHero(data, prev, month) {
   statsEl.innerHTML = html;
 }
 
+function attnCount(data) {
+  var seen = {};
+  (data.alerts || []).forEach(function(a) { seen[a.employeeId || a.name] = true; });
+  return Object.keys(seen).length;
+}
 function renderKpis(data, ideasCount) {
   var pct = data.totalEmployees ? Math.round((data.reportedCount / data.totalEmployees) * 100) : 0;
   var atRisk = (data.alerts || []).filter(function(a) { return a.type === 'ATTRITION_RISK'; }).length;
@@ -891,10 +938,11 @@ function renderKpis(data, ideasCount) {
   var innovationRate = data.reportedCount ? Math.round((ideasCount / data.reportedCount) * 1000) / 10 : 0;
 
   var html = '';
-  html += '<div class="kpi-card"><div class="kpi-label">Org Happiness Score</div><div class="kpi-value ' + orgColorClass + '">' + (data.orgAvgScore ?? '—') + '</div><div class="kpi-sub">out of 10, blended</div></div>';
-  html += '<div class="kpi-card"><div class="kpi-label">Response Rate</div><div class="kpi-value">' + pct + '%</div><div class="kpi-sub">' + data.reportedCount + ' of ' + data.totalEmployees + '</div></div>';
-  html += '<div class="kpi-card"><div class="kpi-label">Attrition Risk Flags</div><div class="kpi-value ' + (atRisk > 0 ? 'alert-color' : '') + '">' + atRisk + '</div><div class="kpi-sub">flagged by managers</div></div>';
-  html += '<div class="kpi-card"><div class="kpi-label">Active Alerts</div><div class="kpi-value">' + (data.alerts || []).length + '</div><div class="kpi-sub">low score, divergence, risk</div></div>';
+  window.__kpiData = data;
+  html += '<div class="kpi-card"><div class="kpi-label">Org Happiness Score</div><div class="kpi-value ' + orgColorClass + '">' + (data.orgAvgScore !== null && data.orgAvgScore !== undefined ? Number(data.orgAvgScore).toFixed(1) : '\u2014') + '</div><div class="kpi-sub">out of 10, blended</div></div>';
+  html += '<div class="kpi-card"><div class="kpi-label">Response Rate</div><div class="kpi-value">' + pct + '%</div><div class="kpi-sub">' + data.reportedCount + ' of ' + data.totalEmployees + ' responded</div></div>';
+  html += '<div class="kpi-card kpi-click" data-kpi="attrition" tabindex="0" role="button"><div class="kpi-label">Attrition Risk Flags</div><div class="kpi-value ' + (atRisk > 0 ? 'alert-color' : '') + '">' + atRisk + '</div><div class="kpi-sub">flagged by managers</div><div class="kpi-go">View list \u2192</div></div>';
+  html += '<div class="kpi-card kpi-click" data-kpi="attention" tabindex="0" role="button"><div class="kpi-label">People Needing Attention</div><div class="kpi-value">' + attnCount(data) + '</div><div class="kpi-sub">low score, big rating gap or risk flag</div><div class="kpi-go">View list \u2192</div></div>';
   html += '<div class="kpi-card"><div class="kpi-label">Innovation Engagement</div><div class="kpi-value">' + innovationRate + '%</div><div class="kpi-sub">of respondents shared an idea</div></div>';
   document.getElementById('kpiRow').innerHTML = html;
 }
@@ -2390,7 +2438,29 @@ function insGaps(model) {
     var b = byRater[k], sd = sdOf(b.mgr);
     return { rater: k, n: b.n, mean: meanOf(b.gaps), abs: meanOf(b.gaps.map(Math.abs)), blind: b.blind, sd: sd, avgMgr: meanOf(b.mgr), flat: b.n >= 5 && sd !== null && sd < 0.35 && meanOf(b.mgr) >= 9.5 };
   }).filter(function(x) { return x.n >= 4; }).sort(function(a, b) { return b.abs - a.abs; });
-  return { raters: raters, pos: pairs.filter(function(x) { return x.gap >= 2.5; }).sort(function(a, b) { return b.gap - a.gap; }), neg: pairs.filter(function(x) { return x.gap <= -2.5; }).sort(function(a, b) { return a.gap - b.gap; }), from: from, last: last };
+  return { raters: raters, pairs: pairs.sort(function(a, b) { return Math.abs(b.gap) - Math.abs(a.gap); }), pos: pairs.filter(function(x) { return x.gap >= 2.5; }).sort(function(a, b) { return b.gap - a.gap; }), neg: pairs.filter(function(x) { return x.gap <= -2.5; }).sort(function(a, b) { return a.gap - b.gap; }), from: from, last: last };
+}
+function insGapLabel(g) { return g >= 2 ? ['Manager more positive', 'badge-over'] : g <= -2 ? ['Manager more negative', 'badge-under'] : ['Aligned', 'badge-calibrated']; }
+function insGapRows() {
+  var model = INS.model, g = insGaps(model), q = (INS.gapQ || '').trim().toLowerCase(), f = INS.gapF || 'big';
+  var pairs = g.pairs.filter(function(x) {
+    if (f === 'big' && Math.abs(x.gap) < 2) return false;
+    if (f === 'pos' && x.gap < 2) return false;
+    if (f === 'neg' && x.gap > -2) return false;
+    if (q && (x.p.name + ' ' + (x.p.dept || '') + ' ' + (x.p.manager || '')).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+  return { pairs: pairs, g: g };
+}
+function insGapDraw() {
+  var r = insGapRows(), el = document.getElementById('insGapList');
+  if (!el) return;
+  var rows = r.pairs.map(function(x) {
+    var lb = insGapLabel(x.gap);
+    return '<tr><td><strong>' + insEsc(x.p.name) + '</strong><div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insShort(x.m) + '</div></td><td>' + insEsc(x.p.manager || '—') + '</td><td class="m">' + insPill(x.self) + '</td><td class="m">' + insPill(x.mgr) + '</td><td class="m"><b>' + (x.gap > 0 ? '+' : '') + x.gap + '</b></td><td><span class="badge ' + lb[1] + '">' + lb[0] + '</span></td><td class="ins-note">' + insEsc(x.note.slice(0, 120)) + '</td></tr>';
+  }).join('');
+  el.innerHTML = '<div class="ins-count">' + r.pairs.length + ' of ' + r.g.pairs.length + ' people with both ratings</div>' + (rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Manager</th><th class="m">Own rating</th><th class="m">Manager\u2019s view</th><th class="m">Gap</th><th>Read</th><th>Manager note</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No one matches.</div>');
+  INS.exp.gaps = { name: 'perception-gaps', note: 'Gap = manager view minus employee own rating (latest two cycles). Positive = manager more optimistic than the employee.', headers: ['Employee', 'Department', 'Manager', 'Month', 'Own rating', 'Manager view', 'Gap', 'Read'], rows: r.pairs.map(function(x) { return { 'Employee': x.p.name, 'Department': x.p.dept, 'Manager': x.p.manager, 'Month': x.m, 'Own rating': x.self, 'Manager view': x.mgr, 'Gap': x.gap, 'Read': insGapLabel(x.gap)[0] }; }) };
 }
 function insRenderGaps(model) {
   var g = insGaps(model);
@@ -2398,15 +2468,42 @@ function insRenderGaps(model) {
     var tag = x.flat ? '<span class="badge badge-over" title="Same score for almost everyone">Uniform ratings</span>' : (x.abs >= 1.5 ? '<span class="badge badge-risk">Large gaps</span>' : '<span class="badge badge-calibrated">Well calibrated</span>');
     return '<tr><td><strong>' + insEsc(x.rater) + '</strong></td><td class="m">' + x.n + '</td><td class="m">' + round1(x.avgMgr) + '</td><td class="m">' + (x.mean > 0 ? '+' : '') + round1(x.mean) + '</td><td class="m">' + round1(x.abs) + '</td><td class="m">' + x.blind + '</td><td class="m">' + (x.sd === null ? '—' : fmt2(x.sd)) + '</td><td>' + tag + '</td></tr>';
   }).join('');
-  var h = '<p class="ins-lead">Compares what each manager <b>thinks</b> their people feel with what those people <b>actually rated</b>. A manager whose view tracks the team\u2019s is well calibrated; large gaps mean problems are being missed (or sentiment is being underrated).</p>' +
-    '<div class="scroll-x"><table class="stand-table"><thead><tr><th>Manager</th><th class="m">Pairs</th><th class="m">Avg rating given</th><th class="m">Avg gap (mgr − self)</th><th class="m">Avg size of gap</th><th class="m">Missed (+2.5)</th><th class="m">Spread (SD)</th><th>Read</th></tr></thead><tbody>' + (tb || '<tr><td colspan="8">Not enough paired ratings yet.</td></tr>') + '</tbody></table></div>';
-  function list(arr, title, sub) {
-    var rows = arr.map(function(x) { return '<tr><td><strong>' + insEsc(x.p.name) + '</strong><div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insShort(x.m) + '</div></td><td>' + insEsc(x.p.manager || '—') + '</td><td class="m">' + insPill(x.self) + '</td><td class="m">' + insPill(x.mgr) + '</td><td class="m"><b>' + (x.gap > 0 ? '+' : '') + x.gap + '</b></td><td class="ins-note">' + insEsc(x.note.slice(0, 120)) + '</td></tr>'; }).join('');
-    return '<h4 class="ins-h">' + title + ' (' + arr.length + ')</h4><p class="ins-lead">' + sub + '</p>' + (rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Manager</th><th class="m">Own rating</th><th class="m">Manager\u2019s view</th><th class="m">Gap</th><th>Manager note</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">None in the last two cycles.</div>');
-  }
-  h += list(g.pos, 'Manager more positive than the employee', 'Likely blind spots: the employee is less happy than their manager believes. Best candidates for a quiet one-to-one.');
-  h += list(g.neg, 'Manager more negative than the employee', 'The employee is happier than the manager assumes, or the manager is being harsh. Worth checking before it affects a review.');
-  INS.exp.gaps = { name: 'perception-gaps', note: 'Manager view minus employee own rating, latest two cycles. Gap of +2.5 or more = manager more positive than employee.', headers: ['Employee', 'Department', 'Manager', 'Month', 'Own rating', 'Manager view', 'Gap'], rows: g.pos.concat(g.neg).map(function(x) { return { 'Employee': x.p.name, 'Department': x.p.dept, 'Manager': x.p.manager, 'Month': x.m, 'Own rating': x.self, 'Manager view': x.mgr, 'Gap': x.gap }; }) };
+  var h = '<p class="ins-lead"><b>Gap = manager\u2019s view minus the employee\u2019s own rating.</b> A positive gap means the manager believes the person is happier than they say they are (a possible blind spot). A negative gap means the manager is more pessimistic than the employee. Shown for each person\u2019s latest rating in ' + insShort(g.from) + ' – ' + insShort(g.last) + '.</p>' +
+    '<div class="filter-bar"><input class="filter-select ins-search" id="insGapQ" placeholder="Search employee, manager or department…" value="' + insEsc(INS.gapQ || '') + '"><select class="filter-select" id="insGapF"><option value="big">Gap of 2 or more, either way</option><option value="pos">Manager more positive (2+)</option><option value="neg">Manager more negative (2+)</option><option value="all">Everyone with both ratings</option></select></div><div id="insGapList"></div>' +
+    '<h4 class="ins-h">How well does each manager read their team?</h4><p class="ins-lead">Across all months since July. “Missed” counts times the manager was 2.5+ points more positive than the employee.</p>' +
+    '<div class="scroll-x"><table class="stand-table"><thead><tr><th>Manager</th><th class="m">Pairs</th><th class="m">Avg rating given</th><th class="m">Avg gap</th><th class="m">Avg size of gap</th><th class="m">Missed</th><th class="m">Spread (SD)</th><th>Read</th></tr></thead><tbody>' + (tb || '<tr><td colspan="8">Not enough paired ratings yet.</td></tr>') + '</tbody></table></div>';
+  setTimeout(function() { var sel = document.getElementById('insGapF'); if (sel) sel.value = INS.gapF || 'big'; insGapDraw(); }, 0);
+  return h;
+}
+
+// ── Consistently low ratings ──────────────────────────────────
+function insPersist(model) {
+  var last = model.months[model.months.length - 1], out = [];
+  model.people.forEach(function(p) {
+    var ms = Object.keys(p.rows).sort().filter(function(m) { return p.rows[m].self !== null; });
+    if (ms.length < 2 || ms[ms.length - 1] < shiftMonth(last, -1)) return;
+    var streak = 0, vals = [];
+    for (var i = ms.length - 1; i >= 0; i--) { var v = p.rows[ms[i]].self; if (v < INS_LOW) { streak++; vals.push(v); } else break; }
+    if (streak < 2) return;
+    var cur = p.rows[ms[ms.length - 1]];
+    out.push({ p: p, streak: streak, avg: meanOf(vals), min: Math.min.apply(null, vals), cur: cur, m: ms[ms.length - 1], deep: vals.filter(function(v) { return v < 7.5; }).length });
+  });
+  out.sort(function(a, b) { return b.streak - a.streak || a.avg - b.avg; });
+  return { list: out, last: last };
+}
+function insRenderPersist(model) {
+  var r = insPersist(model), pers = r.list.filter(function(x) { return x.streak >= 3; }), emer = r.list.filter(function(x) { return x.streak === 2; });
+  var h = '<p class="ins-lead">People whose <b>own</b> rating has stayed below ' + INS_LOW + ' cycle after cycle. <b>Persistent</b> = 3 or more cycles in a row; <b>Emerging</b> = 2 in a row. A one-off low score is normal; a run of them means the cause has not been fixed.</p>' +
+    '<div class="ins-kpis"><div class="ins-kpi"><b style="color:var(--red)">' + pers.length + '</b><span>Persistent (3+ cycles)</span></div><div class="ins-kpi"><b style="color:var(--amber)">' + emer.length + '</b><span>Emerging (2 cycles)</span></div><div class="ins-kpi"><b>' + r.list.filter(function(x) { return x.cur.self < 7.5; }).length + '</b><span>Below 7.5 right now</span></div></div>';
+  var rows = r.list.map(function(x) {
+    var done = insFollowed(x.p, 'low');
+    var tag = x.streak >= 3 ? '<span class="badge badge-risk">Persistent</span>' : '<span class="badge badge-over">Emerging</span>';
+    var extra = (x.cur.ret !== null && x.cur.ret <= 5 ? ' <span class="fr-factor">Retention intent ' + x.cur.ret + '/10</span>' : '') + (x.cur.attr ? ' <span class="fr-factor">Manager flags risk</span>' : '');
+    return '<tr class="' + (done ? 'ins-done' : '') + '"><td><strong>' + insEsc(x.p.name) + '</strong> ' + tag + '<div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insEsc(x.p.manager || '—') + '</div></td><td>' + insTrail(x.p, model.months) + '</td><td class="m"><b>' + x.streak + '</b> in a row</td><td class="m">' + insPill(x.avg) + '</td><td class="m">' + insPill(x.cur.mgr) + '</td><td>' + extra + '</td><td class="ins-note">' + insEsc((x.cur.note || '').slice(0, 140)) + '</td><td class="m"><input type="checkbox" data-follow="' + insEsc(x.p.key) + '|low"' + (done ? ' checked' : '') + '></td></tr>';
+  }).join('');
+  h += rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Own rating by month</th><th class="m">Streak below ' + INS_LOW + '</th><th class="m">Avg in streak</th><th class="m">Manager view</th><th>Other signals</th><th>Manager note</th><th class="m">Spoken to</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No one has stayed below ' + INS_LOW + ' for two or more cycles in a row.</div>';
+  h += '<div class="insight"><div class="insight-label">How to use this</div>These are the people for a structured conversation, not a quick check-in. If the manager view is much higher than the person\u2019s own rating, the manager may not know. Tick <i>Spoken to</i> once you have met them; if they later appear under Improvers &amp; Recoveries, that is your evidence.</div>';
+  INS.exp.persist = { name: 'consistently-low-ratings', note: 'Employees whose own rating was below ' + INS_LOW + ' for 2+ cycles in a row (3+ = Persistent).', headers: ['Employee', 'Department', 'Manager', 'Status', 'Cycles in a row', 'Average in streak', 'Own rating by month', 'Manager view', 'Manager note'], rows: r.list.map(function(x) { return { 'Employee': x.p.name, 'Department': x.p.dept, 'Manager': x.p.manager, 'Status': x.streak >= 3 ? 'Persistent' : 'Emerging', 'Cycles in a row': x.streak, 'Average in streak': round1(x.avg), 'Own rating by month': insSeries(x.p, model.months).filter(function(s) { return s.v !== null; }).map(function(s) { return insShort(s.m) + ' ' + round1(s.v); }).join(' > '), 'Manager view': x.cur.mgr, 'Manager note': x.cur.note }; }) };
   return h;
 }
 
@@ -2472,7 +2569,7 @@ function insRender() {
   var el = document.getElementById('insightsBody');
   if (!INS.model) return;
   var m = INS.model;
-  var fn = { improve: insRenderImprove, gaps: insRenderGaps, watch: insRenderWatch, chronic: insRenderChronic }[INS.tab];
+  var fn = { improve: insRenderImprove, persist: insRenderPersist, gaps: insRenderGaps, watch: insRenderWatch, chronic: insRenderChronic }[INS.tab];
   el.innerHTML = fn(m) + (m.leaverEntries ? '<div class="ins-foot">' + m.leaverEntries + ' manager entr' + (m.leaverEntries === 1 ? 'y' : 'ies') + ' for people who have left (noted by their manager, rated 1) are excluded from all averages and lists.</div>' : '');
   Array.prototype.forEach.call(document.querySelectorAll('#insightsTabs button'), function(b) { b.classList.toggle('on', b.getAttribute('data-tab') === INS.tab); });
 }
@@ -2505,6 +2602,8 @@ document.getElementById('insightsBody').addEventListener('change', function(ev) 
   try { localStorage.setItem('mgl_follow_' + parts[0] + '_' + parts[1], c.checked ? '1' : '0'); } catch (e) {}
   c.closest('tr').classList.toggle('ins-done', c.checked);
 });
+document.getElementById('insightsBody').addEventListener('input', function(ev) { if (ev.target.id === 'insGapQ') { INS.gapQ = ev.target.value; insGapDraw(); } });
+document.getElementById('insightsBody').addEventListener('change', function(ev) { if (ev.target.id === 'insGapF') { INS.gapF = ev.target.value; insGapDraw(); } });
 document.getElementById('insightsExport').addEventListener('click', function() {
   var x = INS.exp[INS.tab];
   if (!x || !x.rows.length) { alert('Nothing to export in this view.'); return; }
@@ -2514,5 +2613,61 @@ document.getElementById('insightsExport').addEventListener('click', function() {
 });
 </script>
 
+<div class="modal-back" id="listModal" style="display:none"><div class="modal-box"><div class="modal-head"><div><div class="modal-title" id="listModalTitle"></div><div class="modal-sub" id="listModalSub"></div></div><button class="modal-x" id="listModalClose" aria-label="Close">&times;</button></div><div class="modal-body" id="listModalBody"></div></div></div>
+<script>
+// ── KPI drill-downs ──
+function openListModal(title, sub, body) {
+  document.getElementById('listModalTitle').textContent = title;
+  document.getElementById('listModalSub').innerHTML = sub;
+  document.getElementById('listModalBody').innerHTML = body;
+  document.getElementById('listModal').style.display = 'flex';
+}
+function closeListModal() { document.getElementById('listModal').style.display = 'none'; }
+function kpiEsc(t) { return String(t === null || t === undefined ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function kpiPeople(d) {
+  var by = {};
+  (d.employees || []).forEach(function(e) { by[e.employeeId || e.name] = e; });
+  return by;
+}
+function kpiRow(e, reasons, note) {
+  var mi = e.managerInput || {};
+  var self = selfAvgFromReport(e.selfReport), mgr = mgrScoreFromInput(mi);
+  return '<tr><td><strong>' + kpiEsc(e.name) + '</strong><div class="ins-sub">' + kpiEsc(e.department || '') + '</div></td><td>' + kpiEsc(mi.Manager_Name || e.manager || '\u2014') + '</td><td class="m">' + (self === null ? '\u2014' : round1(self)) + '</td><td class="m">' + (mgr === null ? '\u2014' : mgr) + '</td><td>' + reasons + '</td><td class="ins-note">' + kpiEsc((note || mi.Notes || '').slice(0, 160)) + '</td></tr>';
+}
+function openAttritionList() {
+  var d = window.__kpiData; if (!d) return;
+  var rows = (d.employees || []).filter(function(e) { return deriveAttritionRisk(e); }).map(function(e) { return kpiRow(e, '<span class="badge badge-risk">Manager flagged</span>'); }).join('');
+  openListModal('Attrition Risk Flags', 'People their manager has marked as likely to leave this month.',
+    rows ? '<table class="stand-table"><thead><tr><th>Employee</th><th>Manager</th><th class="m">Own rating</th><th class="m">Manager view</th><th>Flag</th><th>Manager note</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty-state">No one is flagged this month.</div>');
+}
+function openAttentionList() {
+  var d = window.__kpiData; if (!d) return;
+  var by = kpiPeople(d), grouped = {}, order = [];
+  (d.alerts || []).forEach(function(a) {
+    var k = a.employeeId || a.name;
+    if (!grouped[k]) { grouped[k] = []; order.push(k); }
+    var e = by[k] || {};
+    var self = selfAvgFromReport(e.selfReport), mgr = mgrScoreFromInput(e.managerInput);
+    if (a.type === 'LOW_SCORE') grouped[k].push('<span class="badge badge-risk">Low score</span> ' + kpiEsc(a.detail.replace('Combined score:', 'Blended score')) + ' (below 5)');
+    else if (a.type === 'DIVERGENCE') grouped[k].push('<span class="badge badge-over">Big rating gap</span> Employee ' + (self === null ? '?' : round1(self)) + ' vs manager ' + (mgr === null ? '?' : mgr));
+    else grouped[k].push('<span class="badge badge-risk">Flagged at risk</span> by manager');
+  });
+  var rows = order.map(function(k) { return kpiRow(by[k] || { name: k }, grouped[k].join('<br>')); }).join('');
+  openListModal('People Needing Attention', 'Anyone with a blended score below 5, a gap of more than 2.5 points between their own rating and their manager\u2019s, or a manager risk flag.',
+    rows ? '<table class="stand-table"><thead><tr><th>Employee</th><th>Manager</th><th class="m">Own rating</th><th class="m">Manager view</th><th>Why</th><th>Manager note</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty-state">No one needs attention this month.</div>');
+}
+document.getElementById('kpiRow').addEventListener('click', function(ev) {
+  var c = ev.target.closest('[data-kpi]'); if (!c) return;
+  if (c.getAttribute('data-kpi') === 'attrition') openAttritionList(); else openAttentionList();
+});
+document.getElementById('kpiRow').addEventListener('keydown', function(ev) {
+  if (ev.key !== 'Enter' && ev.key !== ' ') return;
+  var c = ev.target.closest('[data-kpi]'); if (!c) return;
+  ev.preventDefault(); c.click();
+});
+document.getElementById('listModalClose').addEventListener('click', closeListModal);
+document.getElementById('listModal').addEventListener('click', function(ev) { if (ev.target === this) closeListModal(); });
+document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape') closeListModal(); });
+</script>
 </body>
 </html>
