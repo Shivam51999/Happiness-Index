@@ -2754,7 +2754,12 @@ function fuFill() {
 function fuWhatsApp() {
   var ph = document.getElementById('fuPhone').value.replace(/\D/g, '');
   if (ph.length === 10) ph = '91' + ph;
-  window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(document.getElementById('fuMsg').value), '_blank', 'noopener');
+  var text = encodeURIComponent(document.getElementById('fuMsg').value);
+  var mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+  // Desktop: go straight into WhatsApp Web's chat box for this number (no landing page),
+  // reusing the same tab each time. Phone: open the WhatsApp app.
+  var url = mobile ? 'https://wa.me/' + ph + '?text=' + text : 'https://web.whatsapp.com/send?' + (ph ? 'phone=' + ph + '&' : '') + 'text=' + text + '&app_absent=0';
+  window.open(url, mobile ? '_blank' : 'mgl_whatsapp_web');
 }
 function fuMail() {
   var to = document.getElementById('fuEmail').value.trim();
