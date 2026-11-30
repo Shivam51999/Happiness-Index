@@ -316,6 +316,13 @@
   .fu-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .fu-ta { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px; font: 14px/1.5 'Inter', sans-serif; resize: vertical; }
   .fu-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .fu-chip{display:inline-block;margin-top:4px;font:600 11px 'Inter',sans-serif;padding:2px 8px;border-radius:99px;background:#eef1f5;color:#5b6676}
+  .fu-chip.ok{background:#e3f6ea;color:#17803d}.fu-chip.mid{background:#fff4dc;color:#9a6700}.fu-chip.bad{background:#fde8e8;color:#b42318}
+  .fu-queue{display:flex;justify-content:space-between;align-items:center;background:#f3f6fb;border-radius:10px;padding:8px 12px;margin-bottom:12px;font:700 13px 'Inter',sans-serif}
+  .fu-mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:600 13px 'Inter',sans-serif;cursor:pointer;margin-left:6px}
+  .fu-bar{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 6px}
+  .fu-bar .fu-btn[disabled]{opacity:.45;cursor:not-allowed}
+  .fu-out{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
   .fu-btn { border: 1px solid var(--line); background: #fff; color: var(--ink); font: 700 14px 'Inter', sans-serif; padding: 11px 18px; border-radius: 10px; cursor: pointer; }
   .fu-btn.wa { background: #1FA855; border-color: #1FA855; color: #fff; }
 </style>
@@ -2413,6 +2420,7 @@ function insRenderImprove(model) {
     '<div class="ins-kpi"><b>' + ret + '</b><span>Retention intent restored</span></div>' +
     '<div class="ins-kpi"><b>' + (rate === null ? '—' : rate + '%') + '</b><span>Of low raters bounced back, next cycle</span></div>' +
     '<div class="ins-kpi"><b>' + (upl.length ? '+' + round1(meanOf(upl)) : '—') + '</b><span>Avg uplift of recovered</span></div></div>';
+  h += insImpactHtml(model);
   if (r.flows.length) {
     h += '<div class="scroll-x"><table class="stand-table"><thead><tr><th>Cycle</th><th class="m">Rated below ' + INS_LOW + ' before</th><th class="m">Back to ' + INS_LOW + '+ now</th><th class="m">Recovery rate</th><th class="m">Healthy before, slipped below ' + INS_LOW + '</th></tr></thead><tbody>' +
       r.flows.map(function(f) { return '<tr><td>' + insShort(f.from) + ' → ' + insShort(f.to) + '</td><td class="m">' + f.low + '</td><td class="m" style="color:var(--green)">' + f.back + '</td><td class="m">' + (f.low ? Math.round(f.back / f.low * 100) + '%' : '—') + '</td><td class="m" style="color:' + (f.slipped ? 'var(--red)' : 'var(--text-soft)') + '">' + f.slipped + '</td></tr>'; }).join('') + '</tbody></table></div>';
@@ -2471,6 +2479,7 @@ function insGapDraw() {
     return '<tr><td><strong>' + insEsc(x.p.name) + '</strong><div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insShort(x.m) + '</div></td><td>' + insEsc(x.p.manager || '—') + '</td><td class="m">' + insPill(x.self) + '</td><td class="m">' + insPill(x.mgr) + '</td><td class="m"><b>' + (x.gap > 0 ? '+' : '') + x.gap + '</b></td><td><span class="badge ' + lb[1] + '">' + lb[0] + '</span></td><td class="ins-note">' + insEsc(x.note.slice(0, 120)) + '</td><td class="m"><button class="dl-btn" data-fu-person="gap|' + insEsc(x.p.key) + '">Follow up</button></td></tr>';
   }).join('');
   el.innerHTML = '<div class="ins-count">' + r.pairs.length + ' of ' + r.g.pairs.length + ' people with both ratings</div>' + (rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Manager</th><th class="m">Own rating</th><th class="m">Manager\u2019s view</th><th class="m">Gap</th><th>Read</th><th>Manager note</th><th class="m">Follow up</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No one matches.</div>');
+  if (typeof insDecorate === 'function') setTimeout(insDecorate, 0);
   INS.exp.gaps = { name: 'perception-gaps', note: 'Gap = manager view minus employee own rating (latest two cycles). Positive = manager more optimistic than the employee.', headers: ['Employee', 'Department', 'Manager', 'Month', 'Own rating', 'Manager view', 'Gap', 'Read'], rows: r.pairs.map(function(x) { return { 'Employee': x.p.name, 'Department': x.p.dept, 'Manager': x.p.manager, 'Month': x.m, 'Own rating': x.self, 'Manager view': x.mgr, 'Gap': x.gap, 'Read': insGapLabel(x.gap)[0] }; }) };
 }
 function insRenderGaps(model) {
@@ -2583,6 +2592,7 @@ function insRender() {
   var fn = { improve: insRenderImprove, persist: insRenderPersist, gaps: insRenderGaps, watch: insRenderWatch, chronic: insRenderChronic, follow: insRenderFollow }[INS.tab];
   el.innerHTML = fn(m) + (m.leaverEntries ? '<div class="ins-foot">' + m.leaverEntries + ' manager entr' + (m.leaverEntries === 1 ? 'y' : 'ies') + ' for people who have left (noted by their manager, rated 1) are excluded from all averages and lists.</div>' : '');
   Array.prototype.forEach.call(document.querySelectorAll('#insightsTabs button'), function(b) { b.classList.toggle('on', b.getAttribute('data-tab') === INS.tab); });
+  if (typeof insDecorate === 'function') insDecorate();
 }
 
 function renderInsights() {
@@ -2680,21 +2690,24 @@ document.getElementById('listModalClose').addEventListener('click', closeListMod
 document.getElementById('listModal').addEventListener('click', function(ev) { if (ev.target === this) closeListModal(); });
 document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape') closeListModal(); });
 </script>
-<div class="modal-back" id="fuModal" style="display:none"><div class="modal-box" style="max-width:640px"><div class="modal-head"><div><div class="modal-title" id="fuTitle"></div><div class="modal-sub">Review the message, then press Send in WhatsApp or Gmail. Nothing is sent from this page.</div></div><button class="modal-x" id="fuClose" aria-label="Close">&times;</button></div><div class="modal-body">
+<div class="modal-back" id="fuModal" style="display:none"><div class="modal-box" style="max-width:680px"><div class="modal-head"><div><div class="modal-title" id="fuTitle"></div><div class="modal-sub" id="fuSub">Review and edit the message, then press Send in WhatsApp or Gmail. Nothing is sent from this page.</div></div><button class="modal-x" id="fuClose" aria-label="Close">&times;</button></div><div class="modal-body">
+<div class="fu-queue" id="fuQueue" style="display:none"><span id="fuQLabel"></span><span><button class="fu-mini" id="fuPrev">&larr; Back</button><button class="fu-mini" id="fuNext">Skip / Next &rarr;</button></span></div>
 <label class="fu-l">To</label><select class="filter-select" id="fuWho" style="width:100%"></select>
 <div class="fu-row"><div><label class="fu-l">WhatsApp number</label><input class="filter-select" id="fuPhone" placeholder="10-digit mobile (optional)" style="width:100%"></div><div><label class="fu-l">Email</label><input class="filter-select" id="fuEmail" placeholder="optional" style="width:100%"></div></div>
 <label class="fu-l">Message (editable)</label><textarea id="fuMsg" rows="9" class="fu-ta"></textarea>
 <div class="ins-sub" id="fuHint" style="margin:6px 0 12px"></div>
-<div class="fu-actions"><button class="fu-btn wa" id="fuWa">Open WhatsApp</button><button class="fu-btn" id="fuMail">Open Gmail</button><button class="fu-btn" id="fuCopy">Copy</button></div></div></div></div>
+<div class="fu-actions"><button class="fu-btn wa" id="fuWa">Open WhatsApp</button><button class="fu-btn" id="fuMail">Open Gmail</button><button class="fu-btn" id="fuCopy">Copy</button></div>
+<div class="fu-out"><label class="fu-l">Outcome (after you speak)</label><div class="fu-row"><select class="filter-select" id="fuOutcome"><option>Message sent, awaiting reply</option><option>Spoke, issue resolved</option><option>Spoke, action agreed</option><option>Spoke, no issue</option><option>No response</option><option>Not required</option></select><input class="filter-select" id="fuNotes" placeholder="Notes (optional)"></div><button class="fu-btn" id="fuSaveOut" style="margin-top:10px">Save outcome to log</button></div>
+</div></div></div>
 <script>
 // ═══════════════════════════════════════════════════════════════
-// Follow-up Centre: free WhatsApp / email / copy. Nothing is sent
-// automatically: each button opens WhatsApp or your mail app with the
-// message ready, and you press Send. Phone / email are picked up from the
-// roster when it has Mobile / Email columns; otherwise you choose the chat.
+// Follow-up Centre. WhatsApp Web / Gmail / copy, with a Follow_Up_Log
+// in your Google Sheet. Nothing is sent automatically; you press Send.
 // ═══════════════════════════════════════════════════════════════
-var FU = { ctx: null };
+var FU = { ctx: null, queue: null };
+INS.log = []; INS.logOk = null;
 var HR_NAME = 'Mukund Pate';
+var SURVEY_LINK = 'https://happiness-index-eta.vercel.app/self-report.html';
 
 function fuRosterFind(name, id) {
   var list = window.__roster || [], nid = id ? normalizeId(id) : '', nn = normalizeName(name || '');
@@ -2705,23 +2718,65 @@ function fuRosterFind(name, id) {
   }
   return null;
 }
-function fuField(r, re) {
-  if (!r) return '';
-  for (var k in r) { if (re.test(k) && r[k]) return String(r[k]).trim(); }
-  return '';
-}
-function fuPhone(r) {
-  var d = fuField(r, /mobile|phone|whatsapp|contact/i).replace(/\D/g, '');
-  if (d.length === 10) d = '91' + d;
-  return d.length >= 11 ? d : '';
-}
+function fuField(r, re) { if (!r) return ''; for (var k in r) { if (re.test(k) && r[k]) return String(r[k]).trim(); } return ''; }
+function fuPhone(r) { var d = fuField(r, /mobile|phone|whatsapp|contact/i).replace(/\D/g, ''); if (d.length === 10) d = '91' + d; return d.length >= 11 ? d : ''; }
 function fuEmail(r) { return fuField(r, /e-?mail/i); }
 function fuFirst(n) { return String(n || '').trim().split(/\s+/)[0] || 'there'; }
-function fuFriday() {
-  var d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7));
-  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+function fuFriday() { var d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7)); return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
+function fuNorm(id) { return String(id || '').trim().toUpperCase().replace(/^MLO/, 'ML0'); }
+
+// ── Log ──────────────────────────────────────────────────────
+function fuLog(entry) {
+  entry.month = entry.month || awardCtx.month;
+  INS.log.push({ Logged_On: new Date().toISOString(), Month: entry.month, Employee_ID: entry.employeeId, Employee_Name: entry.employeeName, Department: entry.department, Manager: entry.manager, Type: entry.type, Kind: entry.kind, Channel: entry.channel, Outcome: entry.outcome, Notes: entry.notes });
+  insDecorate();
+  var hint = document.getElementById('fuHint');
+  fetch(APPS_SCRIPT_URL + '?action=logFollowup&token=' + encodeURIComponent(ACCESS_TOKEN) + '&data=' + encodeURIComponent(JSON.stringify(entry)))
+    .then(function(r) { return r.json(); })
+    .then(function(j) { if (hint) hint.textContent = j && j.ok ? 'Saved to Follow_Up_Log.' : 'Not saved to the sheet yet: add the Follow-up Log code to your Apps Script.'; })
+    .catch(function() { if (hint) hint.textContent = 'Not saved to the sheet yet: add the Follow-up Log code to your Apps Script.'; });
+}
+function fuLoadLog() {
+  fetch(APPS_SCRIPT_URL + '?action=followups&token=' + encodeURIComponent(ACCESS_TOKEN)).then(function(r) { return r.json(); })
+    .then(function(j) { INS.logOk = Array.isArray(j); INS.log = INS.logOk ? j : []; if (INS.model) insRender(); })
+    .catch(function() { INS.logOk = false; });
+}
+function insLastLog(key, name, types) {
+  var best = null;
+  INS.log.forEach(function(r) {
+    var t = String(r.Type || '').toLowerCase();
+    if (types.indexOf(t) === -1) return;
+    var hit = key ? (fuNorm(r.Employee_ID) === key || ('N:' + normalizeName(r.Employee_Name)) === key) : (normalizeName(r.Employee_Name) === normalizeName(name));
+    if (hit && (!best || new Date(r.Logged_On) >= new Date(best.Logged_On))) best = r;
+  });
+  return best;
+}
+function fuChip(r) {
+  if (!r) return '<span class="fu-chip none">Not followed up</span>';
+  var d = new Date(r.Logged_On), ds = isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  var o = String(r.Outcome || ''), cls = /resolved|agreed|no issue/i.test(o) ? 'ok' : /no response/i.test(o) ? 'bad' : 'mid';
+  var text = r.Channel === 'Outcome' || (o && !/awaiting/i.test(o)) ? o : 'Contacted';
+  return '<span class="fu-chip ' + cls + '">' + insEsc(text) + (ds ? ' · ' + ds : '') + '</span>';
+}
+function insDecorate() {
+  var root = document.getElementById('insightsBody');
+  if (!root || !INS.model) return;
+  Array.prototype.forEach.call(root.querySelectorAll('.fu-chip'), function(c) { c.remove(); });
+  Array.prototype.forEach.call(root.querySelectorAll('button[data-fu-person]'), function(b) {
+    var a = b.getAttribute('data-fu-person').split('|');
+    b.insertAdjacentHTML('afterend', '<div>' + fuChip(insLastLog(a[1], '', ['employee', 'manager'])) + '</div>');
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('button[data-fu-digest]'), function(b) {
+    var g = INS.dg && INS.dg[Number(b.getAttribute('data-fu-digest'))];
+    if (g) b.insertAdjacentHTML('afterend', '<div>' + fuChip(insLastLog('', g.manager, ['digest'])) + '</div>');
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('button[data-fu-pend]'), function(b) {
+    var g = INS.pend && INS.pend[Number(b.getAttribute('data-fu-pend'))];
+    if (g) b.insertAdjacentHTML('afterend', '<div>' + fuChip(insLastLog('', g.manager, ['reminder'])) + '</div>');
+  });
 }
 
+// ── Messages ─────────────────────────────────────────────────
 function fuMessage(kind, who, p, extra) {
   var emp = fuFirst(p && p.name), mgr = fuFirst(p && p.manager), fri = fuFriday();
   if (who === 'employee') {
@@ -2734,63 +2789,81 @@ function fuMessage(kind, who, p, extra) {
   return 'Hello ' + mgr + ', ' + HR_NAME + ' from HR here. Could you please have a quiet one-to-one with ' + (p && p.name) + ' this week to see how they are doing (workload, support, recognition)? Please share what you learn with me by ' + fri + '. Kindly keep this confidential.';
 }
 
-function fuOpen(opts) {
-  // opts: { title, recipients:[{label,name,phone,email}], message, subject }
+// ── Modal ────────────────────────────────────────────────────
+function fuOpen(opts, fromQueue) {
+  if (!fromQueue) FU.queue = null;
   FU.ctx = opts;
   document.getElementById('fuTitle').textContent = opts.title;
   var sel = document.getElementById('fuWho');
   sel.innerHTML = opts.recipients.map(function(r, i) { return '<option value="' + i + '">' + insEsc(r.label + ': ' + r.name) + '</option>'; }).join('');
   sel.value = '0';
+  document.getElementById('fuQueue').style.display = FU.queue ? 'flex' : 'none';
+  if (FU.queue) document.getElementById('fuQLabel').textContent = 'Message ' + (FU.queue.i + 1) + ' of ' + FU.queue.list.length;
+  document.getElementById('fuNotes').value = '';
+  document.getElementById('fuOutcome').selectedIndex = 0;
   fuFill();
   document.getElementById('fuModal').style.display = 'flex';
 }
+function fuCur() { return FU.ctx.recipients[Number(document.getElementById('fuWho').value) || 0]; }
 function fuFill() {
-  var c = FU.ctx, r = c.recipients[Number(document.getElementById('fuWho').value) || 0];
+  var r = fuCur();
   document.getElementById('fuPhone').value = r.phone || '';
   document.getElementById('fuEmail').value = r.email || '';
-  document.getElementById('fuMsg').value = (typeof r.message === 'string' ? r.message : c.message);
-  document.getElementById('fuHint').textContent = (r.phone || r.email) ? '' : 'No phone or email found in the roster for this person. WhatsApp will open so you can pick the chat; or type a number above.';
+  document.getElementById('fuMsg').value = r.message;
+  document.getElementById('fuHint').textContent = (r.phone || r.email) ? '' : 'No phone or email in the roster for this person. WhatsApp will open so you can pick the chat; or type a number above.';
+}
+function fuLogCur(channel, outcome, notes) {
+  var r = fuCur(), m = r.meta || {};
+  fuLog({ employeeId: m.employeeId || '', employeeName: m.employeeName || r.name, department: m.department || '', manager: m.manager || '', type: m.type || r.label.toLowerCase(), kind: m.kind || '', channel: channel, outcome: outcome || '', notes: (notes || '').slice(0, 200) });
 }
 function fuWhatsApp() {
   var ph = document.getElementById('fuPhone').value.replace(/\D/g, '');
   if (ph.length === 10) ph = '91' + ph;
   var text = encodeURIComponent(document.getElementById('fuMsg').value);
   var mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
-  // Desktop: go straight into WhatsApp Web's chat box for this number (no landing page),
-  // reusing the same tab each time. Phone: open the WhatsApp app.
   var url = mobile ? 'https://wa.me/' + ph + '?text=' + text : 'https://web.whatsapp.com/send?' + (ph ? 'phone=' + ph + '&' : '') + 'text=' + text + '&app_absent=0';
   window.open(url, mobile ? '_blank' : 'mgl_whatsapp_web');
+  fuLogCur('WhatsApp', 'Message sent, awaiting reply', '');
 }
 function fuMail() {
   var to = document.getElementById('fuEmail').value.trim();
   var sub = FU.ctx.subject || 'Following up on the happiness pulse';
+  if (fuCur().label === 'CEO' && to) { try { localStorage.setItem('mgl_ceo_email', to); } catch (e) {} }
   window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(document.getElementById('fuMsg').value), '_blank', 'noopener');
+  fuLogCur('Email', 'Message sent, awaiting reply', '');
 }
 function fuCopy() {
   var ta = document.getElementById('fuMsg');
   try { navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); }
   document.getElementById('fuHint').textContent = 'Message copied.';
 }
+function fuSaveOutcome() { fuLogCur('Outcome', document.getElementById('fuOutcome').value, document.getElementById('fuNotes').value); }
+function fuQueueGo(d) {
+  if (!FU.queue) return;
+  var i = FU.queue.i + d;
+  if (i < 0) return;
+  if (i >= FU.queue.list.length) { document.getElementById('fuModal').style.display = 'none'; FU.queue = null; return; }
+  FU.queue.i = i; fuOpen(FU.queue.list[i], true);
+}
+
+// ── Builders ─────────────────────────────────────────────────
 function fuForPerson(kind, key, extra) {
   var p = null;
   INS.model.people.forEach(function(x) { if (x.key === key) p = x; });
   if (!p) return;
   var er = fuRosterFind(p.name, key.indexOf('N:') === 0 ? '' : key), mr = fuRosterFind(p.manager, '');
+  var meta = { employeeId: key.indexOf('N:') === 0 ? '' : key, employeeName: p.name, department: p.dept || '', manager: p.manager || '', kind: kind };
   var recips = [
-    { label: 'Employee', name: p.name, phone: fuPhone(er), email: fuEmail(er), message: fuMessage(kind, 'employee', p, extra) },
-    { label: 'Manager', name: p.manager || '(manager not recorded)', phone: fuPhone(mr), email: fuEmail(mr), message: fuMessage(kind, 'manager', p, extra) }
+    { label: 'Employee', name: p.name, phone: fuPhone(er), email: fuEmail(er), message: fuMessage(kind, 'employee', p, extra), meta: Object.assign({ type: 'employee' }, meta) },
+    { label: 'Manager', name: p.manager || '(manager not recorded)', phone: fuPhone(mr), email: fuEmail(mr), message: fuMessage(kind, 'manager', p, extra), meta: Object.assign({ type: 'manager' }, meta) }
   ];
   if (kind === 'gap') recips.reverse();
   fuOpen({ title: 'Follow up: ' + p.name, recipients: recips, subject: 'Quick follow-up from HR' });
 }
-
-// ── Follow-up tab: one message per manager ───────────────────
 function insDigest(model) {
   var map = {}, last = model.months[model.months.length - 1];
   function add(p, why) {
-    var mg = p.manager || '(manager not recorded)';
-    var m = map[mg] || (map[mg] = {});
-    var e = m[p.key] || (m[p.key] = { p: p, why: [] });
+    var mg = p.manager || '(manager not recorded)', m = map[mg] || (map[mg] = {}), e = m[p.key] || (m[p.key] = { p: p, why: [] });
     if (e.why.indexOf(why) === -1) e.why.push(why);
   }
   insPersist(model).list.forEach(function(x) { add(x.p, x.streak >= 3 ? 'has felt low for several months' : 'has felt low recently'); });
@@ -2810,55 +2883,130 @@ function insPending() {
   if (!d || !Array.isArray(d.employees)) return [];
   d.employees.forEach(function(e) {
     if (e.selfReport || isExcludedFromCompletion(e)) return;
-    var r = fuRosterFind(e.name, e.employeeId || e.id);
+    var id = e.employeeId || e.id, r = fuRosterFind(e.name, id);
     if (r && r.Status && /inactive|left|exit|resign/i.test(r.Status)) return;
     var mg = String((r && r.Manager) || e.manager || '').trim() || '(manager not recorded)';
-    (by[mg] = by[mg] || []).push(e.name);
+    (by[mg] = by[mg] || []).push({ name: e.name, id: id, dept: e.department });
   });
-  return Object.keys(by).map(function(k) { return { manager: k, names: by[k] }; }).sort(function(a, b) { return b.names.length - a.names.length; });
+  return Object.keys(by).map(function(k) { return { manager: k, people: by[k], names: by[k].map(function(x) { return x.name; }) }; }).sort(function(a, b) { return b.names.length - a.names.length; });
 }
+function fuDigestOpts(i) {
+  var g = INS.dg[i], mr = fuRosterFind(g.manager, '');
+  var lines = g.items.map(function(x, n) { return (n + 1) + '. ' + x.p.name + ' (' + x.why.join(', ') + ')'; }).join('\n');
+  var msg = 'Hello ' + fuFirst(g.manager) + ', ' + HR_NAME + ' from HR here. After this month’s happiness pulse, may I request quiet one-to-ones this week with:\n' + lines + '\nThe aim is to listen and help (workload, support, recognition), not to question. Please share what you learn with me confidentially by ' + fuFriday() + '. Thank you.';
+  return { title: 'Check-in request: ' + g.manager, recipients: [{ label: 'Manager', name: g.manager, phone: fuPhone(mr), email: fuEmail(mr), message: msg, meta: { employeeName: g.manager, type: 'digest', kind: 'check-in request', department: '', manager: g.manager } }], subject: 'Quiet check-ins requested by HR' };
+}
+function fuPendingOpts(i) {
+  var g = INS.pend[i], mr = fuRosterFind(g.manager, '');
+  var msg = 'Hello ' + fuFirst(g.manager) + ', ' + HR_NAME + ' from HR here. These team members have not yet filled this month’s happiness pulse:\n' + g.names.map(function(n, k) { return (k + 1) + '. ' + n; }).join('\n') + '\nCould you please remind them to complete it by ' + fuFriday() + '? It takes only 2 minutes: ' + SURVEY_LINK + '\nThank you.';
+  return { title: 'Survey reminder: ' + g.manager, recipients: [{ label: 'Manager', name: g.manager, phone: fuPhone(mr), email: fuEmail(mr), message: msg, meta: { employeeName: g.manager, type: 'reminder', kind: 'manager reminder', department: '', manager: g.manager } }], subject: 'Reminder: happiness pulse pending' };
+}
+function fuEmpReminderOpts(pp, mgr) {
+  var er = fuRosterFind(pp.name, pp.id);
+  var msg = 'Hello ' + fuFirst(pp.name) + ', this is ' + HR_NAME + ' from HR. A gentle reminder to fill this month’s Happiness Pulse. It takes about 2 minutes: ' + SURVEY_LINK + '\nYour honest feedback helps us improve. Thank you!';
+  return { title: 'Reminder to ' + pp.name, recipients: [{ label: 'Employee', name: pp.name, phone: fuPhone(er), email: fuEmail(er), message: msg, meta: { employeeId: pp.id ? fuNorm(pp.id) : '', employeeName: pp.name, department: pp.dept || '', manager: mgr, type: 'reminder', kind: 'employee reminder' } }], subject: 'Reminder: monthly happiness pulse' };
+}
+function fuStartQueue(kind) {
+  var list = [];
+  if (kind === 'check') INS.dg.forEach(function(g, i) { list.push(fuDigestOpts(i)); });
+  else if (kind === 'remind') INS.pend.forEach(function(g, i) { list.push(fuPendingOpts(i)); });
+  else INS.pend.forEach(function(g) { g.people.forEach(function(pp) { list.push(fuEmpReminderOpts(pp, g.manager)); }); });
+  if (!list.length) return;
+  FU.queue = { list: list, i: 0 };
+  fuOpen(list[0], true);
+}
+
+// ── CEO summary ──────────────────────────────────────────────
+function fuCeo() {
+  var model = INS.model, cur = awardCtx.month, d = awardMonthCache[cur] || window.__kpiData, pd = awardMonthCache[shiftMonth(cur, -1)];
+  var org = d && d.orgAvgScore != null ? Number(d.orgAvgScore).toFixed(1) : 'n/a';
+  var delta = (pd && pd.orgAvgScore != null && d && d.orgAvgScore != null) ? (d.orgAvgScore - pd.orgAvgScore) : null;
+  var deltaTxt = delta === null ? '' : (Math.abs(delta) < 0.05 ? ' (unchanged vs ' + insShort(shiftMonth(cur, -1)) + ')' : ' (' + (delta > 0 ? 'up ' : 'down ') + Math.abs(delta).toFixed(1) + ' vs ' + insShort(shiftMonth(cur, -1)) + ')');
+  var pct = d && d.totalEmployees ? Math.round(d.reportedCount / d.totalEmployees * 100) : 0;
+  var depts = (d.departmentSummary || []).filter(function(x) { return x.avgScore !== null && x.avgScore !== undefined; }).sort(function(a, b) { return b.avgScore - a.avgScore; });
+  var imp = insImprovers(model), rec = imp.list.filter(function(x) { return x.kind === 'Recovered'; }).length;
+  var fl = imp.flows[imp.flows.length - 1];
+  var pers = insPersist(model).list.filter(function(x) { return x.streak >= 3; }).length, wl = insWatch(model).list.length;
+  var dimSum = {}, dimN = {};
+  (d.employees || []).forEach(function(e) { if (!e.selfReport) return; Object.keys(DIMENSION_LABELS).forEach(function(k) { var v = Number(e.selfReport[k]); if (!isNaN(v) && hasVal(e.selfReport[k])) { dimSum[k] = (dimSum[k] || 0) + v; dimN[k] = (dimN[k] || 0) + 1; } }); });
+  var dims = Object.keys(dimSum).map(function(k) { return { l: DIMENSION_LABELS[k], v: dimSum[k] / dimN[k] }; }).sort(function(a, b) { return a.v - b.v; });
+  var logged = INS.log.filter(function(r) { return r.Month === cur && /employee|manager/i.test(r.Type) && r.Channel !== 'Outcome'; }).length;
+  var resolved = INS.log.filter(function(r) { return r.Month === cur && /resolved|agreed|no issue/i.test(r.Outcome || ''); }).length;
+  var lines = ['Hello,', '', 'Summary of the Happiness & Satisfaction Pulse for ' + monthLabel(cur) + ' (responses so far):', '',
+    '• Org happiness score: ' + org + ' / 10' + deltaTxt,
+    '• Employee response: ' + (d.reportedCount || 0) + ' of ' + (d.totalEmployees || 0) + ' (' + pct + '%)'];
+  if (depts.length) lines.push('• Happiest team: ' + depts[0].department + ' (' + depts[0].avgScore + '); needs most support: ' + depts[depts.length - 1].department + ' (' + depts[depts.length - 1].avgScore + ')');
+  if (dims.length) lines.push('• Lowest-rated area: ' + dims[0].l + ' (' + dims[0].v.toFixed(1) + ' / 10)');
+  lines.push('', 'People', '• Employees who recovered to a healthy rating (8+): ' + rec + (fl && fl.low ? '; ' + Math.round(fl.back / fl.low * 100) + '% of low raters bounced back last cycle' : ''),
+    '• Consistently low for 3+ cycles: ' + pers, '• Early-warning watchlist: ' + wl,
+    '• HR follow-ups logged this cycle: ' + logged + (resolved ? ' (' + resolved + ' resolved or agreed)' : ''), '',
+    'Action in progress: quiet one-to-ones with managers for the people above, recognition for improvers, and reminders to pending respondents.', '', 'Regards,', HR_NAME, 'Head HR & Administration');
+  var saved = ''; try { saved = localStorage.getItem('mgl_ceo_email') || ''; } catch (e) {}
+  fuOpen({ title: 'Summary for CEO: ' + monthLabel(cur), recipients: [{ label: 'CEO', name: 'CEO', phone: '', email: saved, message: lines.join('\n'), meta: { employeeName: 'CEO summary', type: 'ceo', kind: 'monthly summary', department: '', manager: '' } }], subject: 'Happiness Pulse summary: ' + monthLabel(cur) });
+}
+
+// ── Impact: followed up vs not ───────────────────────────────
+function insImpactHtml(model) {
+  if (!INS.log.length) return '<div class="insight"><div class="insight-label">Proof of impact</div>Log your follow-ups (WhatsApp / Gmail / outcome buttons) and this panel will compare people you followed up with against those you did not.</div>';
+  var f = { n: 0, back: 0, d: [] }, u = { n: 0, back: 0, d: [] };
+  for (var i = 1; i < model.months.length; i++) {
+    var a = model.months[i - 1], b = model.months[i];
+    model.people.forEach(function(p) {
+      var x = p.rows[a], y = p.rows[b];
+      if (!x || !y || x.self === null || y.self === null || x.self >= INS_LOW) return;
+      var followed = INS.log.some(function(r) { return r.Month === a && /employee|manager/i.test(r.Type) && (fuNorm(r.Employee_ID) === p.key || ('N:' + normalizeName(r.Employee_Name)) === p.key); });
+      var g = followed ? f : u;
+      g.n++; g.d.push(y.self - x.self); if (y.self >= INS_LOW) g.back++;
+    });
+  }
+  function cell(g) { return g.n ? Math.round(g.back / g.n * 100) + '% bounced back <span class="ins-sub">(' + g.back + ' of ' + g.n + ', avg change ' + (meanOf(g.d) >= 0 ? '+' : '') + round1(meanOf(g.d)) + ')</span>' : 'no cases yet'; }
+  return '<div class="ins-kpis" style="grid-template-columns:1fr 1fr"><div class="ins-kpi"><b style="font-size:20px">' + cell(f) + '</b><span>Low raters you followed up with</span></div><div class="ins-kpi"><b style="font-size:20px;color:var(--text-soft)">' + cell(u) + '</b><span>Low raters not followed up</span></div></div>';
+}
+
+// ── Follow-ups tab ───────────────────────────────────────────
 function insRenderFollow(model) {
   var dg = insDigest(model), pend = insPending(), cur = awardCtx.month;
-  var h = '<p class="ins-lead">Free follow-up, one tap: each button opens <b>WhatsApp</b> or <b>Gmail</b> with the message already written. You review it and press Send yourself. Messages to managers never quote an employee’s scores, only that a check-in would help. Phone and email are read from the roster if it has Mobile / Email columns; otherwise WhatsApp lets you pick the chat.</p>' +
+  INS.dg = dg; INS.pend = pend;
+  var pc = pend.reduce(function(a, b) { return a + b.names.length; }, 0);
+  var h = '<p class="ins-lead">Free follow-up in one tap. Every button opens <b>WhatsApp Web</b> or <b>Gmail</b> with the message ready; you edit and press Send. Each tap is recorded in the <b>Follow_Up_Log</b> sheet. Messages to managers never quote an employee’s scores.' +
+    (INS.logOk === false ? ' <b style="color:var(--red)">Log not connected yet: add the Follow-up Log code to your Apps Script.</b>' : '') + '</p>' +
+    '<div class="fu-bar"><button class="fu-btn" data-fu-queue="check"' + (dg.length ? '' : ' disabled') + '>Check-in requests, one by one (' + dg.length + ')</button><button class="fu-btn" data-fu-queue="remind"' + (pc ? '' : ' disabled') + '>Remind managers, one by one (' + pend.length + ')</button><button class="fu-btn" data-fu-queue="emp"' + (pc ? '' : ' disabled') + '>Remind pending employees directly (' + pc + ')</button><button class="fu-btn wa" id="fuCeoBtn">Draft summary for CEO</button></div>' +
     '<h4 class="ins-h">Check-ins to request, by manager (' + dg.length + ')</h4>';
   var rows = dg.map(function(g, i) {
     return '<tr><td><strong>' + insEsc(g.manager) + '</strong></td><td class="m"><b>' + g.items.length + '</b></td><td>' + g.items.slice(0, 6).map(function(x) { return '<span class="fr-factor">' + insEsc(x.p.name) + '</span>'; }).join(' ') + (g.items.length > 6 ? ' +' + (g.items.length - 6) + ' more' : '') + '</td><td class="m"><button class="dl-btn" data-fu-digest="' + i + '">Message</button></td></tr>';
   }).join('');
   h += rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Manager / HOD</th><th class="m">People</th><th>Who</th><th class="m">Follow up</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No check-ins needed right now.</div>';
-  h += '<h4 class="ins-h">Survey reminders for ' + monthLabel(cur) + ' (' + pend.reduce(function(a, b) { return a + b.names.length; }, 0) + ' pending)</h4>';
+  h += '<h4 class="ins-h">Survey reminders for ' + monthLabel(cur) + ' (' + pc + ' pending)</h4>';
   var prow = pend.map(function(g, i) {
     return '<tr><td><strong>' + insEsc(g.manager) + '</strong></td><td class="m"><b>' + g.names.length + '</b></td><td>' + g.names.slice(0, 6).map(function(n) { return '<span class="fr-factor">' + insEsc(n) + '</span>'; }).join(' ') + (g.names.length > 6 ? ' +' + (g.names.length - 6) + ' more' : '') + '</td><td class="m"><button class="dl-btn" data-fu-pend="' + i + '">Remind</button></td></tr>';
   }).join('');
   h += prow ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Manager / HOD</th><th class="m">Pending</th><th>Who</th><th class="m">Follow up</th></tr></thead><tbody>' + prow + '</tbody></table></div>' : '<div class="empty-state">Everyone has responded.</div>';
-  INS.dg = dg; INS.pend = pend;
-  INS.exp.follow = { name: 'follow-ups', note: 'Check-ins to request from each manager (no scores shown).', headers: ['Manager', 'Employee', 'Reason'], rows: [].concat.apply([], dg.map(function(g) { return g.items.map(function(x) { return { 'Manager': g.manager, 'Employee': x.p.name, 'Reason': x.why.join('; ') }; }); })) };
+  var recent = INS.log.slice().sort(function(a, b) { return new Date(b.Logged_On) - new Date(a.Logged_On); }).slice(0, 15);
+  h += '<h4 class="ins-h">Recent follow-up log (' + INS.log.length + ' entries)</h4>' + (recent.length ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>When</th><th>Who</th><th>Type</th><th>Channel</th><th>Outcome</th><th>Notes</th></tr></thead><tbody>' + recent.map(function(r) { var dd = new Date(r.Logged_On); return '<tr><td>' + (isNaN(dd) ? '' : dd.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</td><td><strong>' + insEsc(r.Employee_Name) + '</strong></td><td>' + insEsc(r.Type) + (r.Kind ? ' <span class="ins-sub">' + insEsc(r.Kind) + '</span>' : '') + '</td><td>' + insEsc(r.Channel) + '</td><td>' + insEsc(r.Outcome) + '</td><td class="ins-note">' + insEsc(r.Notes) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty-state">Nothing logged yet. Entries appear here as you send messages.</div>');
+  INS.exp.follow = { name: 'follow-up-log', note: 'Follow-up log, most recent first.', headers: ['When', 'Who', 'Type', 'Kind', 'Channel', 'Outcome', 'Notes', 'Month'], rows: INS.log.slice().sort(function(a, b) { return new Date(b.Logged_On) - new Date(a.Logged_On); }).map(function(r) { return { 'When': r.Logged_On, 'Who': r.Employee_Name, 'Type': r.Type, 'Kind': r.Kind, 'Channel': r.Channel, 'Outcome': r.Outcome, 'Notes': r.Notes, 'Month': r.Month }; }) };
   return h;
-}
-function fuDigest(i) {
-  var g = INS.dg[i], mr = fuRosterFind(g.manager, '');
-  var lines = g.items.map(function(x, n) { return (n + 1) + '. ' + x.p.name + ' (' + x.why.join(', ') + ')'; }).join('\n');
-  var msg = 'Hello ' + fuFirst(g.manager) + ', ' + HR_NAME + ' from HR here. After this month’s happiness pulse, may I request quiet one-to-ones this week with:\n' + lines + '\nThe aim is to listen and help (workload, support, recognition), not to question. Please share what you learn with me confidentially by ' + fuFriday() + '. Thank you.';
-  fuOpen({ title: 'Check-in request: ' + g.manager, recipients: [{ label: 'Manager', name: g.manager, phone: fuPhone(mr), email: fuEmail(mr), message: msg }], subject: 'Quiet check-ins requested by HR' });
-}
-function fuPending(i) {
-  var g = INS.pend[i], mr = fuRosterFind(g.manager, '');
-  var msg = 'Hello ' + fuFirst(g.manager) + ', ' + HR_NAME + ' from HR here. These team members have not yet filled this month’s happiness pulse:\n' + g.names.map(function(n, k) { return (k + 1) + '. ' + n; }).join('\n') + '\nCould you please remind them to complete it by ' + fuFriday() + '? It takes only 2 minutes. Thank you.';
-  fuOpen({ title: 'Survey reminder: ' + g.manager, recipients: [{ label: 'Manager', name: g.manager, phone: fuPhone(mr), email: fuEmail(mr), message: msg }], subject: 'Reminder: happiness pulse pending' });
 }
 
 document.addEventListener('click', function(ev) {
+  var q = ev.target.closest('[data-fu-queue]');
+  if (q) { fuStartQueue(q.getAttribute('data-fu-queue')); return; }
+  if (ev.target.id === 'fuCeoBtn') { fuCeo(); return; }
   var b = ev.target.closest('[data-fu-digest],[data-fu-pend],[data-fu-person]');
   if (!b) return;
-  if (b.hasAttribute('data-fu-digest')) fuDigest(Number(b.getAttribute('data-fu-digest')));
-  else if (b.hasAttribute('data-fu-pend')) fuPending(Number(b.getAttribute('data-fu-pend')));
+  if (b.hasAttribute('data-fu-digest')) fuOpen(fuDigestOpts(Number(b.getAttribute('data-fu-digest'))));
+  else if (b.hasAttribute('data-fu-pend')) fuOpen(fuPendingOpts(Number(b.getAttribute('data-fu-pend'))));
   else { var a = b.getAttribute('data-fu-person').split('|'); fuForPerson(a[0], a[1], a[2]); }
 });
 document.getElementById('fuWho').addEventListener('change', fuFill);
 document.getElementById('fuWa').addEventListener('click', fuWhatsApp);
 document.getElementById('fuMail').addEventListener('click', fuMail);
 document.getElementById('fuCopy').addEventListener('click', fuCopy);
-document.getElementById('fuClose').addEventListener('click', function() { document.getElementById('fuModal').style.display = 'none'; });
-document.getElementById('fuModal').addEventListener('click', function(ev) { if (ev.target === this) this.style.display = 'none'; });
+document.getElementById('fuSaveOut').addEventListener('click', fuSaveOutcome);
+document.getElementById('fuNext').addEventListener('click', function() { fuQueueGo(1); });
+document.getElementById('fuPrev').addEventListener('click', function() { fuQueueGo(-1); });
+document.getElementById('fuClose').addEventListener('click', function() { document.getElementById('fuModal').style.display = 'none'; FU.queue = null; });
+document.getElementById('fuModal').addEventListener('click', function(ev) { if (ev.target === this) { this.style.display = 'none'; FU.queue = null; } });
+fuLoadLog();
 </script>
 </body>
 </html>
