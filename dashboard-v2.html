@@ -193,6 +193,14 @@
   .tone-neutral { background: #F0EEE6; color: var(--text-soft); }
   .scroll-box { max-height: 420px; overflow-y: auto; }
 
+  .health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 6px; }
+  .health-tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 16px 16px; text-align: center; }
+  .health-tile.overall { background: var(--green-l); border-color: #BFE2CE; }
+  .health-name { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-soft); }
+  .health-status { font-size: 12px; font-weight: 600; margin-top: 2px; }
+  .health-pct { font-family: 'Source Serif 4', Georgia, serif; font-size: 52px; font-weight: 700; line-height: 1.1; margin: 8px 0 4px; letter-spacing: -.02em; }
+  .health-pct.good { color: var(--green); } .health-pct.watch { color: var(--amber); } .health-pct.risk { color: var(--red); }
+  .health-sub { font-size: 11.5px; color: var(--text-soft); }
   .pie-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; }
   .pie-item { text-align: center; }
   .pie-title { font-size: 12px; color: var(--text-soft); margin-bottom: 8px; }
@@ -246,6 +254,12 @@
 <div class="wrap" style="margin-top:24px;">
 
   <div class="kpi-row" id="kpiRow"></div>
+
+  <div class="card">
+    <h3>Overall Health</h3>
+    <p class="card-sub">Share of team members rating each area in the Healthy band (7.5 or above) this month.</p>
+    <div class="health-grid" id="healthGrid"></div>
+  </div>
 
   <div class="card">
     <h3>Monthly Happiness Trend</h3>
@@ -387,8 +401,7 @@ var DIMENSION_LABELS = {
   Manager_Support_Score: 'Manager Support',
   Growth_Score: 'Growth',
   Recognition_Score: 'Recognition',
-  Work_Environment_Score: 'Work Environment',
-  Compensation_Fairness_Score: 'Compensation Fairness'
+  Work_Environment_Score: 'Work Environment'
 };
 
 var JUNK_ANSWERS = [
@@ -1263,6 +1276,32 @@ function renderInsightRatingDist(data) {
 // colored by the same health-band convention used everywhere else (green
 // ≥7.5, amber 5-7.4, red <5), and a dashed reference line marks the healthy
 // threshold so the chart is readable without a legend.
+function renderOverallHealth(data) {
+  var el = document.getElementById('healthGrid');
+  var emps = data.employees || [];
+  function tile(label, values, overall) {
+    var t = computeBandTally(values);
+    if (!t.total) {
+      return '<div class="health-tile' + (overall ? ' overall' : '') + '"><div class="health-name">' + label + '</div><div class="health-pct" style="color:var(--text-soft)">—</div><div class="health-sub">No responses yet</div></div>';
+    }
+    var pct = Math.round(t.highPct);
+    var cls = pct >= 75 ? 'good' : pct >= 50 ? 'watch' : 'risk';
+    var status = pct >= 75 ? 'Healthy' : pct >= 50 ? 'Watch' : 'Needs attention';
+    return '<div class="health-tile' + (overall ? ' overall' : '') + '"><div class="health-name">' + label + '</div>' +
+      '<div class="health-status health-pct ' + cls + '" style="font-size:12px;margin:2px 0 0;font-family:Inter,sans-serif;letter-spacing:0;">(' + status + ')</div>' +
+      '<div class="health-pct ' + cls + '">' + pct + '%</div>' +
+      '<div class="health-sub">' + t.high + ' of ' + t.total + ' responses</div></div>';
+  }
+  var html = '';
+  Object.keys(DIMENSION_LABELS).forEach(function(dim) {
+    var values = emps.filter(function(e) { return e.selfReport; }).map(function(e) { return Number(e.selfReport[dim]); });
+    html += tile(DIMENSION_LABELS[dim], values, false);
+  });
+  var combined = emps.filter(function(e) { return e.combinedScore !== null && e.combinedScore !== undefined; }).map(function(e) { return Number(e.combinedScore); });
+  html += tile('Overall', combined, true);
+  el.innerHTML = html;
+}
+
 function renderMonthlyTrend(trendSeries) {
   var el = document.getElementById('trendChart');
   var points = (trendSeries || [])
@@ -1593,6 +1632,7 @@ function renderAll(data, prev, roster, month, trendSeries) {
 
   renderHero(enrichedData, prev, month);
   renderInsightDataQuality(unmatchedNoRosterMatch, unmatchedInactiveStatus);
+  renderOverallHealth(enrichedData);
   renderMonthlyTrend(trendSeries);
   renderInsightTrend(trendSeries);
   renderDeptLeaderboard(trendSeries);
