@@ -425,7 +425,9 @@ function combineFromRows(selfRow, mgrRow) {
     if (vals.length) sAvg = vals.reduce(function(a, b) { return a + b; }, 0) / vals.length;
   }
   var mgr = null;
-  if (mgrRow && mgrRow.Perceived_Satisfaction_Score !== '' && mgrRow.Perceived_Satisfaction_Score !== null && mgrRow.Perceived_Satisfaction_Score !== undefined) {
+  // Entries for people who have already left (score 1 + "left"/"resigned" note) are not satisfaction readings.
+  var leaver = mgrRow && Number(mgrRow.Perceived_Satisfaction_Score) <= 2 && /\b(left|leave us|resign(ed)?|not in our company|not under me|not a member of my team|no longer)\b/i.test(String(mgrRow.Notes || ''));
+  if (!leaver && mgrRow && mgrRow.Perceived_Satisfaction_Score !== '' && mgrRow.Perceived_Satisfaction_Score !== null && mgrRow.Perceived_Satisfaction_Score !== undefined) {
     var m = Number(mgrRow.Perceived_Satisfaction_Score);
     if (!isNaN(m)) mgr = m;
   }
@@ -546,35 +548,44 @@ function renderTable(employees) {
   body.innerHTML = html;
 }
 
-function populateDeptFilter(employees) {
-  var sel = document.getElementById('filterDept');
-  var current = sel.value;
-  var depts = Array.from(new Set(employees.map(function(e) { return e.department; }))).sort();
-  var opts = ['<option value="">All Departments</option>'];
-  depts.forEach(function(d) { opts.push('<option value="' + d + '">' + d + '</option>'); });
-  sel.innerHTML = opts.join('');
-  if (depts.indexOf(current) !== -1) sel.value = current;
+// ── Linked (cascading) filters ──
+// Department, Manager and Location narrow each other: every dropdown lists
+// only values that exist among the people matching the OTHER selections, with
+// a head-count beside each. Pick Engineering and the Manager list shows only
+// Engineering managers; pick a Manager first and the Department and Location
+// lists shrink to where that manager's people sit. A selection that no longer
+// fits is cleared automatically.
+function cascadeFilters(pool, dims) {
+  for (var iter = 0; iter < 4; iter++) {
+    var changed = false;
+    dims.forEach(function(d) {
+      var sel = document.getElementById(d.id);
+      var cur = sel.value;
+      var counts = {};
+      pool.forEach(function(e) {
+        var ok = dims.every(function(o) {
+          if (o === d) return true;
+          var v = document.getElementById(o.id).value;
+          return !v || e[o.field] === v;
+        });
+        if (ok && e[d.field]) counts[e[d.field]] = (counts[e[d.field]] || 0) + 1;
+      });
+      var keys = Object.keys(counts).sort();
+      sel.innerHTML = '<option value="">' + d.all + '</option>' + keys.map(function(k) {
+        var safe = String(k).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+        return '<option value="' + safe + '">' + safe + ' (' + counts[k] + ')</option>';
+      }).join('');
+      if (cur && counts[cur]) sel.value = cur;
+      else { sel.value = ''; if (cur) changed = true; }
+    });
+    if (!changed) break;
+  }
 }
-
-function populateManagerFilter(employees) {
-  var sel = document.getElementById('filterManager');
-  var current = sel.value;
-  var managers = Array.from(new Set(employees.map(function(e) { return e.manager; }).filter(function(m) { return m; }))).sort();
-  var opts = ['<option value="">All Managers</option>'];
-  managers.forEach(function(m) { opts.push('<option value="' + m + '">' + m + '</option>'); });
-  sel.innerHTML = opts.join('');
-  if (managers.indexOf(current) !== -1) sel.value = current;
-}
-
-function populateLocationFilter(employees) {
-  var sel = document.getElementById('filterLocation');
-  var current = sel.value;
-  var locs = Array.from(new Set(employees.map(function(e) { return e.location; }).filter(function(l) { return l; }))).sort();
-  var opts = ['<option value="">All Locations</option>'];
-  locs.forEach(function(l) { opts.push('<option value="' + l + '">' + l + '</option>'); });
-  sel.innerHTML = opts.join('');
-  if (locs.indexOf(current) !== -1) sel.value = current;
-}
+var TEAM_FILTER_DIMS = [
+  { id: 'filterDept', field: 'department', all: 'All Departments' },
+  { id: 'filterManager', field: 'manager', all: 'All Managers' },
+  { id: 'filterLocation', field: 'location', all: 'All Locations' }
+];
 
 function getFilters() {
   return {
@@ -591,6 +602,7 @@ function getFilters() {
 }
 
 function applyFilters() {
+  cascadeFilters(currentEmployees, TEAM_FILTER_DIMS);
   var f = getFilters();
   var filtered = currentEmployees.filter(function(e) {
     if (f.name) {
@@ -729,9 +741,6 @@ function fetchFullReport(month) {
       subjectiveKeys = detectSubjectiveKeys(currentEmployees);
       renderSubjectiveNote(unmatchedNoRosterMatch, unmatchedInactiveStatus);
       buildHeader();
-      populateDeptFilter(currentEmployees);
-      populateManagerFilter(currentEmployees);
-      populateLocationFilter(currentEmployees);
       applyFilters();
     })
     .catch(function() {
