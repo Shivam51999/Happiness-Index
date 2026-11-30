@@ -250,7 +250,6 @@
       <span class="topbar-tag">Preview build</span>
     </div>
     <div class="topbar-nav">
-      <a href="full-report.html">Legacy full report</a>
       <a href="dashboard-v2.html">Executive Briefing</a>
       <a href="full-report-v2.html" class="current">Full Report v2</a>
     </div>
@@ -411,6 +410,30 @@ function deriveAttritionRisk(e) {
   }
   if (typeof e.attritionRisk === 'string') return isYesFlag(e.attritionRisk);
   return e.attritionRisk === true;
+}
+// Combined score recomputed from the 5 current questions (Compensation
+// Fairness retired), same 60/40 blend as the backend, so every month is scored
+// the same way regardless of which backend version is deployed.
+function combineFromRows(selfRow, mgrRow) {
+  var sAvg = null;
+  if (selfRow) {
+    var vals = [];
+    Object.keys(DIMENSION_LABELS).forEach(function(k) {
+      var v = selfRow[k];
+      if (v !== null && v !== undefined && v !== '' && !isNaN(Number(v))) vals.push(Number(v));
+    });
+    if (vals.length) sAvg = vals.reduce(function(a, b) { return a + b; }, 0) / vals.length;
+  }
+  var mgr = null;
+  if (mgrRow && mgrRow.Perceived_Satisfaction_Score !== '' && mgrRow.Perceived_Satisfaction_Score !== null && mgrRow.Perceived_Satisfaction_Score !== undefined) {
+    var m = Number(mgrRow.Perceived_Satisfaction_Score);
+    if (!isNaN(m)) mgr = m;
+  }
+  function r1(x) { return Math.round(x * 10) / 10; }
+  if (sAvg !== null && mgr !== null) return r1(sAvg * 0.6 + mgr * 0.4);
+  if (sAvg !== null) return r1(sAvg);
+  if (mgr !== null) return r1(mgr);
+  return null;
 }
 function isTeamPending(e) { return e.selfAvg === null || e.selfAvg === undefined; }
 function isManagerPending(e) { return e.managerScore === null || e.managerScore === undefined; }
@@ -634,7 +657,10 @@ function fetchFullReport(month) {
   }
 
   Promise.all([
-    fetch(APPS_SCRIPT_URL + '?action=dashboard&month=' + month + '&token=' + encodeURIComponent(ACCESS_TOKEN)).then(function(r) { return r.json(); }),
+    fetch(APPS_SCRIPT_URL + '?action=dashboard&month=' + month + '&token=' + encodeURIComponent(ACCESS_TOKEN)).then(function(r) { return r.json(); }).then(function(d) {
+      if (d && Array.isArray(d.employees)) d.employees.forEach(function(e) { e.combinedScore = combineFromRows(e.selfReport, e.managerInput); });
+      return d;
+    }),
     fetchRoster()
   ]).then(function(results) {
       var data = results[0];
@@ -656,7 +682,8 @@ function fetchFullReport(month) {
 
       var dashById = {}, dashByName = {};
       (data.employees || []).forEach(function(e) {
-        if (e.id) dashById[normalizeId(e.id)] = e;
+        var rid0 = e.id || e.employeeId;
+        if (rid0) dashById[normalizeId(rid0)] = e;
         if (e.name) dashByName[normalizeName(e.name)] = e;
       });
 
@@ -669,7 +696,7 @@ function fetchFullReport(month) {
         return Object.assign({}, e, {
           name: e.name || (r && r.name),
           department: e.department || (r && r.department),
-          id: e.id || (r && r.id),
+          id: e.id || e.employeeId || (r && r.id),
           manager: (r && r.manager) || null,
           location: (r && r.location) || null,
           selfAvg: selfReportAvg(e.selfReport),
@@ -692,7 +719,8 @@ function fetchFullReport(month) {
       var unmatchedInactiveStatus = [];
       (data.employees || []).forEach(function(e) {
         if (matchedDash.indexOf(e) !== -1) return;
-        var rInfo = (e.id && rosterById[normalizeId(e.id)]) || rosterByName[normalizeName(e.name)] || null;
+        var rid1 = e.id || e.employeeId;
+        var rInfo = (rid1 && rosterById[normalizeId(rid1)]) || rosterByName[normalizeName(e.name)] || null;
         var label = e.name || (e.id ? ('ID ' + e.id + ', no name on the record') : '(record with no name and no ID)');
         if (rInfo) { unmatchedInactiveStatus.push(label); } else { unmatchedNoRosterMatch.push(label); }
         currentEmployees.push(enrich(e, rInfo));
@@ -781,6 +809,7 @@ function onCompareEmployeeChange() {
         metaEl.textContent = 'No self-report or manager input found for this employee yet, in any month.';
         return;
       }
+      trend.forEach(function(t) { t.combinedScore = combineFromRows(t.selfReport, t.managerInput); });
       compareTrendData = trend;
       var opt = sel.options[sel.selectedIndex];
       var name = opt.textContent.split(' — ')[0];
