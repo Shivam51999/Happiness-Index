@@ -464,6 +464,7 @@ function populateMonthSelect(monthsBack) {
   for (var i = -1; i < monthsBack; i++) {
     var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    if (key < '2026-07') continue;   // June 2026 (test entries) excluded
     var label = d.toLocaleString('en-US', { month: 'long', year: 'numeric' }) + (i === -1 ? ' (upcoming cycle)' : '');
     opts.push('<option value="' + key + '">' + label + '</option>');
   }
@@ -818,6 +819,7 @@ function onCompareEmployeeChange() {
         metaEl.textContent = 'No self-report or manager input found for this employee yet, in any month.';
         return;
       }
+      trend = trend.filter(function(t) { return t.month >= '2026-07'; });
       trend.forEach(function(t) { t.combinedScore = combineFromRows(t.selfReport, t.managerInput); });
       compareTrendData = trend;
       var opt = sel.options[sel.selectedIndex];
