@@ -312,6 +312,12 @@
   .modal-sub { font-size: 13px; color: var(--text-soft); margin-top: 4px; line-height: 1.5; }
   .modal-x { border: none; background: none; font-size: 30px; line-height: 1; cursor: pointer; color: var(--text-soft); }
   .modal-body { padding: 8px 26px 24px; overflow: auto; }
+  .fu-l { display: block; font-size: 12px; font-weight: 600; color: var(--text-soft); margin: 14px 0 5px; text-transform: uppercase; letter-spacing: .6px; }
+  .fu-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fu-ta { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px; font: 14px/1.5 'Inter', sans-serif; resize: vertical; }
+  .fu-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .fu-btn { border: 1px solid var(--line); background: #fff; color: var(--ink); font: 700 14px 'Inter', sans-serif; padding: 11px 18px; border-radius: 10px; cursor: pointer; }
+  .fu-btn.wa { background: #1FA855; border-color: #1FA855; color: #fff; }
 </style>
 </head>
 <body>
@@ -416,6 +422,7 @@
       <button data-tab="gaps">Perception Gaps</button>
       <button data-tab="watch">Silent-Leaver Watchlist</button>
       <button data-tab="chronic">Chronic Flags</button>
+      <button data-tab="follow">Follow-ups</button>
     </div>
     <div id="insightsBody"><div class="empty-state">Loading insights…</div></div>
   </div>
@@ -748,6 +755,7 @@ function populateMonthSelect(monthsBack) {
   for (var i = -1; i < monthsBack; i++) {
     var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     var key = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+    if (key < MIN_MONTH) continue;
     var suffix = i === -1 ? ' (upcoming cycle)' : '';
     opts.push('<option value="' + key + '">' + d.toLocaleString('en-US', { month: 'long', year: 'numeric' }) + suffix + '</option>');
   }
@@ -755,6 +763,7 @@ function populateMonthSelect(monthsBack) {
 }
 
 function fetchMonth(month) {
+  if (month < MIN_MONTH) return Promise.resolve(null);
   return fetch(APPS_SCRIPT_URL + '?action=dashboard&month=' + encodeURIComponent(month) + '&token=' + encodeURIComponent(ACCESS_TOKEN))
     .then(function(r) { return r.json(); })
     .then(recomputeMonthData)
@@ -768,6 +777,7 @@ function fetchMonth(month) {
 // backend (60% self-report average + 40% manager view), so every month,
 // including months filled before the question was removed, is scored the
 // same way and this page never depends on which backend version is live.
+var MIN_MONTH = '2026-07';   // June 2026 (test entries) is excluded from every view
 function round1(x) { return Math.round(x * 10) / 10; }
 function hasVal(v) { return v !== null && v !== undefined && v !== ''; }
 function meanOf(a) { return a.length ? a.reduce(function(x, y) { return x + y; }, 0) / a.length : null; }
@@ -1632,7 +1642,7 @@ function renderInsightTrend(trendSeries) {
 }
 
 // ═══════════════ Happiness Award Race + Leader tracker ═══════════════
-var AWARD_FIRST_MONTH = '2026-06';      // first month counted in the inaugural cycle
+var AWARD_FIRST_MONTH = '2026-07';      // first month counted in the inaugural cycle
 var AWARD_INAUGURAL_END = '2026-12';    // inaugural cycle runs to here, then every quarter
 var AWARD_MIN_RESPONSE_PCT = 70;        // eligibility: average response rate
 var AWARD_MIN_MONTHS = 2;               // eligibility: months with data
@@ -1675,7 +1685,7 @@ function monthRange(a, b) {
 
 function awardPeriods(maxKey) {
   var list = [];
-  list.push({ id: 'inaug', label: 'Inaugural cycle · Jun–Dec 2026', months: monthRange(AWARD_FIRST_MONTH, AWARD_INAUGURAL_END) });
+  list.push({ id: 'inaug', label: 'Inaugural cycle · Jul–Dec 2026', months: monthRange(AWARD_FIRST_MONTH, AWARD_INAUGURAL_END) });
   var y = 2027, q = 0;
   while (y < 2032) {
     var start = y + '-' + pad2(q * 3 + 1);
@@ -2198,7 +2208,8 @@ function loadAll(month) {
     var trendSeries = histSeries.concat([
       { month: shiftMonth(month, -1), data: prev },
       { month: month, data: data }
-    ]);
+    ]).filter(function(x) { return x.month >= MIN_MONTH; });
+    window.__roster = Array.isArray(roster) ? roster : [];
     renderAll(data, prev, Array.isArray(roster) ? roster : [], month, trendSeries);
   });
 }
@@ -2409,10 +2420,10 @@ function insRenderImprove(model) {
   var rows = r.list.map(function(x) {
     var badge = x.kind === 'Recovered' ? 'badge-calibrated' : x.kind === 'Rising' ? 'badge-under' : 'badge-over';
     var ex = x.retWin ? ' <span class="badge badge-calibrated" title="Retention intent was ' + x.retFrom + '/10, now ' + x.retTo + '/10">Wants to stay ↑</span>' : '';
-    return '<tr><td><strong>' + insEsc(x.p.name) + '</strong><div class="ins-sub">' + insEsc(x.p.dept || '') + '</div></td><td>' + insEsc(x.p.manager || '—') + '</td><td>' + insTrail(x.p, model.months) + '</td><td class="m">' + (x.uplift === null ? '—' : '<span style="color:var(--green);font-weight:700">+' + round1(x.uplift) + '</span>') + '</td><td><span class="badge ' + badge + '">' + x.kind + '</span>' + ex + '</td></tr>';
+    return '<tr><td><strong>' + insEsc(x.p.name) + '</strong><div class="ins-sub">' + insEsc(x.p.dept || '') + '</div></td><td>' + insEsc(x.p.manager || '—') + '</td><td>' + insTrail(x.p, model.months) + '</td><td class="m">' + (x.uplift === null ? '—' : '<span style="color:var(--green);font-weight:700">+' + round1(x.uplift) + '</span>') + '</td><td><span class="badge ' + badge + '">' + x.kind + '</span>' + ex + '</td><td class="m"><button class="dl-btn" data-fu-person="improve|' + insEsc(x.p.key) + '">Thank</button></td></tr>';
   }).join('');
   h += '<h4 class="ins-h">Employees who improved (' + r.list.length + ')</h4>' +
-    (rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Rated by</th><th>Self-rating by month</th><th class="m">Uplift</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No improvers yet. This appears once an employee has two or more months of ratings.</div>');
+    (rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Rated by</th><th>Self-rating by month</th><th class="m">Uplift</th><th>Status</th><th class="m">Follow up</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No improvers yet. This appears once an employee has two or more months of ratings.</div>');
   h += '<div class="insight"><div class="insight-label">How to use this</div>Uplift = latest self-rating minus the person\u2019s previous low (Recovered) or previous average (Rising). Recovery rate is the share of people who rated below ' + INS_LOW + ' in one cycle and are at ' + INS_LOW + ' or above the next. Use it as indicative evidence for your follow-up conversations, not proof: some people recover on their own, and high ratings overall mean small moves can look large.</div>';
   INS.exp.improve = { name: 'improvers', note: 'Employees whose self-rating improved. Uplift = latest minus previous low (Recovered) or previous average (Rising).', headers: ['Employee', 'Department', 'Rated by', 'Self-rating by month', 'Uplift', 'Status'], rows: r.list.map(function(x) { return { 'Employee': x.p.name, 'Department': x.p.dept, 'Rated by': x.p.manager, 'Self-rating by month': insSeries(x.p, model.months).filter(function(s) { return s.v !== null; }).map(function(s) { return insShort(s.m) + ' ' + round1(s.v); }).join(' > '), 'Uplift': x.uplift === null ? '' : round1(x.uplift), 'Status': x.kind }; }) };
   return h;
@@ -2457,9 +2468,9 @@ function insGapDraw() {
   if (!el) return;
   var rows = r.pairs.map(function(x) {
     var lb = insGapLabel(x.gap);
-    return '<tr><td><strong>' + insEsc(x.p.name) + '</strong><div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insShort(x.m) + '</div></td><td>' + insEsc(x.p.manager || '—') + '</td><td class="m">' + insPill(x.self) + '</td><td class="m">' + insPill(x.mgr) + '</td><td class="m"><b>' + (x.gap > 0 ? '+' : '') + x.gap + '</b></td><td><span class="badge ' + lb[1] + '">' + lb[0] + '</span></td><td class="ins-note">' + insEsc(x.note.slice(0, 120)) + '</td></tr>';
+    return '<tr><td><strong>' + insEsc(x.p.name) + '</strong><div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insShort(x.m) + '</div></td><td>' + insEsc(x.p.manager || '—') + '</td><td class="m">' + insPill(x.self) + '</td><td class="m">' + insPill(x.mgr) + '</td><td class="m"><b>' + (x.gap > 0 ? '+' : '') + x.gap + '</b></td><td><span class="badge ' + lb[1] + '">' + lb[0] + '</span></td><td class="ins-note">' + insEsc(x.note.slice(0, 120)) + '</td><td class="m"><button class="dl-btn" data-fu-person="gap|' + insEsc(x.p.key) + '">Follow up</button></td></tr>';
   }).join('');
-  el.innerHTML = '<div class="ins-count">' + r.pairs.length + ' of ' + r.g.pairs.length + ' people with both ratings</div>' + (rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Manager</th><th class="m">Own rating</th><th class="m">Manager\u2019s view</th><th class="m">Gap</th><th>Read</th><th>Manager note</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No one matches.</div>');
+  el.innerHTML = '<div class="ins-count">' + r.pairs.length + ' of ' + r.g.pairs.length + ' people with both ratings</div>' + (rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Manager</th><th class="m">Own rating</th><th class="m">Manager\u2019s view</th><th class="m">Gap</th><th>Read</th><th>Manager note</th><th class="m">Follow up</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No one matches.</div>');
   INS.exp.gaps = { name: 'perception-gaps', note: 'Gap = manager view minus employee own rating (latest two cycles). Positive = manager more optimistic than the employee.', headers: ['Employee', 'Department', 'Manager', 'Month', 'Own rating', 'Manager view', 'Gap', 'Read'], rows: r.pairs.map(function(x) { return { 'Employee': x.p.name, 'Department': x.p.dept, 'Manager': x.p.manager, 'Month': x.m, 'Own rating': x.self, 'Manager view': x.mgr, 'Gap': x.gap, 'Read': insGapLabel(x.gap)[0] }; }) };
 }
 function insRenderGaps(model) {
@@ -2499,9 +2510,9 @@ function insRenderPersist(model) {
     var done = insFollowed(x.p, 'low');
     var tag = x.streak >= 3 ? '<span class="badge badge-risk">Persistent</span>' : '<span class="badge badge-over">Emerging</span>';
     var extra = (x.cur.ret !== null && x.cur.ret <= 5 ? ' <span class="fr-factor">Retention intent ' + x.cur.ret + '/10</span>' : '') + (x.cur.attr ? ' <span class="fr-factor">Manager flags risk</span>' : '');
-    return '<tr class="' + (done ? 'ins-done' : '') + '"><td><strong>' + insEsc(x.p.name) + '</strong> ' + tag + '<div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insEsc(x.p.manager || '—') + '</div></td><td>' + insTrail(x.p, model.months) + '</td><td class="m"><b>' + x.streak + '</b> in a row</td><td class="m">' + insPill(x.avg) + '</td><td class="m">' + insPill(x.cur.mgr) + '</td><td>' + extra + '</td><td class="ins-note">' + insEsc((x.cur.note || '').slice(0, 140)) + '</td><td class="m"><input type="checkbox" data-follow="' + insEsc(x.p.key) + '|low"' + (done ? ' checked' : '') + '></td></tr>';
+    return '<tr class="' + (done ? 'ins-done' : '') + '"><td><strong>' + insEsc(x.p.name) + '</strong> ' + tag + '<div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insEsc(x.p.manager || '—') + '</div></td><td>' + insTrail(x.p, model.months) + '</td><td class="m"><b>' + x.streak + '</b> in a row</td><td class="m">' + insPill(x.avg) + '</td><td class="m">' + insPill(x.cur.mgr) + '</td><td>' + extra + '</td><td class="ins-note">' + insEsc((x.cur.note || '').slice(0, 140)) + '</td><td class="m"><input type="checkbox" data-follow="' + insEsc(x.p.key) + '|low"' + (done ? ' checked' : '') + '></td><td class="m"><button class="dl-btn" data-fu-person="low|' + insEsc(x.p.key) + '">Follow up</button></td></tr>';
   }).join('');
-  h += rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Own rating by month</th><th class="m">Streak below ' + INS_LOW + '</th><th class="m">Avg in streak</th><th class="m">Manager view</th><th>Other signals</th><th>Manager note</th><th class="m">Spoken to</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No one has stayed below ' + INS_LOW + ' for two or more cycles in a row.</div>';
+  h += rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Own rating by month</th><th class="m">Streak below ' + INS_LOW + '</th><th class="m">Avg in streak</th><th class="m">Manager view</th><th>Other signals</th><th>Manager note</th><th class="m">Spoken to</th><th class="m">Follow up</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No one has stayed below ' + INS_LOW + ' for two or more cycles in a row.</div>';
   h += '<div class="insight"><div class="insight-label">How to use this</div>These are the people for a structured conversation, not a quick check-in. If the manager view is much higher than the person\u2019s own rating, the manager may not know. Tick <i>Spoken to</i> once you have met them; if they later appear under Improvers &amp; Recoveries, that is your evidence.</div>';
   INS.exp.persist = { name: 'consistently-low-ratings', note: 'Employees whose own rating was below ' + INS_LOW + ' for 2+ cycles in a row (3+ = Persistent).', headers: ['Employee', 'Department', 'Manager', 'Status', 'Cycles in a row', 'Average in streak', 'Own rating by month', 'Manager view', 'Manager note'], rows: r.list.map(function(x) { return { 'Employee': x.p.name, 'Department': x.p.dept, 'Manager': x.p.manager, 'Status': x.streak >= 3 ? 'Persistent' : 'Emerging', 'Cycles in a row': x.streak, 'Average in streak': round1(x.avg), 'Own rating by month': insSeries(x.p, model.months).filter(function(s) { return s.v !== null; }).map(function(s) { return insShort(s.m) + ' ' + round1(s.v); }).join(' > '), 'Manager view': x.cur.mgr, 'Manager note': x.cur.note }; }) };
   return h;
@@ -2535,9 +2546,9 @@ function insRenderWatch(model) {
   h += '<div class="ins-kpis"><div class="ins-kpi"><b>' + w.list.length + '</b><span>On watchlist</span></div><div class="ins-kpi"><b style="color:var(--red)">' + silent + '</b><span>Silent (manager has not flagged)</span></div><div class="ins-kpi"><b>' + w.list.filter(function(x) { return x.r.attr; }).length + '</b><span>Flagged by manager</span></div></div>';
   var rows = w.list.slice(0, 40).map(function(x, i) {
     var done = insFollowed(x.p, x.m);
-    return '<tr class="' + (done ? 'ins-done' : '') + '"><td><strong>' + insEsc(x.p.name) + '</strong>' + (x.silent ? ' <span class="badge badge-risk">Silent</span>' : '') + '<div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insEsc(x.p.manager || '—') + ' · ' + insShort(x.m) + '</div></td><td>' + x.sig.map(function(s) { return '<span class="fr-factor">' + insEsc(s) + '</span>'; }).join(' ') + '</td><td class="m">' + insPill(x.r.self) + '</td><td class="ins-note">' + insEsc(x.r.note.slice(0, 140)) + '</td><td class="m"><input type="checkbox" data-follow="' + insEsc(x.p.key) + '|' + x.m + '"' + (done ? ' checked' : '') + '></td></tr>';
+    return '<tr class="' + (done ? 'ins-done' : '') + '"><td><strong>' + insEsc(x.p.name) + '</strong>' + (x.silent ? ' <span class="badge badge-risk">Silent</span>' : '') + '<div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insEsc(x.p.manager || '—') + ' · ' + insShort(x.m) + '</div></td><td>' + x.sig.map(function(s) { return '<span class="fr-factor">' + insEsc(s) + '</span>'; }).join(' ') + '</td><td class="m">' + insPill(x.r.self) + '</td><td class="ins-note">' + insEsc(x.r.note.slice(0, 140)) + '</td><td class="m"><input type="checkbox" data-follow="' + insEsc(x.p.key) + '|' + x.m + '"' + (done ? ' checked' : '') + '></td><td class="m"><button class="dl-btn" data-fu-person="low|' + insEsc(x.p.key) + '">Follow up</button></td></tr>';
   }).join('');
-  h += rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Signals</th><th class="m">Self-rating</th><th>Manager note</th><th class="m">Followed up</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No one currently meets the watchlist rules.</div>';
+  h += rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th>Signals</th><th class="m">Self-rating</th><th>Manager note</th><th class="m">Followed up</th><th class="m">Follow up</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No one currently meets the watchlist rules.</div>';
   h += '<div class="insight"><div class="insight-label">Rules</div>Listed when signals add up to 3+ points: retention intent 5 or below (3 pts, 4 if 3 or below, +1 if low two cycles running), manager attrition flag (3), self-rating fell 1.5+ vs own average (2), manager retention confidence 6 or below (1). A single low score can be a mis-click, so treat this as a prompt for a conversation, not a verdict.</div>';
   INS.exp.watch = { name: 'watchlist', note: 'CONFIDENTIAL. Early-warning list. Points: retention intent <=5 (3-4), manager attrition flag (3), rating fell 1.5+ (2), manager retention confidence <=6 (1).', headers: ['Employee', 'Department', 'Manager', 'Month', 'Silent', 'Signals', 'Self-rating', 'Manager note'], rows: w.list.map(function(x) { return { 'Employee': x.p.name, 'Department': x.p.dept, 'Manager': x.p.manager, 'Month': x.m, 'Silent': x.silent ? 'Yes' : 'No', 'Signals': x.sig.join('; '), 'Self-rating': x.r.self, 'Manager note': x.r.note }; }) };
   return h;
@@ -2555,11 +2566,11 @@ function insRenderChronic(model) {
   var topDept = Object.keys(deptOver).sort(function(a, b) { return deptOver[b] - deptOver[a]; }).slice(0, 3).map(function(d) { return d + ' (' + deptOver[d] + ')'; }).join(', ');
   var chips = function(n, seen, cls) { return '<span class="badge ' + cls + '">' + n + ' of ' + seen + '</span>'; };
   var rows = out.map(function(x) {
-    return '<tr><td><strong>' + insEsc(x.p.name) + '</strong><div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insEsc(x.p.manager || '—') + '</div></td><td class="m">' + (x.o >= 2 ? chips(x.o, x.seen, 'badge-risk') : '—') + '</td><td class="m">' + (x.g >= 2 ? chips(x.g, x.seen, 'badge-over') : '—') + '</td><td class="ins-note">' + insEsc(x.note.slice(0, 160)) + '</td></tr>';
+    return '<tr><td><strong>' + insEsc(x.p.name) + '</strong><div class="ins-sub">' + insEsc(x.p.dept || '') + ' · ' + insEsc(x.p.manager || '—') + '</div></td><td class="m">' + (x.o >= 2 ? chips(x.o, x.seen, 'badge-risk') : '—') + '</td><td class="m">' + (x.g >= 2 ? chips(x.g, x.seen, 'badge-over') : '—') + '</td><td class="ins-note">' + insEsc(x.note.slice(0, 160)) + '</td><td class="m"><button class="dl-btn" data-fu-person="chronic|' + insEsc(x.p.key) + '|' + (x.o >= 2 ? 'for overload' : 'as needing recognition') + '">Follow up</button></td></tr>';
   }).join('');
   var h = '<p class="ins-lead">People their manager has flagged as <b>overloaded</b> or <b>needing recognition</b> in at least 2 of the last 3 cycles (' + insShort(win[0]) + ' – ' + insShort(win[2]) + '). One-off flags are normal; repeated flags mean the issue is not being fixed.</p>' +
     '<div class="ins-kpis"><div class="ins-kpi"><b>' + out.filter(function(x) { return x.o >= 2; }).length + '</b><span>Chronically overloaded</span></div><div class="ins-kpi"><b>' + out.filter(function(x) { return x.g >= 2; }).length + '</b><span>Repeatedly unrecognised</span></div></div>' +
-    (rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th class="m">Overload flagged</th><th class="m">Recognition needed</th><th>Latest manager note</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No repeated flags in the last three cycles.</div>') +
+    (rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Employee</th><th class="m">Overload flagged</th><th class="m">Recognition needed</th><th>Latest manager note</th><th class="m">Follow up</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No repeated flags in the last three cycles.</div>') +
     (topDept ? '<div class="insight"><div class="insight-label">CHRO read</div>Chronic overload is concentrated in: <b>' + insEsc(topDept) + '</b>. Fixing capacity in these teams (headcount, tools, or workload redistribution) will move more ratings than any engagement activity.</div>' : '');
   INS.exp.chronic = { name: 'chronic-flags', note: 'Flagged overloaded / needs recognition in at least 2 of the last 3 cycles.', headers: ['Employee', 'Department', 'Manager', 'Overload months', 'Recognition months', 'Latest note'], rows: out.map(function(x) { return { 'Employee': x.p.name, 'Department': x.p.dept, 'Manager': x.p.manager, 'Overload months': x.o, 'Recognition months': x.g, 'Latest note': x.note }; }) };
   return h;
@@ -2569,7 +2580,7 @@ function insRender() {
   var el = document.getElementById('insightsBody');
   if (!INS.model) return;
   var m = INS.model;
-  var fn = { improve: insRenderImprove, persist: insRenderPersist, gaps: insRenderGaps, watch: insRenderWatch, chronic: insRenderChronic }[INS.tab];
+  var fn = { improve: insRenderImprove, persist: insRenderPersist, gaps: insRenderGaps, watch: insRenderWatch, chronic: insRenderChronic, follow: insRenderFollow }[INS.tab];
   el.innerHTML = fn(m) + (m.leaverEntries ? '<div class="ins-foot">' + m.leaverEntries + ' manager entr' + (m.leaverEntries === 1 ? 'y' : 'ies') + ' for people who have left (noted by their manager, rated 1) are excluded from all averages and lists.</div>' : '');
   Array.prototype.forEach.call(document.querySelectorAll('#insightsTabs button'), function(b) { b.classList.toggle('on', b.getAttribute('data-tab') === INS.tab); });
 }
@@ -2668,6 +2679,181 @@ document.getElementById('kpiRow').addEventListener('keydown', function(ev) {
 document.getElementById('listModalClose').addEventListener('click', closeListModal);
 document.getElementById('listModal').addEventListener('click', function(ev) { if (ev.target === this) closeListModal(); });
 document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape') closeListModal(); });
+</script>
+<div class="modal-back" id="fuModal" style="display:none"><div class="modal-box" style="max-width:640px"><div class="modal-head"><div><div class="modal-title" id="fuTitle"></div><div class="modal-sub">Review the message, then press Send in WhatsApp or Gmail. Nothing is sent from this page.</div></div><button class="modal-x" id="fuClose" aria-label="Close">&times;</button></div><div class="modal-body">
+<label class="fu-l">To</label><select class="filter-select" id="fuWho" style="width:100%"></select>
+<div class="fu-row"><div><label class="fu-l">WhatsApp number</label><input class="filter-select" id="fuPhone" placeholder="10-digit mobile (optional)" style="width:100%"></div><div><label class="fu-l">Email</label><input class="filter-select" id="fuEmail" placeholder="optional" style="width:100%"></div></div>
+<label class="fu-l">Message (editable)</label><textarea id="fuMsg" rows="9" class="fu-ta"></textarea>
+<div class="ins-sub" id="fuHint" style="margin:6px 0 12px"></div>
+<div class="fu-actions"><button class="fu-btn wa" id="fuWa">Open WhatsApp</button><button class="fu-btn" id="fuMail">Open Gmail</button><button class="fu-btn" id="fuCopy">Copy</button></div></div></div></div>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// Follow-up Centre: free WhatsApp / email / copy. Nothing is sent
+// automatically: each button opens WhatsApp or your mail app with the
+// message ready, and you press Send. Phone / email are picked up from the
+// roster when it has Mobile / Email columns; otherwise you choose the chat.
+// ═══════════════════════════════════════════════════════════════
+var FU = { ctx: null };
+var HR_NAME = 'Mukund Pate';
+
+function fuRosterFind(name, id) {
+  var list = window.__roster || [], nid = id ? normalizeId(id) : '', nn = normalizeName(name || '');
+  for (var i = 0; i < list.length; i++) {
+    var r = list[i];
+    if (nid && r.ID && normalizeId(r.ID) === nid) return r;
+    if (nn && r.Name && normalizeName(r.Name) === nn) return r;
+  }
+  return null;
+}
+function fuField(r, re) {
+  if (!r) return '';
+  for (var k in r) { if (re.test(k) && r[k]) return String(r[k]).trim(); }
+  return '';
+}
+function fuPhone(r) {
+  var d = fuField(r, /mobile|phone|whatsapp|contact/i).replace(/\D/g, '');
+  if (d.length === 10) d = '91' + d;
+  return d.length >= 11 ? d : '';
+}
+function fuEmail(r) { return fuField(r, /e-?mail/i); }
+function fuFirst(n) { return String(n || '').trim().split(/\s+/)[0] || 'there'; }
+function fuFriday() {
+  var d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7));
+  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function fuMessage(kind, who, p, extra) {
+  var emp = fuFirst(p && p.name), mgr = fuFirst(p && p.manager), fri = fuFriday();
+  if (who === 'employee') {
+    if (kind === 'improve') return 'Hello ' + emp + ', this is ' + HR_NAME + ' from HR. Thank you for being open in our monthly pulse, and I’m glad things look better now. If anything still needs support, please tell me directly. Your feedback helps us make Mangalam a better place to work.';
+    return 'Hello ' + emp + ', this is ' + HR_NAME + ' from HR. Thank you for sharing your honest feedback in the monthly pulse. I would like to hear from you directly and see how we can help. Could we have a short, informal chat this week? Please tell me a time that suits you.';
+  }
+  if (kind === 'improve') return 'Hello ' + mgr + ', ' + HR_NAME + ' from HR here. A quick thank-you: ' + (p && p.name) + ' appears to be doing better in the latest pulse. Your support has made a difference. Please keep the conversation going.';
+  if (kind === 'chronic') return 'Hello ' + mgr + ', ' + HR_NAME + ' from HR here. ' + (p && p.name) + ' has been flagged ' + (extra || 'for workload / recognition') + ' for several cycles. Could we discuss what can be done (rebalancing work, support, recognition)? Please share your thoughts by ' + fri + '.';
+  if (kind === 'gap') return 'Hello ' + mgr + ', ' + HR_NAME + ' from HR here. Your read of ' + (p && p.name) + ' may differ from how they currently feel. Could you please have a quiet one-to-one this week, listen, and share what you learn with me by ' + fri + '? Kindly keep this confidential.';
+  return 'Hello ' + mgr + ', ' + HR_NAME + ' from HR here. Could you please have a quiet one-to-one with ' + (p && p.name) + ' this week to see how they are doing (workload, support, recognition)? Please share what you learn with me by ' + fri + '. Kindly keep this confidential.';
+}
+
+function fuOpen(opts) {
+  // opts: { title, recipients:[{label,name,phone,email}], message, subject }
+  FU.ctx = opts;
+  document.getElementById('fuTitle').textContent = opts.title;
+  var sel = document.getElementById('fuWho');
+  sel.innerHTML = opts.recipients.map(function(r, i) { return '<option value="' + i + '">' + insEsc(r.label + ': ' + r.name) + '</option>'; }).join('');
+  sel.value = '0';
+  fuFill();
+  document.getElementById('fuModal').style.display = 'flex';
+}
+function fuFill() {
+  var c = FU.ctx, r = c.recipients[Number(document.getElementById('fuWho').value) || 0];
+  document.getElementById('fuPhone').value = r.phone || '';
+  document.getElementById('fuEmail').value = r.email || '';
+  document.getElementById('fuMsg').value = (typeof r.message === 'string' ? r.message : c.message);
+  document.getElementById('fuHint').textContent = (r.phone || r.email) ? '' : 'No phone or email found in the roster for this person. WhatsApp will open so you can pick the chat; or type a number above.';
+}
+function fuWhatsApp() {
+  var ph = document.getElementById('fuPhone').value.replace(/\D/g, '');
+  if (ph.length === 10) ph = '91' + ph;
+  window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(document.getElementById('fuMsg').value), '_blank', 'noopener');
+}
+function fuMail() {
+  var to = document.getElementById('fuEmail').value.trim();
+  var sub = FU.ctx.subject || 'Following up on the happiness pulse';
+  window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(document.getElementById('fuMsg').value), '_blank', 'noopener');
+}
+function fuCopy() {
+  var ta = document.getElementById('fuMsg');
+  try { navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); }
+  document.getElementById('fuHint').textContent = 'Message copied.';
+}
+function fuForPerson(kind, key, extra) {
+  var p = null;
+  INS.model.people.forEach(function(x) { if (x.key === key) p = x; });
+  if (!p) return;
+  var er = fuRosterFind(p.name, key.indexOf('N:') === 0 ? '' : key), mr = fuRosterFind(p.manager, '');
+  var recips = [
+    { label: 'Employee', name: p.name, phone: fuPhone(er), email: fuEmail(er), message: fuMessage(kind, 'employee', p, extra) },
+    { label: 'Manager', name: p.manager || '(manager not recorded)', phone: fuPhone(mr), email: fuEmail(mr), message: fuMessage(kind, 'manager', p, extra) }
+  ];
+  if (kind === 'gap') recips.reverse();
+  fuOpen({ title: 'Follow up: ' + p.name, recipients: recips, subject: 'Quick follow-up from HR' });
+}
+
+// ── Follow-up tab: one message per manager ───────────────────
+function insDigest(model) {
+  var map = {}, last = model.months[model.months.length - 1];
+  function add(p, why) {
+    var mg = p.manager || '(manager not recorded)';
+    var m = map[mg] || (map[mg] = {});
+    var e = m[p.key] || (m[p.key] = { p: p, why: [] });
+    if (e.why.indexOf(why) === -1) e.why.push(why);
+  }
+  insPersist(model).list.forEach(function(x) { add(x.p, x.streak >= 3 ? 'has felt low for several months' : 'has felt low recently'); });
+  insWatch(model).list.forEach(function(x) { add(x.p, 'worth an early check-in'); });
+  insGaps(model).pairs.forEach(function(x) { if (x.gap >= 2) add(x.p, 'may be less happy than expected'); });
+  var win = [shiftMonth(last, -2), shiftMonth(last, -1), last];
+  model.people.forEach(function(p) {
+    var o = 0, g = 0;
+    win.forEach(function(m) { var r = p.rows[m]; if (r) { if (r.over) o++; if (r.recog) g++; } });
+    if (o >= 2) add(p, 'repeatedly overloaded');
+    if (g >= 2) add(p, 'needs recognition');
+  });
+  return Object.keys(map).map(function(k) { return { manager: k, items: Object.keys(map[k]).map(function(x) { return map[k][x]; }) }; }).sort(function(a, b) { return b.items.length - a.items.length; });
+}
+function insPending() {
+  var cur = awardCtx.month, d = awardMonthCache[cur], by = {};
+  if (!d || !Array.isArray(d.employees)) return [];
+  d.employees.forEach(function(e) {
+    if (e.selfReport || isExcludedFromCompletion(e)) return;
+    var r = fuRosterFind(e.name, e.employeeId || e.id);
+    if (r && r.Status && /inactive|left|exit|resign/i.test(r.Status)) return;
+    var mg = String((r && r.Manager) || e.manager || '').trim() || '(manager not recorded)';
+    (by[mg] = by[mg] || []).push(e.name);
+  });
+  return Object.keys(by).map(function(k) { return { manager: k, names: by[k] }; }).sort(function(a, b) { return b.names.length - a.names.length; });
+}
+function insRenderFollow(model) {
+  var dg = insDigest(model), pend = insPending(), cur = awardCtx.month;
+  var h = '<p class="ins-lead">Free follow-up, one tap: each button opens <b>WhatsApp</b> or <b>Gmail</b> with the message already written. You review it and press Send yourself. Messages to managers never quote an employee’s scores, only that a check-in would help. Phone and email are read from the roster if it has Mobile / Email columns; otherwise WhatsApp lets you pick the chat.</p>' +
+    '<h4 class="ins-h">Check-ins to request, by manager (' + dg.length + ')</h4>';
+  var rows = dg.map(function(g, i) {
+    return '<tr><td><strong>' + insEsc(g.manager) + '</strong></td><td class="m"><b>' + g.items.length + '</b></td><td>' + g.items.slice(0, 6).map(function(x) { return '<span class="fr-factor">' + insEsc(x.p.name) + '</span>'; }).join(' ') + (g.items.length > 6 ? ' +' + (g.items.length - 6) + ' more' : '') + '</td><td class="m"><button class="dl-btn" data-fu-digest="' + i + '">Message</button></td></tr>';
+  }).join('');
+  h += rows ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Manager / HOD</th><th class="m">People</th><th>Who</th><th class="m">Follow up</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No check-ins needed right now.</div>';
+  h += '<h4 class="ins-h">Survey reminders for ' + monthLabel(cur) + ' (' + pend.reduce(function(a, b) { return a + b.names.length; }, 0) + ' pending)</h4>';
+  var prow = pend.map(function(g, i) {
+    return '<tr><td><strong>' + insEsc(g.manager) + '</strong></td><td class="m"><b>' + g.names.length + '</b></td><td>' + g.names.slice(0, 6).map(function(n) { return '<span class="fr-factor">' + insEsc(n) + '</span>'; }).join(' ') + (g.names.length > 6 ? ' +' + (g.names.length - 6) + ' more' : '') + '</td><td class="m"><button class="dl-btn" data-fu-pend="' + i + '">Remind</button></td></tr>';
+  }).join('');
+  h += prow ? '<div class="scroll-box"><table class="stand-table"><thead><tr><th>Manager / HOD</th><th class="m">Pending</th><th>Who</th><th class="m">Follow up</th></tr></thead><tbody>' + prow + '</tbody></table></div>' : '<div class="empty-state">Everyone has responded.</div>';
+  INS.dg = dg; INS.pend = pend;
+  INS.exp.follow = { name: 'follow-ups', note: 'Check-ins to request from each manager (no scores shown).', headers: ['Manager', 'Employee', 'Reason'], rows: [].concat.apply([], dg.map(function(g) { return g.items.map(function(x) { return { 'Manager': g.manager, 'Employee': x.p.name, 'Reason': x.why.join('; ') }; }); })) };
+  return h;
+}
+function fuDigest(i) {
+  var g = INS.dg[i], mr = fuRosterFind(g.manager, '');
+  var lines = g.items.map(function(x, n) { return (n + 1) + '. ' + x.p.name + ' (' + x.why.join(', ') + ')'; }).join('\n');
+  var msg = 'Hello ' + fuFirst(g.manager) + ', ' + HR_NAME + ' from HR here. After this month’s happiness pulse, may I request quiet one-to-ones this week with:\n' + lines + '\nThe aim is to listen and help (workload, support, recognition), not to question. Please share what you learn with me confidentially by ' + fuFriday() + '. Thank you.';
+  fuOpen({ title: 'Check-in request: ' + g.manager, recipients: [{ label: 'Manager', name: g.manager, phone: fuPhone(mr), email: fuEmail(mr), message: msg }], subject: 'Quiet check-ins requested by HR' });
+}
+function fuPending(i) {
+  var g = INS.pend[i], mr = fuRosterFind(g.manager, '');
+  var msg = 'Hello ' + fuFirst(g.manager) + ', ' + HR_NAME + ' from HR here. These team members have not yet filled this month’s happiness pulse:\n' + g.names.map(function(n, k) { return (k + 1) + '. ' + n; }).join('\n') + '\nCould you please remind them to complete it by ' + fuFriday() + '? It takes only 2 minutes. Thank you.';
+  fuOpen({ title: 'Survey reminder: ' + g.manager, recipients: [{ label: 'Manager', name: g.manager, phone: fuPhone(mr), email: fuEmail(mr), message: msg }], subject: 'Reminder: happiness pulse pending' });
+}
+
+document.addEventListener('click', function(ev) {
+  var b = ev.target.closest('[data-fu-digest],[data-fu-pend],[data-fu-person]');
+  if (!b) return;
+  if (b.hasAttribute('data-fu-digest')) fuDigest(Number(b.getAttribute('data-fu-digest')));
+  else if (b.hasAttribute('data-fu-pend')) fuPending(Number(b.getAttribute('data-fu-pend')));
+  else { var a = b.getAttribute('data-fu-person').split('|'); fuForPerson(a[0], a[1], a[2]); }
+});
+document.getElementById('fuWho').addEventListener('change', fuFill);
+document.getElementById('fuWa').addEventListener('click', fuWhatsApp);
+document.getElementById('fuMail').addEventListener('click', fuMail);
+document.getElementById('fuCopy').addEventListener('click', fuCopy);
+document.getElementById('fuClose').addEventListener('click', function() { document.getElementById('fuModal').style.display = 'none'; });
+document.getElementById('fuModal').addEventListener('click', function(ev) { if (ev.target === this) this.style.display = 'none'; });
 </script>
 </body>
 </html>
