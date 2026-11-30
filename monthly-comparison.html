@@ -250,7 +250,7 @@ function fetchMonth(month) {
 function loadRange() {
   var anchor = (new URLSearchParams(window.location.search)).get('month') || currentMonthKey();
   var count = Number(document.getElementById('rangeSelect').value);
-  monthsInRange = monthsBackFrom(anchor, count);
+  monthsInRange = monthsBackFrom(anchor, count).filter(function(x) { return x >= '2026-07'; });   // June 2026 (test entries) excluded
 
   document.getElementById('kpiRow').innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Loading…</div>';
 
