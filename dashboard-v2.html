@@ -871,7 +871,7 @@ function renderHero(data, prev, month) {
   var narrEl = document.getElementById('heroNarrative');
   var statsEl = document.getElementById('heroStats');
 
-  scoreEl.textContent = (data.orgAvgScore !== null && data.orgAvgScore !== undefined) ? Number(data.orgAvgScore).toFixed(1) : '—';
+  scoreEl.textContent = (data.orgAvgScore !== null && data.orgAvgScore !== undefined) ? Number(data.orgAvgExact != null ? data.orgAvgExact : data.orgAvgScore).toFixed(2) : '—';
   scoreEl.className = 'hero-score ' + (data.orgAvgScore !== null && data.orgAvgScore !== undefined ? (scoreBand(data.orgAvgScore) === 'high' ? 'score-high-color' : scoreBand(data.orgAvgScore) === 'mid' ? 'score-mid-color' : 'score-low-color') : '');
   monthEl.textContent = month ? 'Score - ' + monthLabel(month) : '';
 
@@ -957,7 +957,7 @@ function renderKpis(data, ideasCount) {
 
   var html = '';
   window.__kpiData = data;
-  html += '<div class="kpi-card"><div class="kpi-label">Org Happiness Score</div><div class="kpi-value ' + orgColorClass + '">' + (data.orgAvgScore !== null && data.orgAvgScore !== undefined ? Number(data.orgAvgScore).toFixed(1) : '\u2014') + '</div><div class="kpi-sub">out of 10, blended</div></div>';
+  html += '<div class="kpi-card"><div class="kpi-label">Org Happiness Score</div><div class="kpi-value ' + orgColorClass + '">' + (data.orgAvgScore !== null && data.orgAvgScore !== undefined ? Number(data.orgAvgExact != null ? data.orgAvgExact : data.orgAvgScore).toFixed(2) : '\u2014') + '</div><div class="kpi-sub">out of 10, blended</div></div>';
   html += '<div class="kpi-card"><div class="kpi-label">Response Rate</div><div class="kpi-value">' + pct + '%</div><div class="kpi-sub">' + data.reportedCount + ' of ' + data.totalEmployees + ' responded</div></div>';
   html += '<div class="kpi-card kpi-click" data-kpi="attrition" tabindex="0" role="button"><div class="kpi-label">Attrition Risk Flags</div><div class="kpi-value ' + (atRisk > 0 ? 'alert-color' : '') + '">' + atRisk + '</div><div class="kpi-sub">flagged by managers</div><div class="kpi-go">View list \u2192</div></div>';
   html += '<div class="kpi-card kpi-click" data-kpi="attention" tabindex="0" role="button"><div class="kpi-label">People Needing Attention</div><div class="kpi-value">' + attnCount(data) + '</div><div class="kpi-sub">low score, big rating gap or risk flag</div><div class="kpi-go">View list \u2192</div></div>';
@@ -2923,7 +2923,7 @@ function fuStartQueue(kind) {
 // ── CEO summary ──────────────────────────────────────────────
 function fuCeo() {
   var model = INS.model, cur = awardCtx.month, d = awardMonthCache[cur] || window.__kpiData, pd = awardMonthCache[shiftMonth(cur, -1)];
-  var org = d && d.orgAvgScore != null ? Number(d.orgAvgScore).toFixed(1) : 'n/a';
+  var org = d && d.orgAvgScore != null ? Number(d.orgAvgExact != null ? d.orgAvgExact : d.orgAvgScore).toFixed(2) : 'n/a';
   var delta = (pd && pd.orgAvgScore != null && d && d.orgAvgScore != null) ? (d.orgAvgScore - pd.orgAvgScore) : null;
   var deltaTxt = delta === null ? '' : (Math.abs(delta) < 0.05 ? ' (unchanged vs ' + insShort(shiftMonth(cur, -1)) + ')' : ' (' + (delta > 0 ? 'up ' : 'down ') + Math.abs(delta).toFixed(1) + ' vs ' + insShort(shiftMonth(cur, -1)) + ')');
   var pct = d && d.totalEmployees ? Math.round(d.reportedCount / d.totalEmployees * 100) : 0;
