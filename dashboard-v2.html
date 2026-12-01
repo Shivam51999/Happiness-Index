@@ -844,6 +844,7 @@ function recomputeMonthData(d) {
   });
   var org = meanOf(allScores);
   d.orgAvgScore = org !== null ? round1(org) : null;
+  d.orgAvgExact = org !== null ? org : null;
   d.reportedCount = allScores.length;
   d.totalEmployees = d.employees.length;
   d.alerts = alerts;
@@ -1580,16 +1581,16 @@ function renderMonthlyTrend(trendSeries) {
   var el = document.getElementById('trendChart');
   var points = (trendSeries || [])
     .filter(function(t) { return t.data && !t.data.error && t.data.orgAvgScore !== null && t.data.orgAvgScore !== undefined; })
-    .map(function(t) { return { month: t.month, score: t.data.orgAvgScore }; });
+    .map(function(t) { return { month: t.month, score: t.data.orgAvgScore, exact: (t.data.orgAvgExact != null ? t.data.orgAvgExact : t.data.orgAvgScore) }; });
 
   if (points.length < 2) {
     el.innerHTML = '<div class="empty-state">Not enough months of history yet to plot a trend — need at least 2 months with a recorded score.</div>';
     return;
   }
 
-  var w = 760, h = 190, padL = 34, padR = 16, padT = 18, padB = 28;
+  var w = 760, h = 210, padL = 62, padR = 40, padT = 30, padB = 30;
   var plotW = w - padL - padR, plotH = h - padT - padB;
-  function xPos(i) { return padL + (points.length === 1 ? 0 : (i / (points.length - 1)) * plotW); }
+  function xPos(i) { return padL + 28 + (i / (points.length - 1)) * (plotW - 56); }
   function yPos(score) { return padT + plotH - (Math.max(0, Math.min(10, score)) / 10) * plotH; }
 
   var gridHtml = '';
@@ -1606,12 +1607,15 @@ function renderMonthlyTrend(trendSeries) {
     var px = xPos(i), py = yPos(p.score);
     var band = scoreBand(p.score);
     var color = band === 'high' ? 'var(--green)' : band === 'mid' ? 'var(--amber)' : 'var(--red)';
-    return '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" fill="' + color + '" stroke="#fff" stroke-width="1.5"><title>' + monthLabel(p.month) + ': ' + p.score + '/10</title></circle>' +
-      '<text x="' + px.toFixed(1) + '" y="' + (py - 11).toFixed(1) + '" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--ink)">' + p.score + '</text>' +
-      '<text x="' + px.toFixed(1) + '" y="' + (h - 8) + '" font-size="10.5" text-anchor="middle" fill="var(--text-soft)">' + shortMonthLabel(p.month) + '</text>';
+    return '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" fill="' + color + '" stroke="#fff" stroke-width="1.5"><title>' + monthLabel(p.month) + ': ' + Number(p.exact).toFixed(2) + '/10</title></circle>' +
+      '<text x="' + px.toFixed(1) + '" y="' + (py - 12).toFixed(1) + '" font-size="17" font-weight="800" text-anchor="middle" fill="var(--ink)" stroke="#fff" stroke-width="4" paint-order="stroke">' + Number(p.exact).toFixed(2) + '</text>' +
+      '<text x="' + px.toFixed(1) + '" y="' + (h - 8) + '" font-size="12" text-anchor="middle" fill="var(--text-soft)">' + shortMonthLabel(p.month) + '</text>';
   }).join('');
 
-  el.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%; height:auto; display:block;">' +
+  var avg = points.reduce(function(a, p) { return a + Number(p.exact); }, 0) / points.length;
+  var avgBand = scoreBand(avg), avgColor = avgBand === 'high' ? 'var(--green)' : avgBand === 'mid' ? 'var(--amber)' : 'var(--red)';
+  var summary = '<div style="text-align:center;margin:4px 0 8px"><div style="font:700 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text-soft)">' + points.length + '-month average</div><div style="font:800 44px/1.1 Inter,sans-serif;color:' + avgColor + '">' + avg.toFixed(2) + '<span style="font-size:18px;color:var(--text-soft);font-weight:600"> /10</span></div></div>';
+  el.innerHTML = summary + '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%; height:auto; display:block;">' +
     gridHtml +
     '<path d="' + pathD + '" fill="none" stroke="var(--ink)" stroke-width="2.25"/>' +
     marksHtml +
